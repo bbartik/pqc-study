@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 6: LWE decryption and the algebra of cancellation | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html" aria-current=page><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li></ol></aside><main class="prose"><p class="kicker">Lab 6 of 8</p><h1>LWE decryption and the algebra of cancellation</h1><div class="warn">EDUCATIONAL AND INSECURE (Regev-style toy, not ML-KEM). Standard library only.</div><h2>Learning objectives</h2><ul>
+<li>Compute d = (v - s.u) mod q and round it to recover m.</li>
+<li>Show that d = m*q/2 + e.r, so only the small residual error remains.</li>
+<li>Explain why Alice needs neither r nor e.</li>
+</ul><h2>Mathematical background</h2><p>v   = b.r + m<em>q/2        = (sA + e).r + m</em>q/2
+s.u = s.(A r)            = (sA).r
+v - s.u = (sA).r + e.r + m<em>q/2 - (sA).r = m</em>q/2 + e.r
+The secret-dependent term (sA).r cancels exactly because u and v both used r.
+What is left is the residual error e.r. If |e.r| &lt; q/4 the value sits closer to
+m*q/2 than to the other bit's position, so rounding recovers m.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab06_lwe_decrypt.py</code></pre><h2>Expected output</h2><pre><code>Alice receives u = [7, 6]  v = 6
+s . u      = 3*7 + 5*6 = 51
+d = (v - s.u) mod 32 = (6 - 51) mod 32 = 19
+residual error e.r = 1*1 + -1*0 + 2*1 = 3  (Alice cannot compute this)
+expected d = m*q/2 + e.r = 16 + 3 = 19
+distance to 0 = 13, distance to q/2 = 3
+decoded bit = 1 (original m = 1 )
+centered d - q/2 = 3</code></pre><h2>Code</h2><pre><code>from lwe_edu import (DEFAULT_A, DEFAULT_E, DEFAULT_M, DEFAULT_Q, DEFAULT_R, DEFAULT_S,
+                     centered, decode_bit, dot, encrypt, keygen)
+
+
+def main() -&gt; None:
+    A, s, e, q, r, m = DEFAULT_A, DEFAULT_S, DEFAULT_E, DEFAULT_Q, DEFAULT_R, DEFAULT_M
+    b = keygen(A, s, e, q)
+    u, v = encrypt(A, b, r, m, q)
+    print(&quot;Alice receives u =&quot;, u, &quot; v =&quot;, v)
+    su = dot(s, u)
+    print(f&quot;s . u      = {s[0]}*{u[0]} + {s[1]}*{u[1]} = {su}&quot;)
+    d = (v - su) % q
+    print(f&quot;d = (v - s.u) mod {q} = ({v} - {su}) mod {q} = {d}&quot;)
+    er = dot(e, r)
+    print(f&quot;residual error e.r = {e[0]}*{r[0]} + {e[1]}*{r[1]} + {e[2]}*{r[2]} = {er}  (Alice cannot compute this)&quot;)
+    print(f&quot;expected d = m*q/2 + e.r = {m*(q//2)} + {er} = {(m*(q//2)+er) % q}&quot;)
+    print(f&quot;distance to 0 = {min(d, q-d)}, distance to q/2 = {abs(d-q//2)}&quot;)
+    print(&quot;decoded bit =&quot;, decode_bit(d, q), &quot;(original m =&quot;, m, &quot;)&quot;)
+    print(&quot;centered d - q/2 =&quot;, centered(d - q // 2, q))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change e to [3, 3, 3]. At what r does decryption first fail?</li>
+<li>Verify d - m*q/2 equals e.r (mod q) for five random r vectors.</li>
+<li>Why is a larger q not enough by itself to make LWE secure?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab06_lwe_decrypt.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab05-lwe-encrypt.html"><small>Previous</small>LWE encryption</a><a class="pn r" href="/labs/lab07-noise-failures.html"><small>Next</small>Noise budget and decryption failures</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

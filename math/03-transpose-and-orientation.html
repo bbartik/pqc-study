@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matrix transpose and why orientation is only a convention | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/" aria-current=page>Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/math/">Mathematical foundations</a><ol><li><a href="/math/01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/math/02-vectors-and-matrices.html"><span>2</span>Vectors, matrices and dot products</a></li><li><a href="/math/03-transpose-and-orientation.html" aria-current=page><span>3</span>Matrix transpose and why orientation is only a convention</a></li><li><a href="/math/04-linear-systems.html"><span>4</span>Linear systems and Gaussian elimination</a></li><li><a href="/math/05-polynomial-arithmetic.html"><span>5</span>Polynomial arithmetic</a></li><li><a href="/math/06-polynomial-rings.html"><span>6</span>Polynomial rings and modular polynomial reduction</a></li><li><a href="/math/07-lattices.html"><span>7</span>Introduction to lattices</a></li></ol></aside><main class="prose"><p class="kicker">Mathematical foundations · 3 of 7</p><h1 id="matrix-transpose-and-why-orientation-is-only-a-convention">Matrix transpose and why orientation is only a convention</h1>
+<p><em>Related lab: <a href="/labs/lab02-matrix-vector.html">Lab 2, matrix and vector operations</a>.</em></p>
+<h2 id="transpose">Transpose</h2>
+<p>The <strong>transpose</strong> of a matrix flips it across its diagonal: rows become columns. It is written with a superscript T.</p>
+<p>A = [[2, 1, 5], [4, 3, 2]] (2 × 3)</p>
+<p>Aᵀ = [[2, 4], [1, 3], [5, 2]] (3 × 2)</p>
+<p>Rules:</p>
+<ul>
+<li>(Aᵀ)ᵀ = A. Flipping twice undoes the flip.</li>
+<li>Transposing a row vector gives a column vector, and the other way around.</li>
+<li><strong>(sA)ᵀ = Aᵀ sᵀ.</strong> The order reverses.</li>
+</ul>
+<h2 id="the-same-numbers-two-spellings">The same numbers, two spellings</h2>
+<p>Earlier we computed sA = [26, 18, 25] with s as a row vector.</p>
+<p>Now use column form. sᵀ is the column [3, 5]. Aᵀ is 3 × 2. Aᵀ·sᵀ is 3 × 1:</p>
+<ul>
+<li>Row 1 of Aᵀ is [2, 4]: 2×3 + 4×5 = 6 + 20 = 26</li>
+<li>Row 2 of Aᵀ is [1, 3]: 1×3 + 3×5 = 3 + 15 = 18</li>
+<li>Row 3 of Aᵀ is [5, 2]: 5×3 + 2×5 = 15 + 10 = 25</li>
+</ul>
+<p>The same three numbers, 26, 18 and 25, appear. Only the layout changed.</p>
+<h2 id="orientation-is-a-convention-not-a-security-feature">Orientation is a convention, not a security feature</h2>
+<p>Different documents write the same scheme with different conventions:</p>
+<table>
+<thead>
+<tr>
+<th>Convention</th>
+<th>Public key</th>
+<th>Where you see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row vectors</td>
+<td>b = sA + e</td>
+<td>This course, early on: no transposes needed</td>
+</tr>
+<tr>
+<td>Column vectors</td>
+<td>b = As + e or t = As + e</td>
+<td>FIPS 203 and most papers</td>
+</tr>
+</tbody>
+</table>
+<p>These are mathematically equivalent. Converting between them uses the transpose rule above. Nothing about security changes: an attacker who can solve one can solve the other by transposing the same public numbers.</p>
+<p><strong>Practical advice.</strong> When you read a paper or a standard, find the first equation and check whether vectors are rows or columns before you read anything else. Half of the "this does not match" confusion in cryptography reading comes from this.</p>
+<h2 id="notation-note-for-later-chapters">Notation note for later chapters</h2>
+<p>This course uses row vectors for the educational LWE. FIPS 203 uses column vectors and a different set of letters. Section "Notation map" in the LWE-to-ML-KEM chapters lists every difference in one table, so you can translate.</p><div class="pnrow"><a class="pn" href="/math/02-vectors-and-matrices.html"><small>Previous</small>Vectors, matrices and dot products</a><a class="pn r" href="/math/04-linear-systems.html"><small>Next</small>Linear systems and Gaussian elimination</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

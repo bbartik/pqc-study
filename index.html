@@ -6,21 +6,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
-<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/" aria-current=page>Home</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/" aria-current=page>Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
 <div class="wrap"><section class="hero"><p class="kicker">For network engineers and architects</p>
-<h1>Post-quantum cryptography, from the threat to the packet.</h1>
-<p class="lede">An 18-chapter guide, a 75-question quiz and runnable labs covering ML-KEM, ML-DSA, SLH-DSA, hybrid TLS 1.3, IPsec, SSH, PKI and migration planning.</p>
-<div class="cta"><a class="btn" href="/guide/">Start the guide</a><a class="btn alt" href="/quiz/">Take the quiz</a></div></section>
+<h1>Post-quantum cryptography, from the math to the packet.</h1>
+<p class="lede">An 18-chapter guide, a math and Learning With Errors course with an interactive playground, 8 Python labs and a 75-question quiz. Covers ML-KEM, ML-DSA, SLH-DSA, hybrid TLS 1.3, IPsec, SSH, PKI and migration planning.</p>
+<div class="cta"><a class="btn" href="/paths/">Choose a learning path</a><a class="btn alt" href="/lwe/playground/">Try the LWE playground</a></div></section>
 <section class="grid3">
-<a class="card" href="/guide/"><h2>Guide</h2><p>Quantum threat, KEMs vs signatures, lattices, ML-KEM, ML-DSA, hash-based signatures, hybrids, TLS, IPsec, PKI, policy deadlines and a migration playbook.</p></a>
-<a class="card" href="/quiz/"><h2>Quiz</h2><p>75 questions across 12 chapters. Study mode with explanations, exam mode, score by chapter, retry what you missed.</p></a>
+<a class="card" href="/paths/"><h2>Learning paths</h2><p>Network Architect: protocols, deployment and migration. Cryptographic Engineering: math, algorithms, implementation and cryptanalysis.</p></a>
+<a class="card" href="/math/"><h2>Math foundations</h2><p>Modular arithmetic, matrices, Gaussian elimination, polynomial rings and lattices, for readers with limited formal math.</p></a>
+<a class="card" href="/lwe/"><h2>LWE, step by step</h2><p>A toy encryption with every number shown, plus an interactive playground with circle, matrix and noise visualizations.</p></a>
+<a class="card" href="/kem/"><h2>From LWE to ML-KEM</h2><p>Rings, modules, the NTT, compression, SHAKE, the Fujisaki-Okamoto transform and implicit rejection, mapped to FIPS 203.</p></a>
+<a class="card" href="/protocols/"><h2>Protocols</h2><p>TLS 1.3, hybrid X25519MLKEM768, IKEv2 and SSH with sequence diagrams.</p></a>
+<a class="card" href="/guide/"><h2>Guide</h2><p>Quantum threat, KEMs vs signatures, ML-KEM, ML-DSA, hash-based signatures, hybrids, PKI, policy deadlines and a migration playbook.</p></a>
+<a class="card" href="/quiz/"><h2>Quiz</h2><p>75 questions across 12 domains, with study and exam modes, explanations and a score by chapter.</p></a>
+<a class="card" href="/labs/"><h2>Labs</h2><p>8 progressive labs plus the hybrid TLS demo. Each has objectives, expected output, exercises, solutions and tests.</p></a>
 <a class="card" href="/glossary/"><h2>Glossary</h2><p>Plain-language definitions of KEM, Shor, hybrid, ML-KEM and the rest of the vocabulary.</p></a>
-<a class="card" href="/labs/"><h2>Labs</h2><p>Run a hybrid X25519MLKEM768 handshake and measure real ML-KEM sizes. See the bytes that change your MTU math.</p></a>
 </section>
 <section class="facts"><h2>Numbers worth remembering</h2><dl>
 <div><dt>1,216 B</dt><dd>X25519MLKEM768 client key share</dd></div>
 <div><dt>1,120 B</dt><dd>server key share</dd></div>
 <div><dt>0x11EC</dt><dd>TLS named group code point</dd></div>
 <div><dt>2030 / 2035</dt><dd>NIST deprecate / disallow classical public-key</dd></div></dl></section></div>
-<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>

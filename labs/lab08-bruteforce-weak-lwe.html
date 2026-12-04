@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 8: Brute-force recovery of an intentionally weak LWE secret | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html" aria-current=page><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li></ol></aside><main class="prose"><p class="kicker">Lab 8 of 8</p><h1>Brute-force recovery of an intentionally weak LWE secret</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. This attacks a toy with n = 2.</div><h2>Learning objectives</h2><ul>
+<li>Recover s by trying every candidate and checking that b - s'A is small.</li>
+<li>Count how the search space grows as q^n.</li>
+<li>Understand that this works only because n and q are tiny.</li>
+</ul><h2>Mathematical background</h2><p>For each candidate s', compute the residual b - s'A mod q. If s' is right, every
+entry is a small error. Wrong candidates give residuals that look random, so with
+enough equations only the true s (or a very few look-alikes) pass the test.
+Cost is q^n candidates. Real parameters use n * 256 coordinates with q = 3329, so
+the space is astronomically large, and smarter lattice attacks (BKZ with sieving)
+set the real security level.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab08_bruteforce_weak_lwe.py</code></pre><h2>Expected output</h2><pre><code>search space: q^n = 32^2 = 1024 candidates
+candidates with all |residual| &lt;= 2: [[3, 5], [23, 19]]
+true secret [3, 5] found: True
+exact-match search (no noise allowed) finds: [] -&gt; the noise breaks exact solving
+n=2, q=32 -&gt; 1,024 tries. n=20, q=32 -&gt; 32^20 = 1.27e+30 tries.</code></pre><h2>Code</h2><pre><code>from itertools import product
+
+from lwe_edu import DEFAULT_A, DEFAULT_E, DEFAULT_Q, DEFAULT_S, centered, keygen, vec_times_mat
+
+
+def brute_force(A, b, q, bound):
+    &quot;&quot;&quot;Return all candidates s&#x27; whose residual entries are all within +/- bound.&quot;&quot;&quot;
+    n = len(A)
+    hits = []
+    for cand in product(range(q), repeat=n):
+        sA = vec_times_mat(list(cand), A)
+        if all(abs(centered(b[j] - sA[j], q)) &lt;= bound for j in range(len(b))):
+            hits.append(list(cand))
+    return hits
+
+
+def main() -&gt; None:
+    A, s, e, q = DEFAULT_A, DEFAULT_S, DEFAULT_E, DEFAULT_Q
+    b = keygen(A, s, e, q)
+    print(f&quot;search space: q^n = {q}^{len(A)} = {q ** len(A)} candidates&quot;)
+    hits = brute_force(A, b, q, bound=2)
+    print(&quot;candidates with all |residual| &lt;= 2:&quot;, hits)
+    print(&quot;true secret&quot;, s, &quot;found:&quot;, s in hits)
+    exact = brute_force(A, b, q, bound=0)
+    print(&quot;exact-match search (no noise allowed) finds:&quot;, exact, &quot;-&gt; the noise breaks exact solving&quot;)
+    print(&quot;n=2, q=32 -&gt; 1,024 tries. n=20, q=32 -&gt; 32^20 =&quot;, f&quot;{32 ** 20:.2e}&quot;, &quot;tries.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Lower the bound to 1. What happens to the number of candidates?</li>
+<li>Add a fourth column to A. How does the number of survivors change?</li>
+<li>Estimate the work for n = 20 at q = 32. Is it feasible?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab08_bruteforce_weak_lwe.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab07-noise-failures.html"><small>Previous</small>Noise budget and decryption failures</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

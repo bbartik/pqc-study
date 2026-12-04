@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noise and decryption failure | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/" aria-current=page>LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/lwe/">Learning With Errors, step by step</a><ol><li><a href="/lwe/01-setup-and-notation.html"><span>1</span>Setup, notation and the worked example</a></li><li><a href="/lwe/02-key-generation.html"><span>2</span>Key generation</a></li><li><a href="/lwe/03-encryption.html"><span>3</span>Encryption</a></li><li><a href="/lwe/04-decryption.html"><span>4</span>Decryption and the algebra of cancellation</a></li><li><a href="/lwe/05-noise-and-failure.html" aria-current=page><span>5</span>Noise and decryption failure</a></li></ol></aside><main class="prose"><p class="kicker">Learning With Errors, step by step · 5 of 5</p><h1 id="noise-and-decryption-failure">Noise and decryption failure</h1>
+<blockquote>
+<p><strong>Educational and insecure.</strong> Regev-style toy, not ML-KEM. <em>Related lab: <a href="/labs/lab07-noise-failures.html">Lab 7</a>.</em></p>
+</blockquote>
+<h2 id="the-two-decoding-regions">The two decoding regions</h2>
+<p>With q = 32, a bit-0 value sits at 0 and a bit-1 value sits at 16. The decoder splits the circle at the midpoints:</p>
+<ul>
+<li>Values within 8 of 0 (that is 25 to 31 and 0 to 7) decode as <strong>0</strong>.</li>
+<li>Values within 8 of 16 (that is 9 to 23) decode as <strong>1</strong>.</li>
+<li>8 and 24 are exactly half way: a tie. This course treats a tie as a failure.</li>
+</ul>
+<p>The distance from the right position to a boundary is q/4 = 8.</p>
+<h2 id="the-threshold">The threshold</h2>
+<p>After cancellation, d = m·q/2 + e·r. So decryption succeeds when the residual error satisfies</p>
+<p><strong>|e·r| &lt; q/4</strong>, measured in centered form.</p>
+<p>For the worked example, e·r = 3 and 3 &lt; 8, so it succeeds with room to spare (a margin of 5).</p>
+<h2 id="what-decides-the-size-of-er">What decides the size of e·r</h2>
+<p>e·r is the sum of the entries of e that r selects. With r = [1, 0, 1] it adds entries 1 and 3 of e: 1 + 2 = 3. With r = [1, 1, 1] it adds all three: 1 − 1 + 2 = 2. More ones in r means more terms in the sum, and larger entries of e make bigger terms.</p>
+<p>Lab 7 lists all eight possible r for e = [1, −1, 2]: the noise is between −1 and 3, so none fail.</p>
+<h2 id="a-failing-example">A failing example</h2>
+<p>Change the error to e = [3, 4, 5]. Now the noise for each r is the sum of the chosen entries:</p>
+<table>
+<thead>
+<tr>
+<th>r</th>
+<th>e·r</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0, 0, 0]</td>
+<td>0</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>[0, 0, 1]</td>
+<td>5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>[0, 1, 0]</td>
+<td>4</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>[0, 1, 1]</td>
+<td>9</td>
+<td><strong>fail</strong></td>
+</tr>
+<tr>
+<td>[1, 0, 0]</td>
+<td>3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>[1, 0, 1]</td>
+<td>8</td>
+<td><strong>fail</strong> (tie)</td>
+</tr>
+<tr>
+<td>[1, 1, 0]</td>
+<td>7</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>[1, 1, 1]</td>
+<td>12</td>
+<td><strong>fail</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Take r = [0, 1, 1] with m = 1. Then d = 16 + 9 = 25. The distance to 16 is 9 and the distance to 0 is 7, so the decoder says <strong>0</strong>. The message flipped. Alice gets the wrong bit and has no warning.</p>
+<h2 id="what-real-schemes-do-about-it">What real schemes do about it</h2>
+<ul>
+<li><strong>Pick noise small enough</strong> that failure is astronomically rare, but large enough that the lattice problem stays hard. There is a trade-off.</li>
+<li><strong>Add up the noise terms honestly.</strong> In ML-KEM the residual noise has several contributions, including the extra encryption errors and the rounding from ciphertext compression. FIPS 203 reports the resulting failure probability as 2^-138.8 for ML-KEM-512, 2^-164.8 for ML-KEM-768 and 2^-174.8 for ML-KEM-1024.</li>
+<li><strong>Make failure harmless</strong> for the protocol. ML-KEM's decapsulation check turns a failure into a different shared secret, and the handshake then fails at the key-confirmation step.</li>
+</ul>
+<p>For scale: 2^-164.8 is about 1 in 10^49, which is effectively never.</p>
+<h2 id="try-it">Try it</h2>
+<p>Open the <a href="/lwe/playground/">playground</a>, set e = [3, 4, 5], and step through different r vectors. The decoding-region and noise-threshold views show exactly where the value lands.</p><div class="pnrow"><a class="pn" href="/lwe/04-decryption.html"><small>Previous</small>Decryption and the algebra of cancellation</a><a class="pn r" href="/lwe/"><small>Next</small>Back to the section index</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
