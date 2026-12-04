@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16. Implementation pitfalls and attacks | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html"><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html"><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html"><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html" aria-current=page><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html"><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html"><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 16 of 18</p><h1>Implementation pitfalls and attacks</h1><p>The math has held up so far; the realistic failures are in implementations and operations. Use a maintained, validated library, keep it patched, and do not write your own.</p>
+<p><strong>Where PQC deployments go wrong</strong></p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Example</th>
+<th>Defense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timing side channels</td>
+<td>KyberSlash-class bugs: secret-dependent division in reference Kyber code, disclosed in 2023 and 2024</td>
+<td>Use constant-time builds and current library releases; test with timing tools</td>
+</tr>
+<tr>
+<td>Floating-point signing</td>
+<td>FN-DSA signing uses floating-point Gaussian sampling; hard to make constant-time</td>
+<td>Keep signing in an HSM or a reviewed library</td>
+</tr>
+<tr>
+<td>Fault injection</td>
+<td>Induced faults during signing can leak key material</td>
+<td>Hedged signing; hardware countermeasures</td>
+</tr>
+<tr>
+<td>Missing input validation</td>
+<td>Skipping the ML-KEM encapsulation key check or ciphertext length check</td>
+<td>Follow FIPS 203 section 7 checks; require them in code review</td>
+</tr>
+<tr>
+<td>Pre-standard code points</td>
+<td>Peers using the old Kyber draft groups X25519Kyber768Draft00 (25497) and SecP256r1Kyber768Draft00 (25498)</td>
+<td>Upgrade to the final ML-KEM groups; the IETF draft obsoletes the old registry entries</td>
+</tr>
+<tr>
+<td>Wrong combiner order or encoding</td>
+<td>Concatenating hybrid secrets in the wrong order (a mistake an early draft of the demo script in this project made)</td>
+<td>Test against reference vectors and interoperate with a second implementation</td>
+</tr>
+<tr>
+<td>Weak randomness</td>
+<td>VM clones, low-entropy embedded devices</td>
+<td>Use the OS CSPRNG, validated DRBG, and reseed after clone</td>
+</tr>
+<tr>
+<td>Stateful key reuse</td>
+<td>LMS or XMSS leaf used twice after a restore or clone</td>
+<td>State in an HSM; no snapshots; strict single-signer control</td>
+</tr>
+<tr>
+<td>Static KEM keys</td>
+<td>Reusing an encapsulation key for many sessions</td>
+<td>Generate a fresh KEM key per handshake to keep forward secrecy</td>
+</tr>
+<tr>
+<td>Cross-protocol signature reuse</td>
+<td>The same ML-DSA key signing in unrelated protocols</td>
+<td>Use context strings and separate keys per role</td>
+</tr>
+<tr>
+<td>Downgrade</td>
+<td>An attacker removing PQ groups from the ClientHello</td>
+<td>TLS 1.3 transcript protection catches it at Finished, but make sure clients and servers do not silently retry without PQ on failure</td>
+</tr>
+<tr>
+<td>Error handling that leaks</td>
+<td>Distinguishing decapsulation failures</td>
+<td>Rely on ML-KEM's implicit rejection and fail later at the key-confirmation step</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hybrid-specific rules from the TLS draft</strong></p>
+<ul>
+<li>The server MUST validate the client's encapsulation key and abort with illegal_parameter on failure.</li>
+<li>The client MUST check that the ciphertext length matches the group and abort with illegal_parameter otherwise.</li>
+<li>If decapsulation fails for any other reason, abort with internal_error.</li>
+<li>Both sides MUST perform the ECDH validity checks, including the all-zero shared secret check for X25519.</li>
+<li>The TLS draft warns that its security analysis relies on the TLS 1.3 transcript, so one cannot assume a similar hybridization is secure in other protocols.</li>
+</ul>
+<p><strong>Cryptanalysis risk to keep in view</strong></p>
+<ul>
+<li><strong>Lattice assumptions</strong> are well studied but younger than factoring. A mathematical break of module lattices would affect ML-KEM and ML-DSA together, which is the reason to keep SLH-DSA and HQC in the portfolio and hybrids in your handshakes.</li>
+<li><strong>Quantum algorithm claims</strong> against lattices have appeared (a 2024 preprint was withdrawn after a flaw). Treat unreviewed claims as signals to watch, not triggers to act.</li>
+<li><strong>Resource-estimate trend</strong> is down: the qubits needed to factor RSA-2048 have fallen from about a billion (2012) to under a million (2025), with a claimed order-of-magnitude further drop in 2026. The date of a CRQC remains uncertain, and the estimates keep moving in one direction.</li>
+</ul>
+<p><strong>Operational pitfalls for network teams</strong></p>
+<ul>
+<li>Disabling PQ globally to fix one broken middlebox; fix or bypass that device instead.</li>
+<li>Treating a green padlock as proof of PQ protection; read the negotiated group in logs.</li>
+<li>Forgetting out-of-band paths: backup replication, log forwarding, management networks, partner links.</li>
+<li>Believing that a CDN's PQ edge means the origin leg is protected; it is a separate connection.</li>
+<li>Letting TLS inspection hide a classical-only inner connection.</li>
+</ul><div class="pnrow"><a class="pn" href="/guide/15-migration-playbook.html"><small>Previous</small>15. Migration playbook</a><a class="pn r" href="/guide/17-hands-on-labs.html"><small>Next</small>17. Hands-on labs</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

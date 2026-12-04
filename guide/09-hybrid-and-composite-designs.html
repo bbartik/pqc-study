@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9. Hybrid and composite designs | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html" aria-current=page><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html"><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html"><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html"><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html"><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html"><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 9 of 18</p><h1>Hybrid and composite designs</h1><p>A hybrid runs a classical and a post-quantum algorithm together and combines their outputs, so the result stays secure as long as either one holds. NIST IR 8547 explicitly accommodates this, and the 2035 disallowance is not intended to apply to hybrids that pair an approved post-quantum algorithm with a quantum-vulnerable one, according to NIST's own comments on the draft and the final report.</p>
+<p><strong>Why hybrids</strong></p>
+<ul>
+<li>ML-KEM is standardized but young. X25519 has two decades of scrutiny.</li>
+<li>An implementation bug in one half does not break the other.</li>
+<li>Hybrids protect against harvest now, decrypt later without betting everything on the new math.</li>
+<li>SIKE, an isogeny-based round-four candidate, was broken on a single classical PC in 2022. That is the standing reminder.</li>
+</ul>
+<p><strong>Terminology (RFC 9794)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PQ/T hybrid</td>
+<td>One post-quantum plus one traditional algorithm</td>
+</tr>
+<tr>
+<td>Composite</td>
+<td>Combined into one algorithm identifier, one key, one signature</td>
+</tr>
+<tr>
+<td>Non-composite (parallel)</td>
+<td>Two separate algorithms, each with its own identifiers</td>
+</tr>
+<tr>
+<td>Combiner</td>
+<td>The function that merges the two shared secrets</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How TLS 1.3 combines secrets</strong></p>
+<p>The TLS hybrid framework (RFC 9954) treats the pair as one key exchange. Shares and secrets are concatenated and fed into the normal key schedule as if they were a single (EC)DHE value. No new TLS message types are needed.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Code point</th>
+<th>Client share (bytes)</th>
+<th>Server share (bytes)</th>
+<th>Shared secret order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X25519MLKEM768</td>
+<td>0x11EC (4588)</td>
+<td>1,216 = 1,184 ML-KEM ek + 32 X25519</td>
+<td>1,120 = 1,088 ct + 32 X25519</td>
+<td>ML-KEM first, then X25519 (64 bytes)</td>
+</tr>
+<tr>
+<td>SecP256r1MLKEM768</td>
+<td>0x11EB (4587)</td>
+<td>1,249 = 65 + 1,184</td>
+<td>1,153 = 65 + 1,088</td>
+<td>ECDHE first, then ML-KEM (64 bytes)</td>
+</tr>
+<tr>
+<td>SecP384r1MLKEM1024</td>
+<td>0x11ED (4589, verify in the IANA registry)</td>
+<td>1,665 = 97 + 1,568</td>
+<td>1,665 = 97 + 1,568</td>
+<td>ECDHE first, then ML-KEM (80 bytes)</td>
+</tr>
+</tbody>
+</table>
+<p>The X25519MLKEM768 name lists X25519 first but puts the ML-KEM part first on the wire and in the secret. The draft says this reversal is for historical reasons. The NIST-curve groups use the ECDHE share first so that the FIPS-approved ECDH component comes first, which matters for key derivation guidance in SP 800-56C. Do not rely on a name to tell you the order, and test against a reference implementation.</p>
+<p><strong>FIPS considerations</strong></p>
+<ul>
+<li>For the NIST-curve hybrids, the ECDH implementation must be validated, while the ML-KEM implementation need not be, per the draft's regulatory notes.</li>
+<li>For X25519MLKEM768, the ML-KEM implementation must be validated, because X25519 is not an approved algorithm. OpenSSL's documentation says this combination is still allowed under FIPS 140-3 because ML-KEM is approved.</li>
+<li>OpenSSL 3.5 offers X25519MLKEM768, X448MLKEM1024, SecP256r1MLKEM768 and SecP384r1MLKEM1024 in the default provider. X448MLKEM1024 is flagged as not FIPS-approved.</li>
+</ul>
+<p><strong>Note on the hybrid combiner order</strong></p>
+<p>An early draft of the demo script in this project concatenated the X25519 value before the ML-KEM value, in both the key shares and the combined secret. That does not match X25519MLKEM768 as specified. The version in the companion repository is fixed. Section 17 shows the correct order.</p>
+<p><strong>Composite signatures</strong></p>
+<p>For certificates, hybrids are harder, because a verifier that only understands one algorithm cannot validate a chain. The IETF LAMPS work on composite ML-DSA is aimed at private PKI and migration periods. Public web PKI is moving instead toward separate PQ-only trust mechanisms (section 12).</p>
+<p><strong>When can hybrids go away?</strong></p>
+<p>Nobody has set a date. CNSA 2.0 and NIST IR 8547 both permit pure ML-KEM, and some governments require hybrids. The practical answer is that you will run hybrids through the migration and revisit once ML-KEM has had several more years of analysis. Pure post-quantum groups are standardized in TLS drafts but are not the default anywhere you are likely to deploy.</p><div class="pnrow"><a class="pn" href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><small>Previous</small>8. Pending and backup algorithms: FN-DSA and HQC</a><a class="pn r" href="/guide/10-tls-1-3-with-pqc.html"><small>Next</small>10. TLS 1.3 with PQC</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

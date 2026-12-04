@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labs | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap"><main class="prose wide"><p class="kicker">Hands-on</p><h1>Labs</h1>
+<p>Pure-Python ML-KEM for teaching. Not production code, and timings are not representative.</p>
+<pre><code>pip install kyber-py cryptography
+python3 labs/mlkem_sizes.py
+python3 labs/tls13_hybrid_demo.py</code></pre><section class="lab"><h2>tls13_hybrid_demo.py</h2><p>Hybrid X25519MLKEM768 exchange with the correct share and secret order, validation checks and two negative tests. <a href="https://github.com/bbartik/pqc-study/blob/main/labs/tls13_hybrid_demo.py">View on GitHub</a></p><pre><code>&quot;&quot;&quot;
+TLS 1.3 hybrid key exchange demo: X25519MLKEM768 (code point 0x11EC).
+
+Wire format follows draft-ietf-tls-ecdhe-mlkem (see docs/pqc-study-guide.md, section 9):
+  client key_share = ML-KEM-768 encapsulation key (1184) || X25519 public key (32)   = 1216 bytes
+  server key_share = ML-KEM-768 ciphertext        (1088) || X25519 public key (32)   = 1120 bytes
+  shared secret    = ML-KEM shared secret (32)    || X25519 shared secret (32)       = 64 bytes
+Note the ML-KEM part comes FIRST for this group, even though the name lists X25519 first.
+(The NIST-curve groups, SecP256r1MLKEM768 and SecP384r1MLKEM1024, put the ECDHE part first.)
+
+This is a teaching model of the key exchange and the start of the key schedule only.
+It is not a TLS implementation: no record layer, no certificates, no transcript of real messages.
+
+Requires: pip install kyber-py cryptography
+&quot;&quot;&quot;
+import hashlib
+import hmac
+
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+from kyber_py.ml_kem import ML_KEM_768
+
+Q = 3329            # ML-KEM modulus
+K = 3               # module rank for ML-KEM-768
+EK_LEN, CT_LEN, X_LEN = 1184, 1088, 32
+
+
+def ek_check(ek: bytes) -&gt; None:
+    &quot;&quot;&quot;FIPS 203 encapsulation key check: length, and every 12-bit coefficient &lt; q.&quot;&quot;&quot;
+    if len(ek) != EK_LEN:
+        raise ValueError(&quot;illegal_parameter: wrong encapsulation key length&quot;)
+    t_hat = ek[: 384 * K]
+    for i in range(0, len(t_hat), 3):
+        b0, b1, b2 = t_hat[i], t_hat[i + 1], t_hat[i + 2]
+        c0 = b0 | ((b1 &amp; 0x0F) &lt;&lt; 8)
+        c1 = (b1 &gt;&gt; 4) | (b2 &lt;&lt; 4)
+        if c0 &gt;= Q or c1 &gt;= Q:
+            raise ValueError(&quot;illegal_parameter: encapsulation key not reduced mod q&quot;)
+
+
+def hkdf_extract(salt: bytes, ikm: bytes) -&gt; bytes:
+    return hmac.new(salt, ikm, hashlib.sha256).digest()
+
+
+def hkdf_expand_label(secret: bytes, label: str, context: bytes, length: int) -&gt; bytes:
+    full = b&quot;tls13 &quot; + label.encode()
+    info = length.to_bytes(2, &quot;big&quot;) + bytes([len(full)]) + full + bytes([len(context)]) + context
+    out, t, i = b&quot;&quot;, b&quot;&quot;, 1
+    while len(out) &lt; length:
+        t = hmac.new(secret, t + info + bytes([i]), hashlib.sha256).digest()
+        out += t
+        i += 1
+    return out[:length]
+
+
+def main() -&gt; None:
+    # --- Client: ClientHello key_share -------------------------------------------------
+    c_x_priv = X25519PrivateKey.generate()
+    c_x_pub = c_x_priv.public_key().public_bytes_raw()
+    ek, dk = ML_KEM_768.keygen()
+    client_share = ek + c_x_pub                                   # ML-KEM first
+    print(f&quot;ClientHello key_share : {len(client_share)} bytes (ek {len(ek)} + x25519 {len(c_x_pub)})&quot;)
+
+    # --- Server: validate, encapsulate, ServerHello key_share ---------------------------
+    s_ek, s_x_in = client_share[:EK_LEN], client_share[EK_LEN:]
+    ek_check(s_ek)                                                # MUST, per the draft
+    s_x_priv = X25519PrivateKey.generate()
+    s_x_pub = s_x_priv.public_key().public_bytes_raw()
+    s_mlkem_ss, ct = ML_KEM_768.encaps(s_ek)
+    s_x_ss = s_x_priv.exchange(X25519PublicKey.from_public_bytes(s_x_in))
+    if s_x_ss == b&quot;\x00&quot; * 32:
+        raise ValueError(&quot;illegal_parameter: all-zero X25519 secret&quot;)
+    server_share = ct + s_x_pub                                   # ML-KEM first
+    server_secret = s_mlkem_ss + s_x_ss                           # ML-KEM first
+    print(f&quot;ServerHello key_share : {len(server_share)} bytes (ct {len(ct)} + x25519 {len(s_x_pub)})&quot;)
+
+    # --- Client: check lengths, decapsulate, derive ------------------------------------
+    c_ct, c_x_in = server_share[:CT_LEN], server_share[CT_LEN:]
+    if len(c_ct) != CT_LEN or len(c_x_in) != X_LEN:
+        raise ValueError(&quot;illegal_parameter: bad server key_share length&quot;)
+    c_mlkem_ss = ML_KEM_768.decaps(dk, c_ct)
+    c_x_ss = c_x_priv.exchange(X25519PublicKey.from_public_bytes(c_x_in))
+    client_secret = c_mlkem_ss + c_x_ss
+
+    assert client_secret == server_secret and len(client_secret) == 64
+    print(f&quot;Hybrid secret agrees  : {len(client_secret)} bytes, {client_secret.hex()[:32]}...&quot;)
+
+    # --- Key schedule start (RFC 8446 section 7.1), no PSK ------------------------------
+    zeros = b&quot;\x00&quot; * 32
+    early = hkdf_extract(zeros, zeros)
+    derived = hkdf_expand_label(early, &quot;derived&quot;, hashlib.sha256(b&quot;&quot;).digest(), 32)
+    handshake_secret = hkdf_extract(derived, client_secret)
+    th = hashlib.sha256(client_share + server_share).digest()     # stand-in for the real transcript
+    print(&quot;client hs traffic     :&quot;, hkdf_expand_label(handshake_secret, &quot;c hs traffic&quot;, th, 32).hex()[:32], &quot;...&quot;)
+    print(&quot;server hs traffic     :&quot;, hkdf_expand_label(handshake_secret, &quot;s hs traffic&quot;, th, 32).hex()[:32], &quot;...&quot;)
+
+    # --- Negative test: implicit rejection ----------------------------------------------
+    bad = bytearray(c_ct)
+    bad[0] ^= 1
+    rejected = ML_KEM_768.decaps(dk, bytes(bad))
+    print(&quot;Tampered ciphertext   : decaps returns a different secret -&gt;&quot;, rejected != c_mlkem_ss)
+    print(&quot;                        (no error is raised; the handshake would fail at Finished)&quot;)
+
+    # --- Negative test: encapsulation key check ----------------------------------------
+    try:
+        ek_check(b&quot;\xff&quot; * EK_LEN)
+    except ValueError as e:
+        print(&quot;Bad ek rejected       :&quot;, e)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></section><section class="lab"><h2>mlkem_sizes.py</h2><p>Real ML-KEM-512/768/1024 key, ciphertext and secret sizes with rough timings. <a href="https://github.com/bbartik/pqc-study/blob/main/labs/mlkem_sizes.py">View on GitHub</a></p><pre><code>&quot;&quot;&quot;Print real ML-KEM key/ciphertext sizes and rough timing for each parameter set.
+
+Requires: pip install kyber-py
+Timing uses a pure-Python implementation and is far slower than production C or assembly;
+use it for relative comparisons only, never for capacity planning.
+&quot;&quot;&quot;
+import time
+
+from kyber_py.ml_kem import ML_KEM_512, ML_KEM_768, ML_KEM_1024
+
+print(f&quot;{&#x27;set&#x27;:12} {&#x27;ek&#x27;:&gt;6} {&#x27;dk&#x27;:&gt;6} {&#x27;ct&#x27;:&gt;6} {&#x27;ss&#x27;:&gt;4}  {&#x27;keygen ms&#x27;:&gt;10} {&#x27;encaps ms&#x27;:&gt;10} {&#x27;decaps ms&#x27;:&gt;10}&quot;)
+for name, kem in ((&quot;ML-KEM-512&quot;, ML_KEM_512), (&quot;ML-KEM-768&quot;, ML_KEM_768), (&quot;ML-KEM-1024&quot;, ML_KEM_1024)):
+    t = time.perf_counter(); ek, dk = kem.keygen(); t1 = time.perf_counter() - t
+    t = time.perf_counter(); ss, ct = kem.encaps(ek); t2 = time.perf_counter() - t
+    t = time.perf_counter(); ss2 = kem.decaps(dk, ct); t3 = time.perf_counter() - t
+    assert ss == ss2
+    print(f&quot;{name:12} {len(ek):6} {len(dk):6} {len(ct):6} {len(ss):4}  {t1*1e3:10.1f} {t2*1e3:10.1f} {t3*1e3:10.1f}&quot;)
+</code></pre></section></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
