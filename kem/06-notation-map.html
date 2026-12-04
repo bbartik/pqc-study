@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notation map: tutorial to FIPS 203 | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/" aria-current=page>ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/kem/">From LWE to ML-KEM</a><ol><li><a href="/kem/01-standard-ring-module-lwe.html"><span>1</span>Standard LWE, Ring-LWE and Module-LWE</a></li><li><a href="/kem/02-polynomial-multiplication.html"><span>2</span>Polynomial multiplication and the ring x^256 + 1</a></li><li><a href="/kem/03-ntt.html"><span>3</span>The Number Theoretic Transform</a></li><li><a href="/kem/04-parameters-noise-compression.html"><span>4</span>ML-KEM parameter sets, noise and ciphertext compression</a></li><li><a href="/kem/05-hashing-fo-implicit-rejection.html"><span>5</span>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a></li><li><a href="/kem/06-notation-map.html" aria-current=page><span>6</span>Notation map: tutorial to FIPS 203</a></li></ol></aside><main class="prose"><p class="kicker">From LWE to ML-KEM · 6 of 6</p><h1 id="notation-map-tutorial-to-fips-203">Notation map: tutorial to FIPS 203</h1>
+<p>This page lists every place where the educational LWE tutorial and the standard differ, so you can read FIPS 203 without being confused by the change of notation.</p>
+<blockquote>
+<p><strong>Educational and insecure</strong> refers only to the tutorial scheme. The right-hand column is the standardized algorithm.</p>
+</blockquote>
+<h2 id="convention-changes">Convention changes</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Tutorial</th>
+<th>FIPS 203</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vector orientation</td>
+<td>Row vectors: b = sA + e</td>
+<td>Column vectors: t = As + e</td>
+</tr>
+<tr>
+<td>Transposes</td>
+<td>None needed for the key</td>
+<td>Â^T is used in encryption</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>Plain numbers</td>
+<td>Polynomials, usually kept in the NTT domain (hat notation, ŝ, t̂, Â)</td>
+</tr>
+<tr>
+<td>Modulus</td>
+<td>q = 32, even, so q/2 exists</td>
+<td>q = 3,329, odd and prime; the message is encoded at round(q/2) = 1,665</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>One bit m</td>
+<td>A 256-bit (32-byte) message m, chosen at random by Encaps</td>
+</tr>
+</tbody>
+</table>
+<h2 id="variable-map">Variable map</h2>
+<table>
+<thead>
+<tr>
+<th>Tutorial</th>
+<th>FIPS 203</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A (n × m integers, public)</td>
+<td>Â (k × k ring elements in NTT form)</td>
+<td>Not sent: regenerated from the 32-byte seed ρ with SHAKE128</td>
+</tr>
+<tr>
+<td>s</td>
+<td>s, stored as ŝ in dk</td>
+<td>A vector of k small polynomials from SamplePolyCBD with η1</td>
+</tr>
+<tr>
+<td>e</td>
+<td>e, folded into ê</td>
+<td>Same distribution as s</td>
+</tr>
+<tr>
+<td>b = sA + e</td>
+<td>t = As + e, stored as t̂</td>
+<td>ek = ByteEncode₁₂(t̂) ‖ ρ</td>
+</tr>
+<tr>
+<td>Public key (A, b)</td>
+<td>ek</td>
+<td>384k + 32 bytes</td>
+</tr>
+<tr>
+<td>Secret key s</td>
+<td>dk</td>
+<td>dk_pke ‖ ek ‖ H(ek) ‖ z</td>
+</tr>
+<tr>
+<td>r (random column)</td>
+<td>r, a vector of k small polynomials</td>
+<td>Not chosen freely: derived from (K, r) = G(m ‖ H(ek))</td>
+</tr>
+<tr>
+<td>u = Ar</td>
+<td>u = NTT⁻¹(Â^T ∘ r̂) + e1</td>
+<td>Adds an error vector e1 (η2)</td>
+</tr>
+<tr>
+<td>v = b·r + m·q/2</td>
+<td>v = NTT⁻¹(t̂^T ∘ r̂) + e2 + Decompress₁(m)</td>
+<td>Adds an error e2 (η2)</td>
+</tr>
+<tr>
+<td>(u, v)</td>
+<td>c = c1 ‖ c2</td>
+<td>Compressed: Compress_du(u) and Compress_dv(v)</td>
+</tr>
+<tr>
+<td>d = v − s·u</td>
+<td>w = v′ − NTT⁻¹(ŝ^T ∘ NTT(u′))</td>
+<td>v′ and u′ are the decompressed values</td>
+</tr>
+<tr>
+<td>Round to nearer of 0 and q/2</td>
+<td>m = Compress₁(w)</td>
+<td>Per coefficient, 256 bits</td>
+</tr>
+<tr>
+<td>Decryption failure when |e·r| ≥ q/4</td>
+<td>Failure when the total noise (e^T r + e2 − s^T e1 + compression error) reaches about q/4</td>
+<td>2^-138.8 to 2^-174.8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-tutorial-leaves-out">What the tutorial leaves out</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Tutorial</th>
+<th>ML-KEM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ring structure</td>
+<td>None</td>
+<td>R_q = Z_q[x]/(x^256 + 1)</td>
+</tr>
+<tr>
+<td>Module rank k</td>
+<td>2 × 3 matrix of integers</td>
+<td>k = 2, 3 or 4, over polynomials</td>
+</tr>
+<tr>
+<td>NTT</td>
+<td>None</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Extra encryption noise e1, e2</td>
+<td>None</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Compression</td>
+<td>None</td>
+<td>du, dv bits per coefficient</td>
+</tr>
+<tr>
+<td>Hashing and SHAKE</td>
+<td>None</td>
+<td>G, H, J, XOF, PRF</td>
+</tr>
+<tr>
+<td>FO transform and implicit rejection</td>
+<td>None</td>
+<td>Yes; makes it chosen-ciphertext secure</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td>None</td>
+<td>Encapsulation key check and ciphertext length checks</td>
+</tr>
+<tr>
+<td>Parameter size</td>
+<td>Dimension 2, q = 32</td>
+<td>Lattice dimension 512 to 1,024</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-read-fips-203-with-this-tutorial">How to read FIPS 203 with this tutorial</h2>
+<ol>
+<li>Read section 4 (conventions, NTT, sampling, compression).</li>
+<li>Read Algorithms 13 to 15 (K-PKE) and compare with the tutorial's key generation, encryption and decryption.</li>
+<li>Read Algorithms 16 to 18 and 19 to 21 (the ML-KEM layer) and compare with <a href="/kem/05-hashing-fo-implicit-rejection.html">the FO page</a>.</li>
+<li>Run <a href="/labs/lab11-mlkem-internals.html">lab 11</a>, which follows the same numbering.</li>
+</ol>
+<p>Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf">FIPS 203</a>.</p><div class="pnrow"><a class="pn" href="/kem/05-hashing-fo-implicit-rejection.html"><small>Previous</small>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a><a class="pn r" href="/kem/"><small>Next</small>Back to the section index</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/" aria-current=page>ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/kem/">From LWE to ML-KEM</a><ol><li><a href="/kem/01-standard-ring-module-lwe.html"><span>1</span>Standard LWE, Ring-LWE and Module-LWE</a></li><li><a href="/kem/02-polynomial-multiplication.html"><span>2</span>Polynomial multiplication and the ring x^256 + 1</a></li><li><a href="/kem/03-ntt.html"><span>3</span>The Number Theoretic Transform</a></li><li><a href="/kem/04-parameters-noise-compression.html"><span>4</span>ML-KEM parameter sets, noise and ciphertext compression</a></li><li><a href="/kem/05-hashing-fo-implicit-rejection.html" aria-current=page><span>5</span>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a></li><li><a href="/kem/06-notation-map.html"><span>6</span>Notation map: tutorial to FIPS 203</a></li></ol></aside><main class="prose"><p class="kicker">From LWE to ML-KEM · 5 of 6</p><h1 id="sha-3-shake-the-fujisaki-okamoto-transform-and-implicit-rejection">SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</h1>
+<p><em>Related lab: <a href="/labs/lab11-mlkem-internals.html">Lab 11</a>. Lab 12 checks it against an independent implementation.</em></p>
+<h2 id="two-layers">Two layers</h2>
+<p>ML-KEM is built in two layers.</p>
+<ol>
+<li><strong>K-PKE</strong>, a public-key encryption scheme that is the real counterpart of the toy LWE encryption. It is secure only against attackers who just watch (chosen-plaintext security).</li>
+<li><strong>ML-KEM</strong>, which wraps K-PKE with hashing so it also withstands attackers who submit chosen ciphertexts (chosen-ciphertext security). The wrapper is the <strong>Fujisaki-Okamoto (FO) transform</strong>.</li>
+</ol>
+<h2 id="the-hash-functions-fips-203-section-41">The hash functions (FIPS 203, section 4.1)</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Built from</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H</td>
+<td>SHA3-256</td>
+<td>hashing the encapsulation key</td>
+</tr>
+<tr>
+<td>G</td>
+<td>SHA3-512</td>
+<td>deriving two 32-byte values from one input: (ρ, σ) in key generation, and (K, r) in encapsulation</td>
+</tr>
+<tr>
+<td>J</td>
+<td>SHAKE256, 32-byte output</td>
+<td>the implicit-rejection key</td>
+</tr>
+<tr>
+<td>XOF</td>
+<td>SHAKE128</td>
+<td>expanding the seed ρ into the matrix Â (<code>SampleNTT</code>)</td>
+</tr>
+<tr>
+<td>PRF</td>
+<td>SHAKE256</td>
+<td>expanding a seed into the bytes used to sample noise polynomials</td>
+</tr>
+</tbody>
+</table>
+<p>SHAKE128 and SHAKE256 are SHA-3 extendable-output functions: you absorb an input, then squeeze out as many bytes as you want.</p>
+<h2 id="key-generation">Key generation</h2>
+<p>ML-KEM.KeyGen (Algorithm 19) draws <strong>two independent 32-byte random values, d and z</strong>.</p>
+<ol>
+<li>K-PKE.KeyGen(d): compute (ρ, σ) = G(d ‖ k), where k is a single byte. ρ expands into the public matrix Â; σ is the seed for the secret and error polynomials. Compute t̂ = Â∘ŝ + ê.</li>
+<li>ek = ByteEncode₁₂(t̂) ‖ ρ.</li>
+<li>dk = (ByteEncode₁₂(ŝ)) ‖ ek ‖ H(ek) ‖ z.</li>
+</ol>
+<p>So the decapsulation key contains the K-PKE secret, a copy of the encapsulation key, its hash, and the extra random value z. z has no role in ordinary decryption. It exists only for implicit rejection.</p>
+<h2 id="encapsulation">Encapsulation</h2>
+<p>ML-KEM.Encaps (Algorithm 20), run by the sender:</p>
+<ol>
+<li>Draw a random 32-byte message m.</li>
+<li>(K, r) = G(m ‖ H(ek)).</li>
+<li>c = K-PKE.Encrypt(ek, m, r): the randomness r is not fresh, it is derived from m and the key.</li>
+<li>Output the shared secret K (32 bytes) and the ciphertext c.</li>
+</ol>
+<p>Hashing m with H(ek) ties the outputs to this particular key. Deriving r from m is the heart of FO: it lets the receiver re-run the encryption and check it.</p>
+<h2 id="decapsulation-and-implicit-rejection">Decapsulation and implicit rejection</h2>
+<p>ML-KEM.Decaps (Algorithm 21), run by the receiver:</p>
+<ol>
+<li>m′ = K-PKE.Decrypt(dk_pke, c).</li>
+<li>(K′, r′) = G(m′ ‖ h), where h = H(ek) is stored in dk.</li>
+<li>K̄ = J(z ‖ c).</li>
+<li>c′ = K-PKE.Encrypt(ek, m′, r′): re-encrypt.</li>
+<li>If c′ = c, the ciphertext is valid: output K′. <strong>Otherwise output K̄</strong>.</li>
+</ol>
+<p>Step 5 is <strong>implicit rejection</strong>: a tampered ciphertext does not produce an error. It produces a different, pseudorandom 32-byte secret that depends on z, which the attacker never sees. The attacker learns nothing about whether the ciphertext was "almost valid", because the output looks random either way.</p>
+<p>Consequence for protocols: the handshake does not fail at decapsulation. It fails later, when the two sides derive different keys and a Finished message or key-confirmation check does not verify. <a href="/labs/lab11-mlkem-internals.html">Lab 11</a> prints this: a one-bit change gives a different 32-byte secret and no error.</p>
+<p>FIPS 203 requires an implementation to destroy the internal rejection flag and never output it, and to destroy other intermediate values once they are no longer needed. The standard text I reviewed does not state a constant-time requirement. Constant-time execution is an implementation practice, and the guide's pitfalls chapter explains why you should insist on it from your library.</p>
+<h2 id="the-shared-secret">The shared secret</h2>
+<p>The output K is <strong>32 bytes for all three parameter sets</strong>. Protocols never use it directly as a key. They feed it, together with other inputs, into a key derivation function: HKDF in TLS 1.3, the IKEv2 PRF, or a SHA-256 hash in SSH (<a href="/protocols/">protocol pages</a>).</p>
+<h2 id="why-fo-is-needed">Why FO is needed</h2>
+<p>K-PKE alone has a flaw that the toy scheme shares: an attacker who can submit modified ciphertexts and see whether decryption works can learn the secret key bit by bit. The FO transform removes that option, because any ciphertext not produced by honest encryption of some m with the derived r is rejected. And the rejection is implicit, so there is no oracle.</p>
+<p>Next: <a href="/kem/06-notation-map.html">the notation map from the tutorial to FIPS 203</a>.</p><div class="pnrow"><a class="pn" href="/kem/04-parameters-noise-compression.html"><small>Previous</small>ML-KEM parameter sets, noise and ciphertext compression</a><a class="pn r" href="/kem/06-notation-map.html"><small>Next</small>Notation map: tutorial to FIPS 203</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

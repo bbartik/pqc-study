@@ -15,6 +15,7 @@ New terms are defined in the glossary on the site (/glossary/) and in section 18
 - Sections 9 to 13: hybrids, protocols, PKI and the network impact.
 - Sections 14 to 16: policy, migration planning and implementation pitfalls.
 - Sections 17 and 18: labs, cheat sheets, glossary and sources. The companion quiz follows the same section order.
+- Mathematics: the site also has a math foundations course, a step-by-step Learning With Errors tutorial with an interactive playground, chapters that bridge the toy scheme to FIPS 203, protocol sequence diagrams and twelve progressive labs. Two learning paths (Network Architect and Cryptographic Engineering) tell you what to read in which order.
 
 **Status snapshot, 3 December 2026**
 
@@ -794,7 +795,7 @@ The math has held up so far; the realistic failures are in implementations and o
 
 ## 17. Hands-on labs
 
-Six short labs make the numbers in this guide concrete. The Python scripts are in the companion repository under labs/ and were run end to end while writing this guide. The OpenSSL and capture commands assume OpenSSL 3.5 or later and have not been run against your environment, so confirm each with `openssl version` and the tool's help output.
+Six short labs make the numbers in this guide concrete. A separate progressive series of twelve labs, from modular arithmetic through a from-scratch ML-KEM checked against an independent implementation, is on the site under Labs. The Python scripts are in the companion repository under labs/ and were run end to end while writing this guide. The OpenSSL and capture commands assume OpenSSL 3.5 or later and have not been run against your environment, so confirm each with `openssl version` and the tool's help output.
 
 **Lab 1: measure ML-KEM sizes**
 
@@ -928,6 +929,10 @@ For ML-KEM-768 in IKEv2, the initiator KE payload is 1,192 bytes and the respond
 
 **Sources opened or searched for this guide (as of 3 December 2026)**
 
+- [NIST FIPS 203, ML-KEM](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) and [NIST FIPS 204, ML-DSA](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf): parameter tables, algorithm numbers, randomness inputs and failure probabilities were read from these texts
+- [Regev, On lattices, learning with errors, random linear codes, and cryptography](https://cims.nyu.edu/~regev/papers/qcrypto.pdf)
+- [IETF draft-ietf-sshm-mlkem-hybrid-kex-10](https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html)
+- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446), [RFC 9370, multiple key exchanges in IKEv2](https://www.rfc-editor.org/rfc/rfc9370) and [RFC 8784, post-quantum preshared keys for IKEv2](https://www.rfc-editor.org/rfc/rfc8784)
 - [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf)
 - [NIST announcement selecting HQC](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)
 - [NIST FIPS 206 status presentation (September 2025)](https://csrc.nist.gov/presentations/2025/fips-206-fn-dsa-falcon)
@@ -947,4 +952,4 @@ For ML-KEM-768 in IKEv2, the initiator KE payload is 1,192 bytes and the respond
 
 **Limits of this guide**
 
-Parameter sizes for ML-KEM, ML-DSA, SLH-DSA and FN-DSA, the lattice and signing explanations, the hybrid combiner details beyond the TLS draft, and descriptions of KyberSlash, SIKE and WireGuard, messaging and DNSSEC status come from general knowledge and were not re-checked against primary sources in this session, apart from the ML-KEM sizes, which the lab scripts print. CNSA 2.0 dates come from a vendor summary. Treat IETF drafts as work in progress and confirm every standards status against the primary source before putting it in a requirement.
+ML-KEM and ML-DSA parameter tables, randomness inputs and failure probabilities were checked against the text of FIPS 203 and FIPS 204. Parameter sizes for SLH-DSA and FN-DSA, the lattice and signing explanations, the hybrid combiner details beyond the TLS draft, and descriptions of KyberSlash, SIKE and WireGuard, messaging and DNSSEC status come from general knowledge and were not re-checked against primary sources in this session, apart from the ML-KEM sizes, which the lab scripts print. CNSA 2.0 dates come from a vendor summary. Treat IETF drafts as work in progress and confirm every standards status against the primary source before putting it in a requirement.

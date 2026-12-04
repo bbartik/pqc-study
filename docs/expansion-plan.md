@@ -40,3 +40,10 @@ Runtime for the site: `markdown`. Labs 1-11: standard library. Lab 12: `kyber-py
 - FIPS 204: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
 - Regev, "On lattices, learning with errors, random linear codes, and cryptography": https://cims.nyu.edu/~regev/papers/qcrypto.pdf
 - RFC 8446 (TLS 1.3): https://www.rfc-editor.org/rfc/rfc8446
+
+## Outcome (for review)
+
+- Phases 1 to 5 are implemented on the local branch `math-expansion`. Nothing has been pushed.
+- New sections: `/paths/`, `/math/` (7 pages), `/lwe/` (5 pages and the playground), `/kem/` (6 pages), `/protocols/` (4 pages with SVG sequence diagrams), `/labs/lab01` to `/labs/lab12` and `/labs/solutions.html`.
+- Existing URLs are unchanged. `/labs/` and `/glossary/` have new content at the same address.
+- Verification: the FIPS 203 and 204 values were read from the standards text. Lab 11 is byte-identical to kyber-py (an independent implementation) for all three parameter sets using the deterministic internal interfaces. It was not checked against NIST ACVP vectors.
