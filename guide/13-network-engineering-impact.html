@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13. Network engineering impact | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html"><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html" aria-current=page><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html"><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html"><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html"><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html"><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 13 of 18</p><h1>Network engineering impact</h1><p>The cost of PQC on a network is bytes, not CPU. Key exchange adds about 2.3 KB to a handshake, PQ certificates add 10 KB or more, and the failures you will see are middleboxes and MTU limits, not slow math.</p>
+<p><strong>Byte budget, per handshake</strong></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Classical</th>
+<th>Post-quantum</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client key share</td>
+<td>32 B (X25519)</td>
+<td>1,216 B (X25519MLKEM768)</td>
+<td>+1,184 B</td>
+</tr>
+<tr>
+<td>Server key share</td>
+<td>32 B</td>
+<td>1,120 B</td>
+<td>+1,088 B</td>
+</tr>
+<tr>
+<td>Key exchange total</td>
+<td>64 B</td>
+<td>2,336 B</td>
+<td>about 36x</td>
+</tr>
+<tr>
+<td>Leaf plus one intermediate, keys and signatures</td>
+<td>about 256 B (P-256)</td>
+<td>about 10,522 B (ML-DSA-65)</td>
+<td>+10.3 KB</td>
+</tr>
+<tr>
+<td>CertificateVerify</td>
+<td>about 64 B</td>
+<td>3,309 B (ML-DSA-65)</td>
+<td>+3.2 KB</td>
+</tr>
+</tbody>
+</table>
+<p>Key exchange alone changes a handshake by a couple of kilobytes. Certificates change it by an order of magnitude more.</p>
+<p><strong>Where it breaks</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Check or fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connections to some sites hang or reset after enabling a new client</td>
+<td>A middlebox or server cannot handle a ClientHello over about 1.5 KB or one split across packets</td>
+<td>Test with a capture; update or bypass the device; as a stopgap disable the hybrid group on that path</td>
+</tr>
+<tr>
+<td>ClientHello reassembly failures on TCP</td>
+<td>Appliances that parse only the first segment</td>
+<td>Vendor patch; do not disable PQ globally</td>
+</tr>
+<tr>
+<td>QUIC handshakes slow or fail</td>
+<td>The ClientHello spans several Initial packets and the path drops fragments</td>
+<td>Verify UDP MTU handling and load balancer QUIC support</td>
+</tr>
+<tr>
+<td>IKEv2 tunnels fail to establish</td>
+<td>IKE_SA_INIT too large for the path, fragmentation blocked</td>
+<td>Use ML-KEM in IKE_INTERMEDIATE, enable RFC 7383 support, check PMTU</td>
+</tr>
+<tr>
+<td>TLS inspection breaks</td>
+<td>The inspecting proxy does not know the group and either strips it or fails</td>
+<td>Check vendor PQ support; see below</td>
+</tr>
+<tr>
+<td>Higher first-flight latency on lossy links</td>
+<td>Larger flights exceed the initial congestion window</td>
+<td>Measure; tune the initial window; use session resumption</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TLS inspection and proxies</strong></p>
+<p>A proxy that terminates TLS decides which groups the client sees. If it supports PQ on the client side, the client is protected to the proxy. If the proxy talks classical to the origin, that leg is not. For a security architecture this means: inventory each TLS hop, and track PQ coverage per hop, not per application.</p>
+<p><strong>Capacity and performance</strong></p>
+<ul>
+<li><strong>Throughput:</strong> AES-GCM or ChaCha20-Poly1305 bulk encryption is unchanged.</li>
+<li><strong>Handshake CPU:</strong> ML-KEM is typically faster than ECDH in software. The server's cost per connection does not rise noticeably.</li>
+<li><strong>Signing:</strong> ML-DSA verification is fast. Signing cost matters on CA and signing services, not on web servers.</li>
+<li><strong>Memory:</strong> per-connection state during the handshake grows by a few kilobytes.</li>
+<li><strong>Logging, IDS and DPI:</strong> rules that match on handshake size or fixed field offsets will need updates.</li>
+</ul>
+<p><strong>Hardware and key management</strong></p>
+<p>HSMs, TPMs and smart cards must support the new algorithms or sit behind a software signer. Ask for the FIPS 140-3 validation status of the ML-KEM and ML-DSA modules, and for a firmware upgrade path.</p>
+<p><strong>Pre-deployment test plan</strong></p>
+<ol>
+<li>Lab: capture ClientHello and ServerHello with and without the hybrid group.</li>
+<li>Compatibility sweep: every inspection device, load balancer, WAF, CDN, proxy and VPN concentrator in the path.</li>
+<li>MTU and fragmentation tests on each WAN type (MPLS, IPsec, GRE, satellite, mobile).</li>
+<li>Canary: enable on a small share of clients and compare handshake failure rate and latency.</li>
+<li>Roll out with a documented rollback (disable the hybrid group in the client or server group list).</li>
+</ol><div class="pnrow"><a class="pn" href="/guide/12-pki-and-certificates.html"><small>Previous</small>12. PKI and certificates</a><a class="pn r" href="/guide/14-policy-and-timelines.html"><small>Next</small>14. Policy and timelines</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

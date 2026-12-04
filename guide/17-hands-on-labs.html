@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17. Hands-on labs | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html"><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html"><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html"><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html"><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html" aria-current=page><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html"><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 17 of 18</p><h1>Hands-on labs</h1><p>Six short labs make the numbers in this guide concrete. The Python scripts are in the companion repository under labs/ and were run end to end while writing this guide. The OpenSSL and capture commands assume OpenSSL 3.5 or later and have not been run against your environment, so confirm each with <code>openssl version</code> and the tool's help output.</p>
+<p><strong>Lab 1: measure ML-KEM sizes</strong></p>
+<pre><code class="language-bash">pip install kyber-py
+python3 labs/mlkem_sizes.py
+</code></pre>
+<p>Expected sizes match section 5. The timings come from a pure-Python implementation, so compare sets with each other and not with production libraries.</p>
+<p><strong>Lab 2: run a hybrid X25519MLKEM768 exchange</strong></p>
+<pre><code class="language-bash">pip install kyber-py cryptography
+python3 labs/tls13_hybrid_demo.py
+</code></pre>
+<p>The script builds a 1,216-byte client share and a 1,120-byte server share, derives the 64-byte secret with ML-KEM first, feeds it into the start of the TLS 1.3 key schedule, then shows two negative tests: a tampered ciphertext (implicit rejection returns a different secret, not an error) and an unreduced encapsulation key (rejected by the FIPS 203 check).</p>
+<p><em>Exercise:</em> swap the order of the two secrets and the two shares. Explain why a real server would fail the handshake, at which message, and why the failure appears there.</p>
+<p><strong>Lab 3: see it on the wire</strong></p>
+<pre><code class="language-bash">openssl version
+openssl list -kem-algorithms
+openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 &lt;/dev/null 2&gt;&amp;1 | grep -i -E 'group|Protocol'
+tcpdump -i any -s 0 -w pq.pcap host example.com and tcp port 443
+</code></pre>
+<p>Open the capture in Wireshark and apply the display filter <code>tls.handshake.type == 1</code>. In the ClientHello, find the key_share extension and check the group value 0x11ec and the 1,216-byte key exchange length. Then compare with a connection forced to X25519 (<code>-groups X25519</code>).</p>
+<p><em>Questions to answer:</em> How many TCP segments does the ClientHello occupy? Did the server select the hybrid group or send a HelloRetryRequest? What is the ServerHello key share length?</p>
+<p><strong>Lab 4: build a private ML-DSA certificate (OpenSSL 3.5 or later)</strong></p>
+<pre><code class="language-bash">openssl req -x509 -new -newkey ML-DSA-65 -keyout key.pem -out cert.pem -nodes -subj &quot;/CN=pq-lab&quot; -days 30
+openssl x509 -in cert.pem -noout -text | grep -E 'Signature Algorithm|Public Key Algorithm'
+ls -l cert.pem key.pem
+openssl s_server -cert cert.pem -key key.pem -accept 4433 -www -tls1_3 -groups X25519MLKEM768 &amp;
+openssl s_client -connect localhost:4433 -tls1_3 &lt;/dev/null 2&gt;&amp;1 | grep -E 'Peer signature|Server certificate|group'
+</code></pre>
+<p>Compare the certificate size with an ECDSA P-256 certificate generated with <code>-newkey ec -pkeyopt ec_paramgen_curve:P-256</code>. Record the numbers in a table like the one in section 12.</p>
+<p><strong>Lab 5: inventory exercise (no code)</strong></p>
+<p>Take one application from your environment and fill in the CBOM table from section 15: protocols, groups, key types, libraries, certificate lifetimes, hardware, and the data's confidentiality lifetime. Score it with the two-axis priority table. Present the result in five minutes.</p>
+<p><strong>Lab 6: IPsec sizing exercise (no code)</strong></p>
+<p>For ML-KEM-768 in IKEv2, the initiator KE payload is 1,192 bytes and the responder payload is 1,096 bytes. Add the IPv4 header (20 bytes), UDP header (8) and IKE header (28) to the KE payload and compute the packet size. Then estimate the other IKE_SA_INIT payloads (SA proposals, nonce, NAT detection notifies; about 150 to 250 bytes together) and decide whether the initiator message fits a 1,400-byte path MTU, and where in the exchange to place ML-KEM. State what changes if the path MTU is 1,280.</p>
+<p><strong>Lab answers (check yourself)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Key observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ek 1,184, ct 1,088, ss 32 for ML-KEM-768</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Swapping order makes the two sides derive different handshake secrets; the first encrypted message fails to decrypt or Finished fails</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The ClientHello exceeds one 1,500-byte packet once the 1,216-byte share and other extensions are included</td>
+</tr>
+<tr>
+<td>4</td>
+<td>An ML-DSA-65 certificate is several kilobytes, versus a few hundred bytes for P-256</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Long-lived data crossing untrusted networks ranks first</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The KE payload alone makes about 1,248 bytes on the wire (1,192 + 28 + 28), and the other IKE_SA_INIT payloads push the message past 1,400, so it would be IP-fragmented. IKE_SA_INIT cannot be IKE-fragmented, which is why the draft recommends a later exchange</td>
+</tr>
+</tbody>
+</table><div class="pnrow"><a class="pn" href="/guide/16-implementation-pitfalls-and-attacks.html"><small>Previous</small>16. Implementation pitfalls and attacks</a><a class="pn r" href="/guide/18-cheat-sheets-glossary-and-sources.html"><small>Next</small>18. Cheat sheets, glossary and sources</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

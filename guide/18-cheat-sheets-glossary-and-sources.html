@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18. Cheat sheets, glossary and sources | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html"><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html"><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html"><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html"><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html"><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html" aria-current=page><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 18 of 18</p><h1>Cheat sheets, glossary and sources</h1><p><strong>Algorithm map</strong></p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Final standard</th>
+<th>Default set</th>
+<th>Pending or backup</th>
+<th>Hybrid in protocols</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key establishment</td>
+<td>FIPS 203 ML-KEM</td>
+<td>ML-KEM-768 (1024 for CNSA 2.0)</td>
+<td>HQC (FIPS 207, not yet published)</td>
+<td>X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024</td>
+</tr>
+<tr>
+<td>General signatures</td>
+<td>FIPS 204 ML-DSA</td>
+<td>ML-DSA-65 (87 for CNSA 2.0)</td>
+<td>FN-DSA (FIPS 206, draft)</td>
+<td>Composite signatures in LAMPS drafts</td>
+</tr>
+<tr>
+<td>Hash-based signatures</td>
+<td>FIPS 205 SLH-DSA; SP 800-208 LMS and XMSS</td>
+<td>LMS or XMSS for firmware</td>
+<td>none</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>Symmetric and hash</td>
+<td>FIPS 197, FIPS 180-4</td>
+<td>AES-256, SHA-384</td>
+<td>none</td>
+<td>not applicable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Size cheat sheet (bytes)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Public key or ek</th>
+<th>Private key</th>
+<th>Ciphertext or signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X25519</td>
+<td>32</td>
+<td>32</td>
+<td>not applicable</td>
+</tr>
+<tr>
+<td>ECDSA P-256</td>
+<td>64</td>
+<td>32</td>
+<td>about 64</td>
+</tr>
+<tr>
+<td>ML-KEM-512</td>
+<td>800</td>
+<td>1,632</td>
+<td>768</td>
+</tr>
+<tr>
+<td>ML-KEM-768</td>
+<td>1,184</td>
+<td>2,400</td>
+<td>1,088</td>
+</tr>
+<tr>
+<td>ML-KEM-1024</td>
+<td>1,568</td>
+<td>3,168</td>
+<td>1,568</td>
+</tr>
+<tr>
+<td>ML-DSA-44</td>
+<td>1,312</td>
+<td>2,560</td>
+<td>2,420</td>
+</tr>
+<tr>
+<td>ML-DSA-65</td>
+<td>1,952</td>
+<td>4,032</td>
+<td>3,309</td>
+</tr>
+<tr>
+<td>ML-DSA-87</td>
+<td>2,592</td>
+<td>4,896</td>
+<td>4,627</td>
+</tr>
+<tr>
+<td>SLH-DSA-128s</td>
+<td>32</td>
+<td>64</td>
+<td>7,856</td>
+</tr>
+<tr>
+<td>FN-DSA-512</td>
+<td>897</td>
+<td>about 1,281</td>
+<td>about 666</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TLS groups and signature schemes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X25519MLKEM768</td>
+<td>0x11EC</td>
+<td>Client 1,216 B, server 1,120 B; ML-KEM first</td>
+</tr>
+<tr>
+<td>SecP256r1MLKEM768</td>
+<td>0x11EB</td>
+<td>ECDHE first</td>
+</tr>
+<tr>
+<td>SecP384r1MLKEM1024</td>
+<td>0x11ED (verify)</td>
+<td>ECDHE first, 80-byte secret</td>
+</tr>
+<tr>
+<td>mldsa44, mldsa65, mldsa87</td>
+<td>0x0904, 0x0905, 0x0906</td>
+<td>Draft</td>
+</tr>
+<tr>
+<td>IKEv2 ML-KEM-512, 768, 1024</td>
+<td>35, 36, 37</td>
+<td>Draft</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deadlines to remember</strong></p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2030</td>
+<td>CNSA 2.0 exclusive use for software and firmware signing and traditional networking; federal key establishment deadline (31 December); NIST deprecation begins after 2030</td>
+</tr>
+<tr>
+<td>2031</td>
+<td>Federal PQ signature deadline (31 December)</td>
+</tr>
+<tr>
+<td>2033</td>
+<td>CNSA 2.0 exclusive use for browsers, servers, cloud and operating systems</td>
+</tr>
+<tr>
+<td>2035</td>
+<td>NIST disallows quantum-vulnerable public-key algorithms; federal migration complete</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Glossary</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CRQC</td>
+<td>Cryptographically relevant quantum computer</td>
+</tr>
+<tr>
+<td>HNDL</td>
+<td>Harvest now, decrypt later</td>
+</tr>
+<tr>
+<td>KEM</td>
+<td>Key encapsulation mechanism: KeyGen, Encaps, Decaps</td>
+</tr>
+<tr>
+<td>ek, dk</td>
+<td>Encapsulation (public) and decapsulation (private) keys</td>
+</tr>
+<tr>
+<td>LWE, MLWE</td>
+<td>Learning With Errors, Module-LWE: the hard problems behind ML-KEM and ML-DSA</td>
+</tr>
+<tr>
+<td>NTT</td>
+<td>Number Theoretic Transform, the fast polynomial multiplication in ML-KEM and ML-DSA</td>
+</tr>
+<tr>
+<td>FO transform</td>
+<td>Fujisaki-Okamoto transform that makes a KEM secure against chosen-ciphertext attacks</td>
+</tr>
+<tr>
+<td>Implicit rejection</td>
+<td>Decaps returns a pseudorandom secret instead of an error on a bad ciphertext</td>
+</tr>
+<tr>
+<td>Hybrid (PQ/T)</td>
+<td>PQ and traditional algorithm used together</td>
+</tr>
+<tr>
+<td>Composite</td>
+<td>Hybrid packaged as one algorithm, key and signature</td>
+</tr>
+<tr>
+<td>CBOM</td>
+<td>Cryptographic bill of materials</td>
+</tr>
+<tr>
+<td>MTC</td>
+<td>Merkle Tree Certificate, a compact certificate form based on an inclusion proof</td>
+</tr>
+<tr>
+<td>Crypto agility</td>
+<td>Ability to change algorithms by configuration without redesign</td>
+</tr>
+<tr>
+<td>Mosca inequality</td>
+<td>X + Y &gt; Z: data lifetime plus migration time exceeds time to a CRQC</td>
+</tr>
+<tr>
+<td>Deprecated, Legacy, Disallowed</td>
+<td>NIST status terms from SP 800-131A</td>
+</tr>
+<tr>
+<td>HelloRetryRequest</td>
+<td>TLS 1.3 message asking for a different key share, costing a round trip</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sources opened or searched for this guide (as of 3 December 2026)</strong></p>
+<ul>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547, Transition to Post-Quantum Cryptography Standards</a></li>
+<li><a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption">NIST announcement selecting HQC</a></li>
+<li><a href="https://csrc.nist.gov/presentations/2025/fips-206-fn-dsa-falcon">NIST FIPS 206 status presentation (September 2025)</a></li>
+<li><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-ecdhe-mlkem-05">IETF draft-ietf-tls-ecdhe-mlkem-05</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/">IETF draft-preussmattsson-tls-hqckem-03</a></li>
+<li><a href="https://datatracker.ietf.org/doc/html/draft-ietf-ipsecme-ikev2-mlkem-09">IETF draft-ietf-ipsecme-ikev2-mlkem-09</a></li>
+<li><a href="https://www.ietf.org/archive/id/draft-ietf-tls-mldsa-05.html">IETF draft-ietf-tls-mldsa-05</a></li>
+<li><a href="https://www.rfc-editor.org/info/rfc9881">RFC 9881, ML-DSA in X.509</a></li>
+<li><a href="https://www.openssh.com/pq.html">OpenSSH post-quantum page</a> and <a href="https://www.openssh.com/txt/release-10.0">OpenSSH 10.0 release notes</a></li>
+<li><a href="https://docs.openssl.org/master/man7/EVP_PKEY-MLX-KEM">OpenSSL EVP_PKEY-MLX-KEM documentation</a></li>
+<li><a href="https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/?hl=en">Chrome: Cultivating a robust and efficient quantum-safe HTTPS (27 February 2026)</a></li>
+<li><a href="https://arxiv.org/abs/2505.15917">Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits</a></li>
+<li><a href="https://blog.google/security/tracking-cost-of-quantum-factori/?hl=en">Google Security Blog, Tracking the cost of quantum factoring</a></li>
+<li><a href="https://blog.cloudflare.com/pq-2025">Cloudflare, State of the post-quantum Internet in 2025</a></li>
+<li><a href="https://www.encryptionconsulting.com/education-center/what-is-cnsa-2-0/">Encryption Consulting, CNSA 2.0 summary</a> and <a href="https://www.encryptionconsulting.com/nist-ir-8547-final-pqc-transition/">NIST IR 8547 summary</a></li>
+<li><a href="https://postquantum.com/security-pqc/nist-ir-8547-final/">PostQuantum.com, NIST IR 8547 final</a></li>
+</ul>
+<p><strong>Limits of this guide</strong></p>
+<p>Parameter sizes for ML-KEM, ML-DSA, SLH-DSA and FN-DSA, the lattice and signing explanations, the hybrid combiner details beyond the TLS draft, and descriptions of KyberSlash, SIKE and WireGuard, messaging and DNSSEC status come from general knowledge and were not re-checked against primary sources in this session, apart from the ML-KEM sizes, which the lab scripts print. CNSA 2.0 dates come from a vendor summary. Treat IETF drafts as work in progress and confirm every standards status against the primary source before putting it in a requirement.</p><div class="pnrow"><a class="pn" href="/guide/17-hands-on-labs.html"><small>Previous</small>17. Hands-on labs</a><a class="pn r" href="/quiz/"><small>Done reading?</small>Take the quiz</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

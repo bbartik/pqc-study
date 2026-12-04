@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14. Policy and timelines | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/" aria-current=page>Guide</a><a href="/quiz/">Quiz</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/guide/">All chapters</a><ol><li><a href="/guide/01-read-this-first-scope-and-status-december-2026.html"><span>1</span>Read this first: scope and status (December 2026)</a></li><li><a href="/guide/02-the-quantum-threat.html"><span>2</span>The quantum threat</a></li><li><a href="/guide/03-foundations-kems-signatures-and-security-categor.html"><span>3</span>Foundations: KEMs, signatures and security categories</a></li><li><a href="/guide/04-lattices-without-the-phd.html"><span>4</span>Lattices without the PhD</a></li><li><a href="/guide/05-ml-kem-fips-203-in-depth.html"><span>5</span>ML-KEM (FIPS 203) in depth</a></li><li><a href="/guide/06-ml-dsa-fips-204-in-depth.html"><span>6</span>ML-DSA (FIPS 204) in depth</a></li><li><a href="/guide/07-hash-based-signatures-slh-dsa-lms-and-xmss.html"><span>7</span>Hash-based signatures: SLH-DSA, LMS and XMSS</a></li><li><a href="/guide/08-pending-and-backup-algorithms-fn-dsa-and-hqc.html"><span>8</span>Pending and backup algorithms: FN-DSA and HQC</a></li><li><a href="/guide/09-hybrid-and-composite-designs.html"><span>9</span>Hybrid and composite designs</a></li><li><a href="/guide/10-tls-1-3-with-pqc.html"><span>10</span>TLS 1.3 with PQC</a></li><li><a href="/guide/11-ipsec-ssh-and-other-protocols.html"><span>11</span>IPsec, SSH and other protocols</a></li><li><a href="/guide/12-pki-and-certificates.html"><span>12</span>PKI and certificates</a></li><li><a href="/guide/13-network-engineering-impact.html"><span>13</span>Network engineering impact</a></li><li><a href="/guide/14-policy-and-timelines.html" aria-current=page><span>14</span>Policy and timelines</a></li><li><a href="/guide/15-migration-playbook.html"><span>15</span>Migration playbook</a></li><li><a href="/guide/16-implementation-pitfalls-and-attacks.html"><span>16</span>Implementation pitfalls and attacks</a></li><li><a href="/guide/17-hands-on-labs.html"><span>17</span>Hands-on labs</a></li><li><a href="/guide/18-cheat-sheets-glossary-and-sources.html"><span>18</span>Cheat sheets, glossary and sources</a></li></ol></aside><main class="prose"><p class="kicker">Chapter 14 of 18</p><h1>Policy and timelines</h1><p>The dates that matter are 2030 (deprecation begins and federal high-value systems must have PQ key establishment) and 2035 (quantum-vulnerable public-key algorithms are disallowed under NIST guidance). Vendors selling to government will be asked for evidence well before that.</p>
+<p><strong>NIST IR 8547, final 27 October 2026</strong></p>
+<ul>
+<li>It replaces the November 2024 initial public draft, which was withdrawn the same day.</li>
+<li>NIST will deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them under NIST standards and guidelines after 2035.</li>
+<li>One reading of the final text is that the 2024 draft left 128-bit-strength signature algorithms (P-256, RSA-3072, Ed25519) with no deprecation step, and the final report deprecates them after 2030 as well. Check the report's tables for your algorithms.</li>
+<li>NIST names ML-KEM-768 as the default key-establishment parameter set and expects TLS to be an early focus.</li>
+<li>Hybrid combinations are accommodated, and the 2035 disallowance is not intended to apply to hybrids that pair an approved PQ algorithm with a quantum-vulnerable one (report sections 3.2.1 and 4.1.2, as summarized by a trade publication; read the text).</li>
+<li>Symmetric algorithms such as AES and approved hashes are not part of the replacement plan.</li>
+</ul>
+<p><strong>What the status words mean (SP 800-131A definitions)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+<th>Practical effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceptable</td>
+<td>Approved for use</td>
+<td>No restriction</td>
+</tr>
+<tr>
+<td>Deprecated</td>
+<td>Use is allowed but discouraged; the user accepts the risk</td>
+<td>You can run it, but a compliance reviewer will ask why</td>
+</tr>
+<tr>
+<td>Legacy</td>
+<td>Only to process data already protected, such as decrypting or verifying old signatures</td>
+<td>Cannot protect new data</td>
+</tr>
+<tr>
+<td>Disallowed</td>
+<td>No longer permitted for the stated purpose</td>
+<td>Cannot be used in a compliant system</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dates in one table</strong></p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>August 2024</td>
+<td>FIPS 203, 204, 205 published</td>
+<td>NIST</td>
+</tr>
+<tr>
+<td>2 January 2030</td>
+<td>Federal agencies must support TLS 1.3</td>
+<td>OMB M-26-15</td>
+</tr>
+<tr>
+<td>31 December 2030</td>
+<td>Federal high-value assets and high-impact systems must use PQ key establishment</td>
+<td>EO 14412, OMB M-26-15</td>
+</tr>
+<tr>
+<td>After 2030</td>
+<td>Quantum-vulnerable algorithms deprecated</td>
+<td>NIST IR 8547</td>
+</tr>
+<tr>
+<td>31 December 2031</td>
+<td>Same systems must use PQ signatures</td>
+<td>EO 14412, OMB M-26-15</td>
+</tr>
+<tr>
+<td>After 2035</td>
+<td>Quantum-vulnerable algorithms disallowed; federal migration complete</td>
+<td>NIST IR 8547, NSM-10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CNSA 2.0 (NSA, for national security systems)</strong></p>
+<p>Algorithms: AES-256, SHA-384 or SHA-512, ML-KEM-1024, ML-DSA-87, and LMS or XMSS for software and firmware signing. The suite picks the highest-strength parameter sets, and the deadlines are per category.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Support and prefer from</th>
+<th>Exclusive use by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Software and firmware signing</td>
+<td>2025</td>
+<td>2030</td>
+</tr>
+<tr>
+<td>Web browsers, servers and cloud services</td>
+<td>2025</td>
+<td>2033</td>
+</tr>
+<tr>
+<td>Traditional networking (VPNs, routers)</td>
+<td>2026</td>
+<td>2030</td>
+</tr>
+<tr>
+<td>Operating systems</td>
+<td>2027</td>
+<td>2033</td>
+</tr>
+</tbody>
+</table>
+<p>Treat the table as a summary from a vendor article and confirm dates against the NSA's CNSA 2.0 documents before using them in a contract.</p>
+<p><strong>Other jurisdictions</strong></p>
+<p>European cybersecurity agencies have high trust in HQC, according to an IETF draft. European national agencies have also published their own transition guidance, which in general prefers hybrids; confirm the current wording with each agency. If you operate across borders, check each regulator's guidance, because some require hybrids and the US documents allow pure ML-KEM.</p>
+<p><strong>What to ask vendors</strong></p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which PQC algorithms and parameter sets does the product support, and in which release?</td>
+<td>Determines the upgrade path</td>
+</tr>
+<tr>
+<td>Is it hybrid, pure PQ, or both?</td>
+<td>Matches your policy</td>
+</tr>
+<tr>
+<td>Is the cryptographic module FIPS 140-3 validated, and does the PQ algorithm appear in the certificate?</td>
+<td>Required in many procurement rules</td>
+</tr>
+<tr>
+<td>Can the algorithm list be changed by configuration?</td>
+<td>Crypto agility</td>
+</tr>
+<tr>
+<td>What is the hardware replacement path for devices that cannot be upgraded?</td>
+<td>NIST says systems unable to support PQC should be prioritized for replacement or retirement</td>
+</tr>
+</tbody>
+</table><div class="pnrow"><a class="pn" href="/guide/13-network-engineering-impact.html"><small>Previous</small>13. Network engineering impact</a><a class="pn r" href="/guide/15-migration-playbook.html"><small>Next</small>15. Migration playbook</a></div></main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

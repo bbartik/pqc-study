@@ -21,12 +21,17 @@ python3 labs/tls13_hybrid_demo.py
 
 The labs use a pure-Python ML-KEM implementation for teaching. They are not production code and the timings are not representative.
 
-## Host the quiz on GitHub Pages
+## The site
 
-1. In the repository, open **Settings > Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. The quiz is then served at `https://<user>.github.io/pqc-study/quiz/`.
+Served by GitHub Pages from the repo root at **https://pqc.bartiklabs.com** (see `CNAME`). Pages: `/` home, `/guide/` chapters, `/quiz/`, `/labs/`.
+
+The HTML pages are generated from the Markdown guide and the lab sources, and are committed because Pages serves the repo as-is:
+
+```bash
+pip install markdown
+python3 build_site.py
+```
 
 ## Keeping it current
 
-The guide's status table (chapter 1) and the policy chapter (14) age fastest. When a standard or draft changes, update the guide first, then the matching quiz questions in `quiz/index.html` (each question carries its explanation inline).
+The guide's status table (chapter 1) and the policy chapter (14) age fastest. When a standard or draft changes, update `docs/pqc-study-guide.md` first, re-run `build_site.py`, then update the matching quiz questions in `quiz/index.html` (each question carries its explanation inline).
