@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FN-DSA (FIPS 206 draft): compact lattice signatures | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/" aria-current=page>Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/sigs/">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC</a><ol><li><a href="/sigs/01-sis.html"><span>1</span>SIS: finding short vectors</a></li><li><a href="/sigs/02-fiat-shamir-aborts.html"><span>2</span>Fiat-Shamir with aborts</a></li><li><a href="/sigs/03-ml-dsa.html"><span>3</span>ML-DSA (FIPS 204): the standardized algorithm</a></li><li><a href="/sigs/04-slh-dsa.html"><span>4</span>SLH-DSA (FIPS 205): signatures from hashes alone</a></li><li><a href="/sigs/05-fn-dsa.html" aria-current=page><span>5</span>FN-DSA (FIPS 206 draft): compact lattice signatures</a></li><li><a href="/sigs/06-hqc.html"><span>6</span>HQC: a code-based backup KEM</a></li><li><a href="/sigs/07-the-whole-map.html"><span>7</span>The whole map: from the hard problems to the five algorithms</a></li></ol></aside><main class="prose"><p class="kicker">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC · 5 of 7</p><h1 id="fn-dsa-fips-206-draft-compact-lattice-signatures">FN-DSA (FIPS 206 draft): compact lattice signatures</h1>
+<blockquote>
+<p><strong>Status and scope.</strong> FN-DSA is based on Falcon and is <strong>not yet a final standard</strong>. This chapter is conceptual: there is no lab, because the algorithm depends on floating-point Gaussian sampling that is easy to get wrong, and the standard text is not final. Treat sizes below as those of the Falcon specification and expect details to move.</p>
+</blockquote>
+<h2 id="status">Status</h2>
+<p>NIST selected Falcon in 2022 and named the future standard FN-DSA (FIPS 206). In the latest NIST message I found, from 13 April 2026 on the NIST post-quantum forum, a NIST representative said the draft was "in the administrative approval chain" and that there was no concrete release date. It may have moved since. Check <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST's post-quantum page</a> and the <a href="https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/1HXzjlMUU6Y">FIPS 206 status thread</a> before quoting a status in a requirement.</p>
+<h2 id="a-different-construction-from-ml-dsa">A different construction from ML-DSA</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ML-DSA</th>
+<th>FN-DSA (Falcon)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pattern</td>
+<td>Fiat-Shamir with aborts</td>
+<td>Hash-and-sign (the GPV framework)</td>
+</tr>
+<tr>
+<td>Lattice</td>
+<td>Module lattices</td>
+<td>NTRU lattices</td>
+</tr>
+<tr>
+<td>Ring</td>
+<td>Z_q[x]/(x²⁵⁶ + 1), q = 8,380,417</td>
+<td>Z_q[x]/(x^n + 1), n = 512 or 1,024, q = 12,289</td>
+</tr>
+<tr>
+<td>Signing</td>
+<td>Mask, challenge, response, reject and retry</td>
+<td>Hash the message to a point, then use a trapdoor to find a nearby short lattice vector</td>
+</tr>
+<tr>
+<td>Randomness at signing</td>
+<td>Mask y</td>
+<td>Gaussian samples and a 40-byte salt</td>
+</tr>
+<tr>
+<td>Hard to implement</td>
+<td>Rejection loop side channels</td>
+<td>Floating-point Gaussian sampler</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-idea-in-four-steps">The idea in four steps</h2>
+<ol>
+<li><strong>Key generation.</strong> Pick small polynomials f and g, with f invertible mod q. The public key is h = g · f⁻¹ mod q. The secret is a short basis of the lattice defined by h: f, g and two more polynomials F, G with f·G − g·F = q. That short basis is the <strong>trapdoor</strong>. Computing it is the hard part of key generation.</li>
+<li><strong>Hash.</strong> Hash a random salt and the message to a ring element c.</li>
+<li><strong>Sign.</strong> Using the trapdoor, sample a short pair (s1, s2) with s1 + s2·h = c (mod q). The sampler is a fast Fourier "tree" sampler using floating-point Gaussians. Without the trapdoor, finding such a short pair is the SIS-type problem from the <a href="/sigs/01-sis.html">SIS chapter</a>, over NTRU lattices. Only s2 (compressed) and the salt are sent, because s1 can be recomputed.</li>
+<li><strong>Verify.</strong> Recompute c, then s1 = c − s2·h, and accept if the combined length of (s1, s2) is below a bound.</li>
+</ol>
+<p>Why the sampler matters: a signature must not reveal the trapdoor. The lattice vector has to be drawn from a distribution that is independent of the secret basis. Doing that exactly is why the Gaussian sampler exists, and why it is delicate.</p>
+<h2 id="sizes-falcon-specification">Sizes (Falcon specification)</h2>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Category</th>
+<th>Public key</th>
+<th>Private key</th>
+<th>Signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FN-DSA-512</td>
+<td>1</td>
+<td>897 B</td>
+<td>1,281 B</td>
+<td>666 B</td>
+</tr>
+<tr>
+<td>FN-DSA-1024</td>
+<td>5</td>
+<td>1,793 B</td>
+<td>2,305 B</td>
+<td>1,280 B</td>
+</tr>
+</tbody>
+</table>
+<p>For comparison, ML-DSA-44 has a 1,312-byte public key and a 2,420-byte signature. The FN-DSA-512 signature is about a quarter of the size, and the public key about two thirds.</p>
+<h2 id="why-it-is-hard-to-implement-safely">Why it is hard to implement safely</h2>
+<ul>
+<li><strong>Floating point.</strong> The signer needs high-precision Gaussian sampling. Floating-point behavior varies by processor, and a mistake can bias the samples. Biased samples leak information about the secret basis.</li>
+<li><strong>Constant time.</strong> Making the sampler run in constant time without special hardware or emulated floating point is difficult. NIST has said it is revisiting how signing is specified to make safe implementation easier.</li>
+<li><strong>Key generation</strong> is also complex and slow compared with ML-DSA.</li>
+<li>Verification is simple: one polynomial multiplication and a norm check. That is why FN-DSA is attractive for verification-heavy settings.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p>Verification-heavy and bandwidth-limited roles: certificate chains, constrained links and firmware verification, where small signatures count. For signing, most deployments should expect to keep the key in an HSM that has a vetted implementation, not to write their own. Do not write a requirement that cites FIPS 206 as final until it is.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>Which pattern does FN-DSA use, and how does it differ from ML-DSA's?</li>
+<li>What is the trapdoor?</li>
+<li>Why is FN-DSA's signature smaller than ML-DSA's?</li>
+</ol>
+<p>Answers: (1) hash-and-sign, where a trapdoor produces a short vector near the hashed point, instead of mask-challenge-response with rejection; (2) the short basis f, g, F, G of the NTRU lattice; (3) NTRU lattices allow a much tighter short-vector distribution, and only one compressed polynomial is sent.</p><div class="pnrow"><a class="pn" href="/sigs/04-slh-dsa.html"><small>Previous</small>SLH-DSA (FIPS 205): signatures from hashes alone</a><a class="pn r" href="/sigs/06-hqc.html"><small>Next</small>HQC: a code-based backup KEM</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

@@ -12,7 +12,7 @@ OLD_GUIDE_PAGES = """01-read-this-first-scope-and-status-december-2026 02-the-qu
 
 def generated():
     out = []
-    for d in ("guide", "math", "lwe", "kem", "protocols", "labs", "glossary", "paths"):
+    for d in ("guide", "math", "lwe", "kem", "sigs", "protocols", "labs", "glossary", "paths"):
         out += sorted((ROOT / d).rglob("*.html"))
     out += [ROOT / "index.html", ROOT / "quiz" / "index.html"]
     return out
@@ -58,7 +58,7 @@ def test_every_lab_has_a_page_and_solution():
     for f in sorted((ROOT / "labs").glob("lab[0-9][0-9]_*.py")):
         page = ROOT / "labs" / (f.stem.replace("_", "-") + ".html")
         assert page.exists(), page
-    assert len(list((ROOT / "labs").glob("lab[0-9][0-9]_*.py"))) == 12
+    assert len(list((ROOT / "labs").glob("lab[0-9][0-9]_*.py"))) == 15
     assert (ROOT / "labs" / "solutions.html").exists()
 
 

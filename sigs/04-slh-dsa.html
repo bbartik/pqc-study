@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLH-DSA (FIPS 205): signatures from hashes alone | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/" aria-current=page>Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/sigs/">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC</a><ol><li><a href="/sigs/01-sis.html"><span>1</span>SIS: finding short vectors</a></li><li><a href="/sigs/02-fiat-shamir-aborts.html"><span>2</span>Fiat-Shamir with aborts</a></li><li><a href="/sigs/03-ml-dsa.html"><span>3</span>ML-DSA (FIPS 204): the standardized algorithm</a></li><li><a href="/sigs/04-slh-dsa.html" aria-current=page><span>4</span>SLH-DSA (FIPS 205): signatures from hashes alone</a></li><li><a href="/sigs/05-fn-dsa.html"><span>5</span>FN-DSA (FIPS 206 draft): compact lattice signatures</a></li><li><a href="/sigs/06-hqc.html"><span>6</span>HQC: a code-based backup KEM</a></li><li><a href="/sigs/07-the-whole-map.html"><span>7</span>The whole map: from the hard problems to the five algorithms</a></li></ol></aside><main class="prose"><p class="kicker">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC · 4 of 7</p><h1 id="slh-dsa-fips-205-signatures-from-hashes-alone">SLH-DSA (FIPS 205): signatures from hashes alone</h1>
+<blockquote>
+<p><strong>Simplified versus standardized.</strong> <a href="/labs/lab15-hash-based-signatures.html">Lab 15</a> builds a Winternitz chain scheme and a Merkle tree from SHA-256. That is the core idea behind SLH-DSA, but the lab is <strong>not</strong> SLH-DSA: it has no FORS, no hypertree, no address structure and no randomizer. This page describes the standardized algorithm, FIPS 205, and marks which parts the lab covers.</p>
+</blockquote>
+<h2 id="why-a-second-signature-family">Why a second signature family</h2>
+<p>ML-DSA depends on lattice assumptions. If a lattice attack appeared, every ML-KEM and ML-DSA deployment would be affected together. SLH-DSA (Stateless Hash-Based Digital Signature Algorithm, derived from SPHINCS+) depends only on properties of its hash function, with no algebraic structure to attack. The price is large signatures and slow signing.</p>
+<h2 id="building-block-1-a-one-time-signature-wots">Building block 1: a one-time signature (WOTS+)</h2>
+<p>You can sign with nothing but a hash function. This is covered in <a href="/labs/lab15-hash-based-signatures.html">Lab 15</a>, where you build it.</p>
+<ul>
+<li><strong>Secret key:</strong> len random values. <strong>Public key:</strong> each value hashed w − 1 = 15 times (a chain), then all chain ends hashed together.</li>
+<li><strong>Sign:</strong> hash the message, read it as base-16 digits d_i, and reveal the value at step d_i of chain i.</li>
+<li><strong>Verify:</strong> hash each revealed value the remaining 15 − d_i steps and compare with the public key.</li>
+<li><strong>Checksum:</strong> extra digits (the sum of 15 − d_i) stop a forger from raising a digit, because that would lower the checksum and need a chain walked backward.</li>
+</ul>
+<p>For SLH-DSA, w = 16, so len1 = 2n digits for the message and len2 = 3 for the checksum, len = 2n + 3. A WOTS+ signature is len·n bytes, for example 35 × 16 = 560 bytes at n = 16.</p>
+<p><strong>It is one-time.</strong> Two signatures with the same key let an attacker combine chain positions and forge. In the lab, after 8 signatures on one key, about 4% of random messages can be forged, and a forgery for a chosen message was found within 30 attempts. Reuse is dangerous.</p>
+<h2 id="building-block-2-many-keys-under-one-root-merkle-tree">Building block 2: many keys under one root (Merkle tree)</h2>
+<p>Put 2^h′ WOTS+ public keys at the leaves of a binary hash tree. The root is the public key. A signature includes the leaf number, the WOTS+ signature and the h′ sibling hashes on the path to the root. The verifier rebuilds the leaf and walks up. This is the core of the stateful schemes XMSS and LMS, standardized in RFC 8391 and RFC 8554 and approved by NIST in SP 800-208. They need the signer to <strong>never reuse a leaf</strong>, so state must be stored safely, which is hard with backups, clones and virtual machines.</p>
+<h2 id="building-block-3-removing-the-state">Building block 3: removing the state</h2>
+<p>SLH-DSA is stateless. Two ideas make that work.</p>
+<p><strong>A hypertree.</strong> Stack d layers of Merkle trees, each of height h′, for a total height h = d·h′. The bottom layer signs the message; every tree's root is signed by a WOTS+ key in the tree above; the very top root is the public key. Because the structure is so large (2^h leaves), it is never built in full. Subtrees are computed when needed from the secret seed.</p>
+<p><strong>A random leaf per message.</strong> Instead of a counter, the leaf is chosen by hashing the message with a randomizer. With up to 2^64 signatures, different messages could land on the same leaf by chance. A one-time scheme would be unsafe there, so the bottom layer uses FORS.</p>
+<p><strong>FORS (Forest of Random Subsets).</strong> A few-time signature: k Merkle trees of height a. The message digest selects one leaf in each tree. The signature reveals those k secret leaves and their authentication paths. Using a leaf pair twice is not fatal but weakens security gradually, which is acceptable because FORS keys are used rarely.</p>
+<h3 id="signature-structure">Signature structure</h3>
+<p>SLH-DSA signature = randomizer R (n bytes) ‖ FORS signature (k(1 + a)·n bytes) ‖ hypertree signature ((h + d·len)·n bytes).</p>
+<p>Total size = (1 + k(1 + a) + h + d·(2n + 3))·n.</p>
+<h2 id="parameter-sets">Parameter sets</h2>
+<p>SLH-DSA defines 12 sets: six with SHAKE256 and six with SHA2, each in a small ("s") and a fast ("f") form. The "s" sets give the smallest signatures and slowest signing; the "f" sets sign much faster but the signature is larger. All use w = 16.</p>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Category</th>
+<th>n</th>
+<th>h</th>
+<th>d</th>
+<th>h′</th>
+<th>a</th>
+<th>k</th>
+<th>Public key</th>
+<th>Signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128s</td>
+<td>1</td>
+<td>16</td>
+<td>63</td>
+<td>7</td>
+<td>9</td>
+<td>12</td>
+<td>14</td>
+<td>32 B</td>
+<td>7,856 B</td>
+</tr>
+<tr>
+<td>128f</td>
+<td>1</td>
+<td>16</td>
+<td>66</td>
+<td>22</td>
+<td>3</td>
+<td>6</td>
+<td>33</td>
+<td>32 B</td>
+<td>17,088 B</td>
+</tr>
+<tr>
+<td>192s</td>
+<td>3</td>
+<td>24</td>
+<td>63</td>
+<td>7</td>
+<td>9</td>
+<td>14</td>
+<td>17</td>
+<td>48 B</td>
+<td>16,224 B</td>
+</tr>
+<tr>
+<td>192f</td>
+<td>3</td>
+<td>24</td>
+<td>66</td>
+<td>22</td>
+<td>3</td>
+<td>8</td>
+<td>33</td>
+<td>48 B</td>
+<td>35,664 B</td>
+</tr>
+<tr>
+<td>256s</td>
+<td>5</td>
+<td>32</td>
+<td>64</td>
+<td>8</td>
+<td>8</td>
+<td>14</td>
+<td>22</td>
+<td>64 B</td>
+<td>29,792 B</td>
+</tr>
+<tr>
+<td>256f</td>
+<td>5</td>
+<td>32</td>
+<td>68</td>
+<td>17</td>
+<td>4</td>
+<td>9</td>
+<td>35</td>
+<td>64 B</td>
+<td>49,856 B</td>
+</tr>
+</tbody>
+</table>
+<p>The public key is 2n bytes and the private key is 4n bytes. <a href="/labs/lab15-hash-based-signatures.html">Lab 15</a> computes every signature size above from the formula, and its test checks them.</p>
+<h3 id="worked-size-check-slh-dsa-128s">Worked size check: SLH-DSA-128s</h3>
+<ul>
+<li>Randomizer: 16 bytes</li>
+<li>FORS: 14 × (1 + 12) × 16 = 2,912 bytes</li>
+<li>Hypertree: (63 + 7 × 35) × 16 = 4,928 bytes</li>
+<li>Total: 16 + 2,912 + 4,928 = <strong>7,856 bytes</strong> ✓</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Each key is designed for at most 2^64 signatures. That is far beyond practical use, but the limit is part of the security argument.</li>
+<li>Signing is slow compared with ML-DSA, especially for the "s" sets. Verification is faster but still heavier than ML-DSA.</li>
+<li>Signatures of 8 to 50 kilobytes do not fit in many protocols without rework: constrained links, certificate chains and small embedded flash.</li>
+<li>Hash-based security depends on the hash function. The standard offers SHAKE and SHA2 instantiations so deployments can pick the one their hardware supports.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p>Roots of trust, long-lived firmware and boot signing, and code-signing roots, where signatures are rare, size is tolerable and an assumption different from lattices is worth the cost. It is a poor fit for signing every TLS handshake. Planning rule: SLH-DSA is the hedge against a lattice break, not the default.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>Why must a WOTS+ key sign only one message?</li>
+<li>Why does SLH-DSA use FORS instead of WOTS+ at the bottom?</li>
+<li>Compute the SLH-DSA-192s signature size from the formula.</li>
+</ol>
+<p>Answers: (1) two signatures expose more chain positions, letting an attacker forge other messages; (2) the leaf is picked pseudo-randomly, so two messages can share a leaf, and FORS tolerates that, degrading gracefully; (3) (1 + 17×15 + 63 + 7×51) × 24 = 16,224 bytes.</p>
+<p>Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf">FIPS 205</a>.</p><div class="pnrow"><a class="pn" href="/sigs/03-ml-dsa.html"><small>Previous</small>ML-DSA (FIPS 204): the standardized algorithm</a><a class="pn r" href="/sigs/05-fn-dsa.html"><small>Next</small>FN-DSA (FIPS 206 draft): compact lattice signatures</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

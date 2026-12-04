@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML-DSA (FIPS 204): the standardized algorithm | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/" aria-current=page>Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/sigs/">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC</a><ol><li><a href="/sigs/01-sis.html"><span>1</span>SIS: finding short vectors</a></li><li><a href="/sigs/02-fiat-shamir-aborts.html"><span>2</span>Fiat-Shamir with aborts</a></li><li><a href="/sigs/03-ml-dsa.html" aria-current=page><span>3</span>ML-DSA (FIPS 204): the standardized algorithm</a></li><li><a href="/sigs/04-slh-dsa.html"><span>4</span>SLH-DSA (FIPS 205): signatures from hashes alone</a></li><li><a href="/sigs/05-fn-dsa.html"><span>5</span>FN-DSA (FIPS 206 draft): compact lattice signatures</a></li><li><a href="/sigs/06-hqc.html"><span>6</span>HQC: a code-based backup KEM</a></li><li><a href="/sigs/07-the-whole-map.html"><span>7</span>The whole map: from the hard problems to the five algorithms</a></li></ol></aside><main class="prose"><p class="kicker">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC · 3 of 7</p><h1 id="ml-dsa-fips-204-the-standardized-algorithm">ML-DSA (FIPS 204): the standardized algorithm</h1>
+<blockquote>
+<p><strong>Simplified versus standardized.</strong> The previous chapter and <a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a> are simplified teaching versions. This page describes the standardized algorithm, FIPS 204, and says so when it points out what the lab leaves out. Parameter values come from the FIPS 204 text. This is an overview for understanding, not an implementation guide.</p>
+</blockquote>
+<h2 id="what-it-is">What it is</h2>
+<p>ML-DSA (Module-Lattice-Based Digital Signature Algorithm) is the NIST general-purpose signature standard, derived from CRYSTALS-Dilithium. It is the signature counterpart of ML-KEM: both work over the same kind of ring and both rely on Module-LWE, with ML-DSA also relying on Module-SIS (<a href="/sigs/01-sis.html">SIS chapter</a>).</p>
+<h2 id="common-constants">Common constants</h2>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q</td>
+<td>8,380,417 = 2²³ − 2¹³ + 1</td>
+<td>Not the ML-KEM modulus (3,329)</td>
+</tr>
+<tr>
+<td>Ring</td>
+<td>Z_q[x]/(x²⁵⁶ + 1)</td>
+<td>Same ring shape as ML-KEM, different q</td>
+</tr>
+<tr>
+<td>d</td>
+<td>13</td>
+<td>Number of low bits dropped from t</td>
+</tr>
+<tr>
+<td>NTT</td>
+<td>Complete 256-point NTT</td>
+<td>Works because q ≡ 1 mod 512; the root of unity is 1753. ML-KEM's q does not allow this, so its NTT is "incomplete"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="parameter-sets">Parameter sets</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ML-DSA-44</th>
+<th>ML-DSA-65</th>
+<th>ML-DSA-87</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Security category</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>(k, l) rows and columns of A</td>
+<td>(4, 4)</td>
+<td>(6, 5)</td>
+<td>(8, 7)</td>
+</tr>
+<tr>
+<td>η (secret coefficient bound)</td>
+<td>2</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>τ (nonzero entries in the challenge)</td>
+<td>39</td>
+<td>49</td>
+<td>60</td>
+</tr>
+<tr>
+<td>β = τ·η</td>
+<td>78</td>
+<td>196</td>
+<td>120</td>
+</tr>
+<tr>
+<td>γ₁ (mask range)</td>
+<td>2¹⁷</td>
+<td>2¹⁹</td>
+<td>2¹⁹</td>
+</tr>
+<tr>
+<td>γ₂ (low-order rounding range)</td>
+<td>(q − 1)/88</td>
+<td>(q − 1)/32</td>
+<td>(q − 1)/32</td>
+</tr>
+<tr>
+<td>ω (maximum hint ones)</td>
+<td>80</td>
+<td>55</td>
+<td>75</td>
+</tr>
+<tr>
+<td>λ (collision strength, bits)</td>
+<td>128</td>
+<td>192</td>
+<td>256</td>
+</tr>
+<tr>
+<td>Expected signing attempts</td>
+<td>4.25</td>
+<td>5.1</td>
+<td>3.85</td>
+</tr>
+<tr>
+<td>Public key</td>
+<td>1,312 B</td>
+<td>1,952 B</td>
+<td>2,592 B</td>
+</tr>
+<tr>
+<td>Private key</td>
+<td>2,560 B</td>
+<td>4,032 B</td>
+<td>4,896 B</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>2,420 B</td>
+<td>3,309 B</td>
+<td>4,627 B</td>
+</tr>
+</tbody>
+</table>
+<p>Compare with classical signatures: an Ed25519 signature is 64 bytes and an ECDSA P-256 signature is 64 to 72 bytes depending on encoding. ML-DSA-44 is about 35 to 40 times larger. That is the main deployment cost.</p>
+<h2 id="the-algorithms">The algorithms</h2>
+<h3 id="key-generation">Key generation</h3>
+<ol>
+<li>Draw a random 32-byte seed ξ and expand it into three seeds: ρ (for A), ρ′ (for the secrets) and K (a signing key).</li>
+<li>Expand ρ into the k × l matrix A (public, regenerated, never sent).</li>
+<li>Sample short secrets s1 (l polynomials) and s2 (k polynomials) with coefficients in [−η, η].</li>
+<li>Compute t = A·s1 + s2.</li>
+<li><strong>Power2Round.</strong> Split every coefficient of t as t = t1·2¹³ + t0 with t0 small. The public key carries only t1 (10 bits per coefficient). The low part t0 stays in the private key.</li>
+<li>Public key pk = ρ ‖ t1. Compute tr = SHAKE256(pk, 64 bytes). Private key = ρ, K, tr, s1, s2, t0.</li>
+</ol>
+<p>Public key size check for ML-DSA-44: 32 + 32·4·10 = 1,312 bytes. ✓</p>
+<h3 id="signing">Signing</h3>
+<ol>
+<li>Form the message representative M′ (see below), then μ = SHAKE256(tr ‖ M′, 64 bytes).</li>
+<li>Pick 32 bytes of randomness rnd (hedged mode, the default) and derive ρ″ from K, rnd and μ.</li>
+<li><strong>Loop</strong> with counter κ:
+   - Expand a mask y of l polynomials with coefficients in a window of size 2γ₁ (ExpandMask).
+   - w = A·y. w1 = HighBits(w).
+   - c̃ = SHAKE256(μ ‖ w1, λ/4 bytes). c = SampleInBall(c̃): a polynomial with τ coefficients ±1 and the rest 0.
+   - z = y + c·s1. r0 = LowBits(w − c·s2).
+   - <strong>Reject</strong> (start over) if ‖z‖∞ ≥ γ₁ − β or ‖r0‖∞ ≥ γ₂ − β.
+   - <strong>Hint.</strong> Because the public key has only t1, the verifier cannot form w − c·s2 exactly. The signer computes a hint vector h recording where the dropped low bits of t would change the high bits. <strong>Reject</strong> if ‖c·t0‖∞ ≥ γ₂ or the hint has more than ω ones.</li>
+<li>Signature = c̃ ‖ z ‖ h (encoded).</li>
+</ol>
+<h3 id="verification">Verification</h3>
+<ol>
+<li>Check ‖z‖∞ &lt; γ₁ − β and that h has at most ω ones.</li>
+<li>Recompute A, tr, μ and c from the signature.</li>
+<li>w′ = A·z − c·t1·2¹³. Apply UseHint(h, w′) to get w1′.</li>
+<li>Accept if SHAKE256(μ ‖ w1′) equals c̃.</li>
+</ol>
+<p>Verification costs one matrix-vector product and a hash. It is fast. Signing is slower because of the repeated attempts.</p>
+<h2 id="signature-size-piece-by-piece">Signature size, piece by piece</h2>
+<p>ML-DSA-44: c̃ is λ/4 = 32 bytes. z has l = 4 polynomials of 256 coefficients, each coded in 1 + 17 = 18 bits: 32·4·18 = 2,304 bytes. The hint takes ω + k = 84 bytes. Total 32 + 2,304 + 84 = <strong>2,420 bytes</strong>. ✓</p>
+<h2 id="context-strings-and-pre-hashing">Context strings and pre-hashing</h2>
+<p>FIPS 204 does not sign the raw message. It signs M′, which prepends a one-byte mode flag and a context string of up to 255 bytes, then the message. The context lets an application separate its signatures from any other use of the same key. "Pure" ML-DSA signs M′ built from the message itself. HashML-DSA signs a digest of the message plus an identifier of the hash function, for cases where the message is too large or must be hashed elsewhere. Pure and pre-hash signatures are different and do not verify as each other.</p>
+<h2 id="randomness-hedged-by-default">Randomness: hedged by default</h2>
+<p>By default the signer mixes 32 fresh random bytes (rnd) into the mask derivation. FIPS 204 also defines a deterministic variant that sets rnd to all zeros. The hedged form is the default because it makes fault attacks and some side-channel attacks harder: if the randomness is poor, the signature is still protected by the key-derived part.</p>
+<h2 id="what-the-lab-leaves-out">What the lab leaves out</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Lab 14</th>
+<th>FIPS 204</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ring size</td>
+<td>n = 16</td>
+<td>n = 256</td>
+</tr>
+<tr>
+<td>Modulus</td>
+<td>8,380,417</td>
+<td>8,380,417</td>
+</tr>
+<tr>
+<td>Public key</td>
+<td>Full t</td>
+<td>t1 only (Power2Round, d = 13)</td>
+</tr>
+<tr>
+<td>Hint vector</td>
+<td>None</td>
+<td>Yes, at most ω ones</td>
+</tr>
+<tr>
+<td>NTT</td>
+<td>Schoolbook multiplication</td>
+<td>Complete 256-point NTT</td>
+</tr>
+<tr>
+<td>Challenge</td>
+<td>Same SampleInBall shape, n = 16</td>
+<td>n = 256, τ = 39, 49 or 60</td>
+</tr>
+<tr>
+<td>Message handling</td>
+<td>Hash of key and message</td>
+<td>μ from tr and M′ with context string</td>
+</tr>
+<tr>
+<td>Randomness</td>
+<td>Derived from the key and message</td>
+<td>Hedged by default, deterministic option</td>
+</tr>
+<tr>
+<td>Encoding</td>
+<td>Python lists</td>
+<td>Exact bit packing</td>
+</tr>
+<tr>
+<td>Side channels</td>
+<td>None considered</td>
+<td>Required of any real implementation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="implementation-cautions">Implementation cautions</h2>
+<ul>
+<li>The rejection loop uses values that depend on the secret key. Attempts that are rejected must not be exposed through timing, caches or faults. FIPS 204 specifies the algorithm; as far as I could find, its text does not set a constant-time requirement, so that duty falls on the implementation and on validation of the module.</li>
+<li>Use a validated library. Do not use <a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a>, which is slow, not constant-time and not the standardized algorithm.</li>
+<li>Domain separation matters. Decide on a context string for each application and keep it fixed.</li>
+</ul>
+<h2 id="where-it-appears">Where it appears</h2>
+<p>TLS 1.3 certificates and CertificateVerify, X.509 certificates, code signing and firmware signing all use signatures. The size is the main pain point: a certificate chain with several ML-DSA signatures and public keys adds several kilobytes to a handshake. See the <a href="/protocols/">protocol chapters</a> and the <a href="/guide/">guide</a> for planning advice.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>Why does ML-DSA have a complete NTT while ML-KEM has an incomplete one?</li>
+<li>What are the two reasons a signing attempt is rejected, plus the extra hint-related checks?</li>
+<li>Why is the public key only 1,312 bytes for ML-DSA-44?</li>
+</ol>
+<p>Answers: (1) q = 8,380,417 ≡ 1 mod 512 has a 512th root of unity, while 3,329 does not; (2) z too large, which would leak s1, and low bits too close to a rounding boundary; the hint checks guard the compression of t; (3) it holds a 32-byte seed and only the high 10 bits of each of 4 × 256 coefficients of t.</p>
+<p>Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf">FIPS 204</a>.</p><div class="pnrow"><a class="pn" href="/sigs/02-fiat-shamir-aborts.html"><small>Previous</small>Fiat-Shamir with aborts</a><a class="pn r" href="/sigs/04-slh-dsa.html"><small>Next</small>SLH-DSA (FIPS 205): signatures from hashes alone</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

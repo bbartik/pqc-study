@@ -12,10 +12,11 @@ Live site: **https://pqc.bartiklabs.com** (see `CNAME`).
 | [`docs/math/`](docs/math/) | Mathematical foundations: modular arithmetic, vectors and matrices, transposes, Gaussian elimination, polynomials, polynomial rings, lattices. `/math/` |
 | [`docs/lwe/`](docs/lwe/) | Learning With Errors, step by step, with one worked example. `/lwe/`, and the interactive playground at `/lwe/playground/` |
 | [`docs/kem/`](docs/kem/) | From LWE to ML-KEM: Ring and Module LWE, the ring x^256 + 1, the NTT, parameters, noise and compression, SHAKE, the FO transform, implicit rejection, and a notation map to FIPS 203. `/kem/` |
+| [`docs/sigs/`](docs/sigs/) | Signatures: SIS, Fiat-Shamir with aborts, ML-DSA (FIPS 204), SLH-DSA (FIPS 205), FN-DSA and HQC (conceptual, standards pending), and a map of the hard problem under each algorithm. `/sigs/` |
 | [`docs/protocols/`](docs/protocols/) | TLS 1.3 hybrid X25519MLKEM768, IKEv2, SSH, key derivation, forward secrecy and authentication, with sequence diagrams. `/protocols/` |
 | [`docs/paths.md`](docs/paths.md) | Two learning paths: Network Architect and Cryptographic Engineering. `/paths/` |
 | [`docs/glossary.md`](docs/glossary.md) | Glossary. `/glossary/` |
-| [`labs/`](labs/) | Twelve progressive labs plus two protocol demos. Each has objectives, background, expected output, exercises. Solutions in [`labs/solutions/`](labs/solutions/) |
+| [`labs/`](labs/) | Fifteen progressive labs plus two protocol demos. Each has objectives, background, expected output, exercises. Solutions in [`labs/solutions/`](labs/solutions/) |
 | [`quiz/index.html`](quiz/index.html) | A single-file quiz with study and exam modes, explanations and a score by chapter |
 | [`assets/lwe-playground.js`](assets/lwe-playground.js) | The playground, vanilla JavaScript with no dependencies |
 | [`build_site.py`](build_site.py) | Generates the HTML pages from the Markdown and the lab sources |
@@ -29,7 +30,7 @@ Live site: **https://pqc.bartiklabs.com** (see `CNAME`).
 ```bash
 pip install kyber-py cryptography pytest
 cd labs
-python3 lab01_modular_arithmetic.py        # labs 1 to 11 need only the standard library
+python3 lab01_modular_arithmetic.py        # labs 1 to 11 and 13 to 15 need only the standard library
 python3 lab11_mlkem_internals.py
 python3 lab12_compare_with_reference.py    # needs kyber-py
 python3 tls13_hybrid_demo.py               # needs kyber-py and cryptography

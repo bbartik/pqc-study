@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
-<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
 <div class="wrap"><main class="prose wide"><p class="kicker">Labs</p><h1>Solutions</h1><p>Try each exercise first. Each function returns its answer and is covered by the test suite.</p><h2>solutions_01_08.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in labs 1 to 8.
 
 Each function returns the answer so the tests can check it. Read the lab, try the
@@ -249,6 +249,109 @@ if __name__ == &quot;__main__&quot;:
     for name, fn in sorted(globals().items()):
         if name.startswith(&quot;sol_&quot;):
             print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>solutions_13_15.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in labs 13 to 15 (signatures).
+
+Each function returns the answer so the tests can check it. Read the lab, try the
+exercise yourself, then compare. Run: python3 solutions_13_15.py
+&quot;&quot;&quot;
+import pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import lab13_sis_toy as l13
+import lab14_toy_lattice_signature as l14
+import lab15_hash_based_signatures as l15
+
+
+def sol_13_1():
+    &quot;&quot;&quot;First 8 columns only. Bound 2 admits 5^8 vectors instead of 3^8, so far more land on 0.&quot;&quot;&quot;
+    A8 = [row[:8] for row in l13.make_matrix()]
+    one, _ = l13.short_kernel(A8, 1)
+    two, _ = l13.short_kernel(A8, 2)
+    return len(one), len(two)
+
+
+def sol_13_2():
+    &quot;&quot;&quot;Inputs 2^m must exceed outputs q^n = 1024 = 2^10, so m &gt; 10 and the smallest m is 11.&quot;&quot;&quot;
+    m = 1
+    while 2 ** m &lt;= l13.Q ** l13.N:
+        m += 1
+    return m
+
+
+def sol_13_3():
+    &quot;&quot;&quot;A zero row is no constraint, so only the other row must vanish: more solutions than before.&quot;&quot;&quot;
+    A = l13.make_matrix()
+    A0 = [A[0], [0] * len(A[0])]
+    with_zero_row, _ = l13.short_kernel(A0, 1)
+    original, _ = l13.short_kernel(A, 1)
+    return len(original), len(with_zero_row)
+
+
+def sol_14_1():
+    &quot;&quot;&quot;A bigger beta shrinks both acceptance windows, so more loops are needed.&quot;&quot;&quot;
+    return (l14.predicted_attempts(256, 4, 4, 78, l14.GAMMA1, l14.GAMMA2),
+            l14.predicted_attempts(256, 4, 4, 156, l14.GAMMA1, l14.GAMMA2))
+
+
+def sol_14_2():
+    &quot;&quot;&quot;Without the checks, the signer emits signatures that verify() rejects (z too big, or
+    high bits that no longer match). The ones that verify are exactly the ones the checks keep.&quot;&quot;&quot;
+    pk, sk = l14.keygen(b&quot;solution seed&quot;)
+    ok = 0
+    total = 100
+    for i in range(total):
+        msg = b&quot;msg %d&quot; % i
+        c_tilde, z, _ = l14.sign(sk, msg, check_bounds=False, gamma1=250)
+        if l14.verify(pk, msg, (c_tilde, z), gamma1=250):
+            ok += 1
+    return ok / total
+
+
+def sol_14_3():
+    &quot;&quot;&quot;With gamma = 100000 the mask swamps c*s. The average still points at s, but the error
+    per coefficient is about 0.26 * gamma / sqrt(N), so N must reach roughly 7 * 10^10 to round every coefficient correctly.&quot;&quot;&quot;
+    s, guess = l14.leak_demo(gamma=100000, count=5000)
+    needed = (0.26 * 100000 / 0.1) ** 2
+    return s == guess, needed
+
+
+def sol_15_1():
+    &quot;&quot;&quot;Raise one digit by one: the checksum falls by one. Check every digit of the example.&quot;&quot;&quot;
+    msg = b&quot;firmware v2.1 image digest&quot;
+    d = l15.message_digits(msg)
+    bad = 0
+    for i in range(l15.LEN1):
+        if d[i] == l15.W - 1:
+            continue
+        e = d[:l15.LEN1]
+        e[i] += 1
+        csum = sum(l15.W - 1 - x for x in e)
+        cd = [(csum &gt;&gt; 8) &amp; 15, (csum &gt;&gt; 4) &amp; 15, csum &amp; 15]
+        if all(c &gt;= o for c, o in zip(cd, d[l15.LEN1:])):
+            bad += 1  # would be extendable
+    return bad
+
+
+def sol_15_2():
+    &quot;&quot;&quot;W = 4: 64 message digits plus 4 checksum digits, each chain 3 steps long.&quot;&quot;&quot;
+    len1 = 64
+    csum_max = len1 * 3
+    len2 = 1
+    while 4 ** len2 &lt;= csum_max:
+        len2 += 1
+    length = len1 + len2
+    return dict(length=length, sig_bytes=length * 16, max_hashes=length * 3,
+                w16_sig_bytes=l15.LEN * 16, w16_max_hashes=l15.LEN * 15)
+
+
+def sol_15_3():
+    &quot;&quot;&quot;(1 + 17*(1+14) + 63 + 7*(2*24+3)) * 24 = 16,224.&quot;&quot;&quot;
+    return l15.sizes(&quot;SLH-DSA-192s&quot;)[1]
+
+
+if __name__ == &quot;__main__&quot;:
+    for name in sorted(n for n in dir() if n.startswith(&quot;sol_&quot;)):
+        print(name, &quot;-&gt;&quot;, globals()[name]())
 </code></pre></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>
