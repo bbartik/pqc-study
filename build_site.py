@@ -13,7 +13,7 @@ def page(title, body, nav_active="", desc=""):
     nav = "".join(
         f'<a href="{h}"{" aria-current=page" if k == nav_active else ""}>{t}</a>'
         for k, h, t in [("home", "/", "Home"), ("guide", "/guide/", "Guide"),
-                        ("quiz", "/quiz/", "Quiz"), ("labs", "/labs/", "Labs")])
+                        ("quiz", "/quiz/", "Quiz"), ("glossary", "/glossary/", "Glossary"), ("labs", "/labs/", "Labs")])
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -75,6 +75,16 @@ python3 labs/mlkem_sizes.py
 python3 labs/tls13_hybrid_demo.py</code></pre>{"".join(labs)}</main></div>'''
 (ROOT / "labs/index.html").write_text(page(f"Labs | {SITE}", body, "labs"))
 
+# glossary
+(ROOT / "glossary").mkdir(exist_ok=True)
+gl = render((ROOT / "docs/glossary.md").read_text())
+body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Reference</p><h1>Glossary</h1>
+<p>Plain-language definitions for the terms used across the guide and quiz. Start with <b>KEM</b>, <b>Shor</b> and <b>hybrid</b>.</p>
+<input id="gq" type="search" placeholder="Filter terms" aria-label="Filter glossary terms" class="gq"><div id="gl">{gl}</div>
+<script>var q=document.getElementById("gq");q.addEventListener("input",function(){{var v=q.value.toLowerCase();document.querySelectorAll("#gl li").forEach(function(li){{li.hidden=v&&li.textContent.toLowerCase().indexOf(v)<0}})}});</script>
+</main></div>'''
+(ROOT / "glossary/index.html").write_text(page(f"Glossary | {SITE}", body, "glossary"))
+
 # home
 body = f'''<div class="wrap"><section class="hero"><p class="kicker">For network engineers and architects</p>
 <h1>Post-quantum cryptography, from the threat to the packet.</h1>
@@ -83,6 +93,7 @@ body = f'''<div class="wrap"><section class="hero"><p class="kicker">For network
 <section class="grid3">
 <a class="card" href="/guide/"><h2>Guide</h2><p>Quantum threat, KEMs vs signatures, lattices, ML-KEM, ML-DSA, hash-based signatures, hybrids, TLS, IPsec, PKI, policy deadlines and a migration playbook.</p></a>
 <a class="card" href="/quiz/"><h2>Quiz</h2><p>75 questions across 12 chapters. Study mode with explanations, exam mode, score by chapter, retry what you missed.</p></a>
+<a class="card" href="/glossary/"><h2>Glossary</h2><p>Plain-language definitions of KEM, Shor, hybrid, ML-KEM and the rest of the vocabulary.</p></a>
 <a class="card" href="/labs/"><h2>Labs</h2><p>Run a hybrid X25519MLKEM768 handshake and measure real ML-KEM sizes. See the bytes that change your MTU math.</p></a>
 </section>
 <section class="facts"><h2>Numbers worth remembering</h2><dl>

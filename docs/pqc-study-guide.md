@@ -6,7 +6,7 @@ As of 3 December 2026
 
 Post-quantum cryptography (PQC) is now a deployment problem, not a research problem: three NIST standards are final, major stacks ship hybrid key exchange by default, and US federal deadlines begin in 2030.
 
-This guide is written for a network engineer or architect. It explains what each algorithm does, how it lands in TLS, IPsec, SSH and PKI, what it costs on the wire, and how to plan a migration. The math is covered only to the depth needed to reason about security properties and sizes, not to implement the algorithms.
+New terms are defined in the glossary on the site (/glossary/) and in section 18. This guide is written for a network engineer or architect. It explains what each algorithm does, how it lands in TLS, IPsec, SSH and PKI, what it costs on the wire, and how to plan a migration. The math is covered only to the depth needed to reason about security properties and sizes, not to implement the algorithms.
 
 **Reading paths**
 
@@ -22,7 +22,7 @@ Standards status moves quickly. Treat this table as a dated snapshot and re-chec
 
 | Item | Status | What to know |
 | --- | --- | --- |
-| FIPS 203 (ML-KEM) | Final, August 2024 | The primary NIST key encapsulation standard. |
+| FIPS 203 (ML-KEM) | Final, August 2024 | The primary NIST key encapsulation standard. A KEM is a way for two sides to agree on a shared secret using public keys (section 3 and the glossary). |
 | FIPS 204 (ML-DSA) | Final, August 2024 | The primary general-purpose signature standard. |
 | FIPS 205 (SLH-DSA) | Final, August 2024 | Hash-based backup signature. |
 | FIPS 206 (FN-DSA) | Still draft in the sources checked | Falcon-based, compact signatures. Final was expected late 2026 or early 2027. |

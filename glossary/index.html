@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/" aria-current=page>Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap"><main class="prose wide"><p class="kicker">Reference</p><h1>Glossary</h1>
+<p>Plain-language definitions for the terms used across the guide and quiz. Start with <b>KEM</b>, <b>Shor</b> and <b>hybrid</b>.</p>
+<input id="gq" type="search" placeholder="Filter terms" aria-label="Filter glossary terms" class="gq"><div id="gl"><ul>
+<li><strong>AEAD</strong>: Authenticated encryption with associated data. Encrypts and integrity-protects in one step (AES-GCM, ChaCha20-Poly1305). This is the symmetric layer that carries your actual traffic, and it is not what PQC replaces.</li>
+<li><strong>AES</strong>: Advanced Encryption Standard, the symmetric block cipher. AES-256 is considered safe against quantum attack because Grover's algorithm only halves its effective strength.</li>
+<li><strong>Asymmetric (public key) cryptography</strong>: Cryptography with a key pair, one public and one private. Used for key establishment and signatures. This is the family that quantum computers break.</li>
+<li><strong>Certificate</strong>: A signed statement binding a public key to an identity (X.509). The signature is what PQC signature algorithms replace.</li>
+<li><strong>CBOM</strong>: Cryptographic bill of materials. An inventory of every algorithm, key and certificate your systems use. You cannot migrate what you have not found.</li>
+<li><strong>CNSA 2.0</strong>: The NSA's suite for national security systems. It requires ML-KEM-1024 and ML-DSA-87. Hybrids are not required.</li>
+<li><strong>Composite</strong>: A hybrid packaged as one algorithm with one key and one signature, rather than two separate ones side by side.</li>
+<li><strong>Crypto agility</strong>: The ability to change algorithms by configuration, without redesigning the system.</li>
+<li><strong>CRQC</strong>: Cryptographically relevant quantum computer. One large and reliable enough to run Shor's algorithm against real keys. None exists today.</li>
+<li><strong>Decapsulation (Decaps)</strong>: The KEM step run by the receiver. It takes the private key dk and a ciphertext, and recovers the shared secret.</li>
+<li><strong>Diffie-Hellman (DH, ECDH, X25519)</strong>: A key exchange where both sides combine their own private key with the other's public key to reach the same secret. Broken by Shor's algorithm.</li>
+<li><strong>Digital signature</strong>: Proof that the holder of a private key produced a message, checkable by anyone with the public key. RSA, ECDSA and EdDSA are broken by Shor. ML-DSA and SLH-DSA replace them.</li>
+<li><strong>ek, dk</strong>: Encapsulation key (public) and decapsulation key (private) in a KEM.</li>
+<li><strong>Encapsulation (Encaps)</strong>: The KEM step run by the sender. It takes the receiver's public key ek and produces a shared secret plus a ciphertext to send back.</li>
+<li><strong>FIPS 203 / 204 / 205</strong>: The final NIST standards for ML-KEM, ML-DSA and SLH-DSA. FN-DSA (FIPS 206) and HQC (FIPS 207) are still pending.</li>
+<li><strong>FN-DSA</strong>: The standardized form of Falcon, a compact lattice signature. Draft status as of this guide's date.</li>
+<li><strong>FO transform</strong>: Fujisaki-Okamoto transform. Turns a KEM that is only safe against passive attackers into one safe against chosen-ciphertext attackers.</li>
+<li><strong>Forward secrecy</strong>: Recording a session and later stealing a long-term key does not decrypt it, because the session used ephemeral keys. It does not protect against a quantum attacker who recorded a classical key exchange.</li>
+<li><strong>Grover's algorithm</strong>: A quantum search speedup. It cuts symmetric key strength roughly in half, so AES-128 drops to about 64 bits and AES-256 to about 128.</li>
+<li><strong>Harvest now, decrypt later (HNDL)</strong>: Recording encrypted traffic today to decrypt once a CRQC exists. The reason key exchange is migrating first.</li>
+<li><strong>Hash-based signature</strong>: A signature whose security rests only on a hash function (SLH-DSA, LMS, XMSS). The most conservative assumption available.</li>
+<li><strong>HelloRetryRequest</strong>: A TLS 1.3 message where the server asks the client for a different key share. It costs a full round trip.</li>
+<li><strong>HKDF</strong>: HMAC-based key derivation function. TLS 1.3 uses it to turn the raw shared secret into session keys.</li>
+<li><strong>HQC</strong>: Hamming Quasi-Cyclic, a code-based KEM chosen by NIST as a backup to ML-KEM.</li>
+<li><strong>Hybrid (PQ/T)</strong>: A post-quantum and a traditional algorithm used together. An attacker must break both. Example: X25519MLKEM768.</li>
+<li><strong>Implicit rejection</strong>: When Decaps gets a bad ciphertext it returns a pseudorandom secret instead of an error. The handshake then fails later, which denies an attacker an oracle.</li>
+<li><strong>KEM (key encapsulation mechanism)</strong>: A way for two parties to agree on a shared secret using public key cryptography, with unequal roles. The receiver publishes a public key. The sender uses it to create a random secret plus a ciphertext. The receiver uses the private key to recover the same secret from the ciphertext. Three functions: KeyGen, Encaps, Decaps. Replaces Diffie-Hellman for key establishment.</li>
+<li><strong>Lattice</strong>: A grid of points in many dimensions. Finding the closest lattice point to a given point is believed hard even for quantum computers. The basis of ML-KEM and ML-DSA.</li>
+<li><strong>LMS / XMSS</strong>: Stateful hash-based signatures for firmware and code signing. The signer must never reuse a one-time key, so state management is critical.</li>
+<li><strong>LWE, MLWE</strong>: Learning With Errors and Module-LWE. The hard problems behind ML-KEM and ML-DSA.</li>
+<li><strong>ML-DSA</strong>: Module-Lattice Digital Signature Algorithm (FIPS 204, formerly Dilithium). The general-purpose PQ signature.</li>
+<li><strong>ML-KEM</strong>: Module-Lattice Key Encapsulation Mechanism (FIPS 203, formerly Kyber). The primary PQ key establishment algorithm. Sizes: ML-KEM-512, 768 and 1024.</li>
+<li><strong>Mosca inequality</strong>: X + Y &gt; Z. If how long your data must stay secret (X) plus how long migration takes (Y) exceeds the time until a CRQC (Z), you are already late.</li>
+<li><strong>MTC</strong>: Merkle Tree Certificate. A compact certificate form based on an inclusion proof, aimed at cutting the size of PQ certificates.</li>
+<li><strong>NIST security category</strong>: Strength levels 1, 3 and 5, roughly matching AES-128, AES-192 and AES-256 attack cost.</li>
+<li><strong>NTT</strong>: Number Theoretic Transform. The fast polynomial multiplication inside ML-KEM and ML-DSA.</li>
+<li><strong>PKI</strong>: Public key infrastructure. The certificate authorities, certificates and trust stores that bind keys to identities.</li>
+<li><strong>PPK</strong>: Post-quantum pre-shared key in IKEv2 (RFC 8784). A symmetric stopgap that adds quantum resistance to an existing IPsec deployment.</li>
+<li><strong>Pre-shared key (PSK)</strong>: A symmetric secret both sides already hold. Quantum-safe, but it does not scale to strangers.</li>
+<li><strong>Quantum-safe / post-quantum</strong>: Believed secure against both classical and quantum attackers. Runs on ordinary computers. Not the same as quantum cryptography.</li>
+<li><strong>RSA</strong>: Public key system based on factoring. Broken by Shor.</li>
+<li><strong>Shor's algorithm</strong>: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.</li>
+<li><strong>SLH-DSA</strong>: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.</li>
+<li><strong>Symmetric cryptography</strong>: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.</li>
+<li><strong>TLS 1.3</strong>: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.</li>
+<li><strong>X25519MLKEM768</strong>: The hybrid TLS group (0x11EC) combining X25519 with ML-KEM-768. The default in current browsers and OpenSSL 3.5+.</li>
+</ul></div>
+<script>var q=document.getElementById("gq");q.addEventListener("input",function(){var v=q.value.toLowerCase();document.querySelectorAll("#gl li").forEach(function(li){li.hidden=v&&li.textContent.toLowerCase().indexOf(v)<0})});</script>
+</main></div>
+<footer><div class="wrap">Facts current to 3 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
