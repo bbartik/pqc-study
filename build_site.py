@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).parent
 SITE = "PQC Study"
 REPO = "https://github.com/bbartik/pqc-study"
 NAV = [("home", "/", "Home"), ("paths", "/paths/", "Paths"), ("math", "/math/", "Math"), ("lwe", "/lwe/", "LWE"),
-       ("kem", "/kem/", "ML-KEM"), ("protocols", "/protocols/", "Protocols"), ("guide", "/guide/", "Guide"),
+       ("kem", "/kem/", "ML-KEM"), ("sigs", "/sigs/", "Signatures"), ("protocols", "/protocols/", "Protocols"), ("guide", "/guide/", "Guide"),
        ("quiz", "/quiz/", "Quiz"), ("glossary", "/glossary/", "Glossary"), ("labs", "/labs/", "Labs")]
 BOOKS = [  # key, docs dir, title, lede
     ("math", "math", "Mathematical foundations",
@@ -26,6 +26,8 @@ BOOKS = [  # key, docs dir, title, lede
      "A complete worked example of a toy Regev-style encryption with every intermediate number shown. Educational and insecure; not ML-KEM."),
     ("kem", "kem", "From LWE to ML-KEM",
      "How the toy scheme grows into the algorithms in FIPS 203: rings, modules, the NTT, noise and compression, hashing, the Fujisaki-Okamoto transform and implicit rejection."),
+    ("sigs", "sigs", "Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC",
+     "The signature side of the story: Short Integer Solution, Fiat-Shamir with aborts, ML-DSA (FIPS 204), hash-based SLH-DSA (FIPS 205), the pending FN-DSA and HQC, and a map of which hard problem sits under each algorithm."),
     ("protocols", "protocols", "Protocol integration",
      "Where the KEM sits in TLS 1.3, hybrid X25519MLKEM768, IKEv2 and SSH, with sequence diagrams of what each side generates, sends and computes."),
 ]
@@ -273,7 +275,7 @@ for f, blurb in [("tls13_hybrid_demo.py", "Hybrid X25519MLKEM768 exchange with t
               f'<pre><code>{html.escape((LABDIR / f).read_text())}</code></pre></section>')
 lab_cards = "".join(f'<li><a href="/labs/{l["slug"]}.html"><b>{l["n"]}</b><span>{html.escape(l["parsed"][0].split(":",1)[1].strip())}</span></a></li>' for l in labs)
 body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Hands-on</p><h1>Labs</h1>
-<p>Twelve progressive labs from modular arithmetic to a comparison against a standards-compliant ML-KEM. Labs 1 to 11 use only the Python standard library. Lab 12 needs <code>kyber-py</code>. All educational implementations are insecure and are never for production use.</p>
+<p>{len(labs)} progressive labs. Labs 1 to 12 take you from modular arithmetic to an ML-KEM implementation checked against a standards-compliant one; labs 13 to 15 cover SIS, a toy lattice signature and hash-based signatures. Every lab uses only the Python standard library except lab 12, which needs <code>kyber-py</code>. All educational implementations are insecure and are never for production use.</p>
 <ol class="toc">{lab_cards}</ol>
 <p><a href="/labs/solutions.html">Solutions</a> · <a href="{REPO}/tree/main/labs">All lab files on GitHub</a></p>
 <pre><code>pip install kyber-py cryptography pytest

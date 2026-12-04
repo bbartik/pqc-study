@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiat-Shamir with aborts | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/" aria-current=page>Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/sigs/">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC</a><ol><li><a href="/sigs/01-sis.html"><span>1</span>SIS: finding short vectors</a></li><li><a href="/sigs/02-fiat-shamir-aborts.html" aria-current=page><span>2</span>Fiat-Shamir with aborts</a></li><li><a href="/sigs/03-ml-dsa.html"><span>3</span>ML-DSA (FIPS 204): the standardized algorithm</a></li><li><a href="/sigs/04-slh-dsa.html"><span>4</span>SLH-DSA (FIPS 205): signatures from hashes alone</a></li><li><a href="/sigs/05-fn-dsa.html"><span>5</span>FN-DSA (FIPS 206 draft): compact lattice signatures</a></li><li><a href="/sigs/06-hqc.html"><span>6</span>HQC: a code-based backup KEM</a></li><li><a href="/sigs/07-the-whole-map.html"><span>7</span>The whole map: from the hard problems to the five algorithms</a></li></ol></aside><main class="prose"><p class="kicker">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC · 2 of 7</p><h1 id="fiat-shamir-with-aborts">Fiat-Shamir with aborts</h1>
+<blockquote>
+<p><strong>Educational simplification.</strong> The scalar example below is for intuition only. <a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a> builds a toy that mirrors ML-DSA's mechanics. It is not ML-DSA and is not secure.</p>
+</blockquote>
+<p>ML-DSA and its ancestor Dilithium follow one pattern: turn an interactive proof of knowledge into a signature, and repair the one place where the proof would leak the key.</p>
+<h2 id="step-1-an-interactive-proof">Step 1: an interactive proof</h2>
+<p>Alice has a secret s and publishes t = A s + e (a Module-LWE-style key). To prove she knows a short s without revealing it:</p>
+<ol>
+<li><strong>Commit.</strong> Alice picks a random mask y and sends w = A y.</li>
+<li><strong>Challenge.</strong> Bob sends a small random c.</li>
+<li><strong>Respond.</strong> Alice sends z = y + c·s.</li>
+<li><strong>Check.</strong> Bob computes A z − c·t = A y + c·A s − c·(A s + e) = w − c·e. That is w up to the small term c·e, so Bob accepts if it is close to w and z is short.</li>
+</ol>
+<h2 id="step-2-make-it-a-signature-fiat-shamir">Step 2: make it a signature (Fiat-Shamir)</h2>
+<p>Remove Bob. Let a hash of the commitment and the message play the challenge: c = Hash(w, message). Now Alice can produce (c, z) alone, and anyone can run the check. The hash is why the challenge cannot be chosen after the fact.</p>
+<h2 id="a-tiny-scalar-example">A tiny scalar example</h2>
+<p>Take q = 97 and single numbers instead of vectors: A = 45, secret s = 3, error e = −1.</p>
+<ul>
+<li>Public key: t = 45·3 − 1 = 134 mod 97 = 37.</li>
+<li>Mask y = 20, so w = 45·20 mod 97 = 900 mod 97 = 27.</li>
+<li>Challenge c = 1. Response z = y + c·s = 23.</li>
+<li>Verifier: A·z − c·t = 1035 − 37 = 998 mod 97 = 28.</li>
+</ul>
+<p>The verifier gets 28, not 27. The gap is c·e = −1. The verifier cannot recompute w exactly, so the scheme hashes only the <strong>high bits</strong> of w. With "high bits = divide by 10", both 27 and 28 give 2, the hashes match and the signature verifies. This is the job of HighBits in ML-DSA.</p>
+<p>It breaks if the gap pushes the value across a rounding boundary. If w were 29, w − c·e would be 30 and the high bits would change from 2 to 3. So the signer must check, before releasing a signature, that the low bits of w − c·e stay a safe distance from a boundary. That is the second rejection check.</p>
+<h2 id="step-3-why-z-must-not-leak-s">Step 3: why z must not leak s</h2>
+<p>The response z = y + c·s is the mask plus a multiple of the secret. If y is not much larger than c·s, then z reveals c·s. Collect many signatures and statistics reveal s itself.</p>
+<p><a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a> shows it. With a mask of size 30 and no rejection, averaging c̄·z over 5,000 signatures recovers all 16 coefficients of s exactly (c̄ is c with x replaced by x⁻¹, so the average of c̄·c tends to the number of nonzero entries of c). With a mask of size 100,000 the same attack needs on the order of 10^10 signatures or more, but the leak is still there. Making the mask larger only slows the attack. It does not remove it.</p>
+<h2 id="step-4-rejection-sampling-removes-the-dependence">Step 4: rejection sampling removes the dependence</h2>
+<p>The fix is to <strong>abort and retry</strong>. Let β bound the size of c·s. The signer accepts z only if every coefficient satisfies |z_i| &lt; γ₁ − β, where γ₁ is the mask range.</p>
+<p>For a fixed value of c·s, every mask y that keeps z inside that window is equally likely, because each coefficient of y has the same probability of landing on any value. So the <em>accepted</em> z is uniformly distributed over the window and does not depend on s. A signature reveals nothing about s beyond what the public key already does. The price is that some attempts are thrown away.</p>
+<p>The expected number of attempts follows from the acceptance probabilities. Per coefficient, a mask in [−γ₁+1, γ₁] is accepted with probability (2(γ₁ − β) − 1) / (2γ₁). Over the l·n coefficients of z, and a similar estimate for the k·n low-bits coefficients, <a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a> predicts:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Predicted attempts</th>
+<th>Measured or stated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toy (n = 16, k = l = 2)</td>
+<td>1.01</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Toy with a deliberately tight mask (γ₁ = 250)</td>
+<td>3.96</td>
+<td>3.98</td>
+</tr>
+<tr>
+<td>ML-DSA-44 sizes (n = 256, k = l = 4, β = 78)</td>
+<td>4.30</td>
+<td>4.25 (FIPS 204)</td>
+</tr>
+</tbody>
+</table>
+<p>The toy almost never rejects because it is small. At real sizes, roughly three of every four attempts are discarded for ML-DSA-44. That is by design, not a defect.</p>
+<h2 id="sequence">Sequence</h2>
+<div class="seqwrap"><svg class="seq" viewBox="0 0 580 458" role="img" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="75" y="8" width="160" height="28" rx="6" class="s-box"/><text x="155" y="27" text-anchor="middle" font-weight="600">Signer</text><line x1="155" y1="36" x2="155" y2="450" class="s-life"/><rect x="345" y="8" width="160" height="28" rx="6" class="s-box"/><text x="425" y="27" text-anchor="middle" font-weight="600">Verifier</text><line x1="425" y1="36" x2="425" y2="450" class="s-life"/><rect x="35" y="50" width="240" height="46" rx="6" class="s-note"/><text x="155" y="67" text-anchor="middle">Sample mask y. Compute w = A y and</text><text x="155" y="83" text-anchor="middle">keep the high bits w1.</text><rect x="35" y="104" width="240" height="62" rx="6" class="s-note"/><text x="155" y="121" text-anchor="middle">Challenge c = Hash(message, w1). c</text><text x="155" y="137" text-anchor="middle">is sparse, with tau entries of +1</text><text x="155" y="153" text-anchor="middle">or -1.</text><rect x="35" y="174" width="240" height="78" rx="6" class="s-note"/><text x="155" y="191" text-anchor="middle">Response z = y + c s1. Check |z|</text><text x="155" y="207" text-anchor="middle">and the low bits of w - c s2. If</text><text x="155" y="223" text-anchor="middle">either is too large, discard and</text><text x="155" y="239" text-anchor="middle">start again with a new y.</text><text x="290" y="272" text-anchor="middle">message and signature (c, z)</text><line x1="155" y1="280" x2="425" y2="280" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="305" y="298" width="240" height="62" rx="6" class="s-note"/><text x="425" y="315" text-anchor="middle">Recompute w&#x27; = A z - c t. This</text><text x="425" y="331" text-anchor="middle">equals w - c s2, so its high bits</text><text x="425" y="347" text-anchor="middle">equal w1.</text><rect x="305" y="368" width="240" height="62" rx="6" class="s-note"/><text x="425" y="385" text-anchor="middle">Accept if Hash(message, high bits</text><text x="425" y="401" text-anchor="middle">of w&#x27;) = c and |z| is below the</text><text x="425" y="417" text-anchor="middle">bound.</text></svg></div>
+<h2 id="where-this-differs-from-fips-204">Where this differs from FIPS 204</h2>
+<p>The lab leaves out public-key compression and hints, the NTT, exact sampling and encodings, hedged randomness and everything needed for side-channel resistance. The <a href="/sigs/03-ml-dsa.html">next chapter</a> puts those back.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>In the scalar example, what would happen to verification if the high-bits boundary fell between 27 and 28?</li>
+<li>Why does accepting only |z| &lt; γ₁ − β make z independent of s?</li>
+<li>Why is it fine that about three of four attempts are rejected at ML-DSA-44 sizes?</li>
+</ol>
+<p>Answers: (1) the hashes would differ and a correct signature would fail, which is why the low-bits check exists; (2) for any c·s within the bound, all masks that stay in the window are equally likely; (3) rejection happens inside the signer before anything is released, so only the signing time varies, not the security.</p><div class="pnrow"><a class="pn" href="/sigs/01-sis.html"><small>Previous</small>SIS: finding short vectors</a><a class="pn r" href="/sigs/03-ml-dsa.html"><small>Next</small>ML-DSA (FIPS 204): the standardized algorithm</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

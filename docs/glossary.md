@@ -20,18 +20,23 @@
 - **Dot product**: Multiply matching entries of two equal-length vectors and add them. A matrix product is many dot products.
 - **ek, dk**: Encapsulation key (public) and decapsulation key (private) in a KEM.
 - **Encapsulation (Encaps)**: The KEM step run by the sender. It takes the receiver's public key ek and produces a shared secret plus a ciphertext to send back.
+- **Fiat-Shamir with aborts**: The ML-DSA signing pattern: commit to a random mask, hash the commitment and message into a challenge, answer with mask plus challenge times secret, and retry whenever the answer would leak the secret.
 - **FIPS 203 / 204 / 205**: The final NIST standards for ML-KEM, ML-DSA and SLH-DSA. FN-DSA (FIPS 206) and HQC (FIPS 207) are still pending.
 - **FN-DSA**: The standardized form of Falcon, a compact lattice signature. Draft status as of this guide's date.
 - **FO transform**: Fujisaki-Okamoto transform. Turns a KEM that is only safe against passive attackers into one safe against chosen-ciphertext attackers.
+- **FORS**: Forest of Random Subsets. The few-time signature at the bottom of SLH-DSA: k small Merkle trees, with the message hash choosing one leaf in each. Reusing a key degrades security gradually instead of breaking it at once.
 - **Forward secrecy**: Recording a session and later stealing a long-term key does not decrypt it, because the session used ephemeral keys. It does not protect against a quantum attacker who recorded a classical key exchange.
 - **Gaussian elimination**: Solving a linear system with row operations. It recovers s from exact equations in seconds, which is why LWE adds error.
 - **Grover's algorithm**: A quantum search speedup. It cuts symmetric key strength roughly in half, so AES-128 drops to about 64 bits and AES-256 to about 128.
+- **Hamming weight**: The number of ones in a bit string. HQC's secrets and noise are polynomials of low Hamming weight, meaning mostly zeros.
 - **Harvest now, decrypt later (HNDL)**: Recording encrypted traffic today to decrypt once a CRQC exists. The reason key exchange is migrating first.
+- **Hash-and-sign**: A signature pattern where the message is hashed to a point and the signer uses a trapdoor to find a short vector near it. FN-DSA (Falcon) works this way. ML-DSA does not.
 - **Hash-based signature**: A signature whose security rests only on a hash function (SLH-DSA, LMS, XMSS). The most conservative assumption available.
 - **HelloRetryRequest**: A TLS 1.3 message where the server asks the client for a different key share. It costs a full round trip.
 - **HKDF**: HMAC-based key derivation function. TLS 1.3 uses it to turn the raw shared secret into session keys.
 - **HQC**: Hamming Quasi-Cyclic, a code-based KEM chosen by NIST as a backup to ML-KEM.
 - **Hybrid (PQ/T)**: A post-quantum and a traditional algorithm used together. An attacker must break both. Example: X25519MLKEM768.
+- **Hypertree**: The stack of Merkle trees in SLH-DSA. Each tree's root is signed by a one-time key in the tree above, and the top root is the public key.
 - **Implicit rejection**: When Decaps gets a bad ciphertext it returns a pseudorandom secret instead of an error. The handshake then fails later, which denies an attacker an oracle.
 - **K-PKE**: The public-key encryption scheme inside ML-KEM (FIPS 203 Algorithms 13 to 15). It is secure only against passive attackers until the FO transform wraps it.
 - **KEM (key encapsulation mechanism)**: A way for two parties to agree on a shared secret using public key cryptography, with unequal roles. The receiver publishes a public key. The sender uses it to create a random secret plus a ciphertext. The receiver uses the private key to recover the same secret from the ciphertext. Three functions: KeyGen, Encaps, Decaps. Replaces Diffie-Hellman for key establishment.
@@ -40,23 +45,29 @@
 - **LMS / XMSS**: Stateful hash-based signatures for firmware and code signing. The signer must never reuse a one-time key, so state management is critical.
 - **LWE, MLWE**: Learning With Errors and Module-LWE. The hard problems behind ML-KEM and ML-DSA.
 - **Matrix transpose**: Flip a matrix across its diagonal so rows become columns. (sA)^T = A^T s^T.
+- **Merkle tree**: A binary tree of hashes. Many one-time public keys sit at the leaves and the root acts as one public key. A signature carries the sibling hashes on the path from its leaf to the root.
 - **ML-DSA**: Module-Lattice Digital Signature Algorithm (FIPS 204, formerly Dilithium). The general-purpose PQ signature.
 - **ML-KEM**: Module-Lattice Key Encapsulation Mechanism (FIPS 203, formerly Kyber). The primary PQ key establishment algorithm. Sizes: ML-KEM-512, 768 and 1024.
 - **Modular arithmetic / modulus**: Arithmetic where numbers wrap around at q, like a clock. Every result is reduced to 0 through q - 1.
 - **Module-LWE**: LWE where entries are polynomials arranged in a k x k matrix. ML-KEM and ML-DSA use it. The module rank k sets the security level while the ring stays the same.
+- **Module-SIS**: The Short Integer Solution problem over a matrix of polynomials in R_q. ML-DSA relies on it to stop forged signatures.
 - **Mosca inequality**: X + Y > Z. If how long your data must stay secret (X) plus how long migration takes (Y) exceeds the time until a CRQC (Z), you are already late.
 - **MTC**: Merkle Tree Certificate. A compact certificate form based on an inclusion proof, aimed at cutting the size of PQ certificates.
 - **Negacyclic**: Wraparound with a sign flip. In Z_q[x]/(x^n + 1), x^n = -1, so a term that passes the top returns at the bottom negated.
 - **NIST security category**: Strength levels 1, 3 and 5, roughly matching AES-128, AES-192 and AES-256 attack cost.
 - **Noise (error)**: Small random values added on purpose. They hide the secret but must stay below q/4 in total so decryption still rounds correctly.
+- **NTRU lattice**: A lattice built from two small polynomials f and g and the public key h = g/f mod q. FN-DSA uses it, with a short basis as the signing trapdoor.
 - **NTT**: Number Theoretic Transform. The fast polynomial multiplication inside ML-KEM and ML-DSA.
 - **PKI**: Public key infrastructure. The certificate authorities, certificates and trust stores that bind keys to identities.
 - **Polynomial ring (R_q)**: Polynomials with coefficients mod q, reduced by a fixed polynomial. ML-KEM uses Z_q[x]/(x^256 + 1) with q = 3,329.
+- **Power2Round**: ML-DSA key generation step that splits t into high bits (kept in the public key) and low bits (kept in the private key), which shrinks the public key. Signatures then carry a hint to fix carries.
 - **PPK**: Post-quantum pre-shared key in IKEv2 (RFC 8784). A symmetric stopgap that adds quantum resistance to an existing IPsec deployment.
 - **Pre-shared key (PSK)**: A symmetric secret both sides already hold. Quantum-safe, but it does not scale to strangers.
 - **Primitive root of unity (zeta)**: A number whose powers cycle through all the roots of x^n = 1. ML-KEM uses 17, a primitive 256th root of unity mod 3,329, which makes the NTT possible.
 - **Quantum-safe / post-quantum**: Believed secure against both classical and quantum attackers. Runs on ordinary computers. Not the same as quantum cryptography.
+- **Quasi-cyclic code**: An error-correcting code defined by circulant blocks, so a single polynomial describes a whole matrix. HQC's security rests on the difficulty of decoding such codes.
 - **Regev encryption**: The original LWE-based public-key encryption scheme (Regev, 2005). The tutorial's toy is Regev-style and insecure.
+- **Rejection sampling**: Discarding candidate values until one lies in a safe range. In ML-DSA it makes the accepted response independent of the secret key, at the cost of about 4 to 5 attempts on average.
 - **Residual error**: What is left after the secret terms cancel in decryption: e.r in the toy scheme. It must stay below q/4.
 - **Ring-LWE**: LWE where each entry is a single polynomial, so a ring element stands in for a whole matrix block. Smaller keys, more structure.
 - **RSA**: Public key system based on factoring. Broken by Shor.
@@ -64,7 +75,9 @@
 - **SHAKE128 / SHAKE256**: SHA-3 extendable-output functions that give as many bytes as requested. ML-KEM uses SHAKE128 to expand the matrix seed and SHAKE256 for the noise PRF and the implicit-rejection key.
 - **Shared secret (ML-KEM)**: The 32-byte output K of Encaps and Decaps, for every parameter set. Protocols feed it into a KDF.
 - **Shor's algorithm**: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.
+- **SIS (Short Integer Solution)**: Given a matrix A, find a short nonzero vector z with A z = 0 mod q. No secret and no noise. A collision in the hash x -> A x mod q is such a vector.
 - **SLH-DSA**: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.
 - **Symmetric cryptography**: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.
 - **TLS 1.3**: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.
+- **WOTS+**: Winternitz one-time signature. Signs by revealing positions along hash chains, with a checksum so that digits cannot be raised. Each key signs one message only. It is the building block of SLH-DSA.
 - **X25519MLKEM768**: The hybrid TLS group (0x11EC) combining X25519 with ML-KEM-768. The default in current browsers and OpenSSL 3.5+.

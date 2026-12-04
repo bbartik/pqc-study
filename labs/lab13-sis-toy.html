@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 13: The Short Integer Solution (SIS) problem on a toy matrix | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html" aria-current=page><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li></ol></aside><main class="prose"><p class="kicker">Lab 13 of 15</p><h1>The Short Integer Solution (SIS) problem on a toy matrix</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. The numbers are far too small to be secure.</div><h2>Learning objectives</h2><ul>
+<li>State SIS: given A, find a short nonzero z with A z = 0 (mod q).</li>
+<li>Find such a z by brute force on a tiny matrix, and see why that stops scaling.</li>
+<li>See why a collision in the function x -&gt; A x mod q is exactly an SIS solution.</li>
+<li>Contrast SIS (find a short kernel vector) with LWE (tell A s + e from random).</li>
+</ul><h2>Mathematical background</h2><p>LWE hides a short secret behind noise: b = A s + e. SIS asks for something different.
+There is no secret and no noise. You are given only A (n rows, m columns, entries mod q)
+and must find a nonzero integer vector z, with every entry small, such that
+A z = 0 mod q. Without the "small" condition this is easy: z = (q, 0, ..., 0) works and
+so does anything from Gaussian elimination. The shortness is what makes it hard.
+Lattice view: the set of all z with A z = 0 mod q is a lattice (it contains q times every
+unit vector). SIS is the problem of finding a short nonzero vector in it.
+Ajtai's hash: h(x) = A x mod q, for x with entries 0 or 1. If m is large enough the
+function compresses (more inputs than outputs), so collisions exist. Two inputs x and
+x' with the same hash give z = x - x' with entries in {-1, 0, 1} and A z = 0: a short
+SIS solution. So finding collisions is as hard as finding short kernel vectors.
+ML-DSA relies on the module version (Module-SIS) to stop forgeries.
+Here n = 2, q = 32, m = 12. The matrix comes from SHAKE128 so it is reproducible.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab13_sis_toy.py</code></pre><h2>Expected output</h2><pre><code>A (2 x 12), q = 32:
+    [2, 14, 20, 30, 25, 0, 21, 5, 21, 26, 10, 31]
+    [2, 7, 2, 1, 5, 30, 29, 25, 16, 16, 0, 10]
+brute force, entries in {-1,0,1}: 531440 short nonzero z checked
+solutions found: 3^12 = 531441 vectors, 544 satisfy A z = 0 mod 32
+first solution: [-1, -1, -1, -1, -1, 1, -1, 0, 0, -1, 1, 0] check A z mod 32 = [0, 0]
+pigeonhole: 2^12 = 4096 inputs, only 32^2 = 1024 possible hashes, so a collision must exist
+collision: x = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0], x&#x27; = [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1], both hash to [25, 0]
+z = x - x&#x27; has entries in {-1,0,1} and A z mod 32 = [0, 0]
+work for brute force: 3^m candidates. m=12: 531,441. m=256: 1.39e+122.</code></pre><h2>Code</h2><pre><code>from hashlib import shake_128
+from itertools import product
+
+Q = 32
+N = 2
+M = 12
+
+
+def make_matrix(n=N, m=M, q=Q, label=b&quot;lab13&quot;):
+    &quot;&quot;&quot;Reproducible matrix with entries in [0, q) from SHAKE128 (q is a power of two).&quot;&quot;&quot;
+    stream = shake_128(label).digest(n * m)
+    return [[stream[i * m + j] % q for j in range(m)] for i in range(n)]
+
+
+def mat_vec(A, z, q=Q):
+    &quot;&quot;&quot;A z mod q for a column vector z.&quot;&quot;&quot;
+    return [sum(a * x for a, x in zip(row, z)) % q for row in A]
+
+
+def short_kernel(A, bound=1, q=Q):
+    &quot;&quot;&quot;All nonzero z with entries in [-bound, bound] and A z = 0 mod q (brute force).&quot;&quot;&quot;
+    m = len(A[0])
+    sols = []
+    checked = 0
+    for z in product(range(-bound, bound + 1), repeat=m):
+        if not any(z):
+            continue
+        checked += 1
+        if not any(mat_vec(A, z, q)):
+            sols.append(list(z))
+    return sols, checked
+
+
+def ajtai_collision(A, q=Q):
+    &quot;&quot;&quot;Find x != x&#x27; in {0,1}^m with A x = A x&#x27; mod q.&quot;&quot;&quot;
+    m = len(A[0])
+    seen = {}
+    for x in product((0, 1), repeat=m):
+        h = tuple(mat_vec(A, x, q))
+        if h in seen:
+            return list(seen[h]), list(x), list(h)
+        seen[h] = x
+    return None
+
+
+def main() -&gt; None:
+    A = make_matrix()
+    print(f&quot;A ({N} x {M}), q = {Q}:&quot;)
+    for row in A:
+        print(&quot;   &quot;, row)
+    sols, checked = short_kernel(A, 1)
+    print(f&quot;brute force, entries in {{-1,0,1}}: {checked} short nonzero z checked&quot;)
+    print(f&quot;solutions found: 3^{M} = {3 ** M} vectors, {len(sols)} satisfy A z = 0 mod {Q}&quot;)
+    z = sols[0]
+    print(&quot;first solution:&quot;, z, &quot;check A z mod 32 =&quot;, mat_vec(A, z))
+    print(f&quot;pigeonhole: 2^{M} = {2 ** M} inputs, only {Q}^{N} = {Q ** N} possible hashes, so a collision must exist&quot;)
+    x, xp, h = ajtai_collision(A)
+    print(f&quot;collision: x = {x}, x&#x27; = {xp}, both hash to {h}&quot;)
+    d = [a - b for a, b in zip(x, xp)]
+    print(&quot;z = x - x&#x27; has entries in {-1,0,1} and A z mod 32 =&quot;, mat_vec(A, d))
+    print(f&quot;work for brute force: 3^m candidates. m=12: {3 ** 12:,}. m=256: {3 ** 256:.2e}.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Use only the first 8 columns of A. Compare the number of solutions for bound 1 and bound 2.
+   Why does the count jump?</li>
+<li>Why does the pigeonhole argument need m * log2(2) &gt; n * log2(q)? Compute the smallest m.</li>
+<li>Change A so one row is all zeros mod q. What happens to the number of solutions?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab13_sis_toy.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab12-compare-with-reference.html"><small>Previous</small>Compare lab 11 with an independent ML-KEM implementation</a><a class="pn r" href="/labs/lab14-toy-lattice-signature.html"><small>Next</small>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

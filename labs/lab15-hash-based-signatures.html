@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 15: Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html" aria-current=page><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li></ol></aside><main class="prose"><p class="kicker">Lab 15 of 15</p><h1>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</h1><div class="warn">EDUCATIONAL ONLY. NOT SLH-DSA (FIPS 205). NOT FOR PRODUCTION. Standard library only.</div><h2>Learning objectives</h2><ul>
+<li>Build a one-time signature from nothing but a hash function (Winternitz chains).</li>
+<li>See what the checksum is for.</li>
+<li>Combine 8 one-time keys under one public key with a Merkle tree.</li>
+<li>See why reusing a one-time key breaks security, and compute the SLH-DSA sizes.</li>
+</ul><h2>Mathematical background</h2><p>Winternitz one-time signature (WOTS) with n = 16-byte hashes and base w = 16.
+Secret key: 35 random values. Public key: each value hashed 15 times (a chain).
+To sign, hash the message to 128 bits and read it as 32 base-16 digits d_i. Reveal the
+value at step d_i of chain i. A verifier hashes the rest of the way (15 - d_i more steps)
+and compares with the public chain end. A forger who sees one signature can only walk
+chains forward, so can only reach digits that are larger. The checksum (sum of 15 - d_i,
+written as three more digits) makes that impossible: raising any message digit lowers the
+checksum, which would need a lower checksum digit, which would mean walking backward.
+Merkle tree: 8 one-time public keys are the leaves; the root is the one public key. A
+signature carries the leaf index, the WOTS signature and the sibling hashes up the tree.
+Each leaf may be used exactly once, so the signer keeps state. SLH-DSA (FIPS 205) removes
+the state by making the tree enormous and picking a leaf from the message hash, and it
+signs the message digest with FORS rather than WOTS+ at the bottom. It also adds tweakable
+address fields and uses a hypertree of d layers. None of that is built here.
+Simplifications: no address structure beyond a counter, no randomizer, no FORS.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab15_hash_based_signatures.py</code></pre><h2>Expected output</h2><pre><code>root (public key): e1ddf41a43e6e4f9509bbb501a78b889
+digits of message: [5, 1, 9, 0, 0, 8, 6, 13, 9, 5, 6, 0, 6, 15, 13, 1, 12, 0, 13, 2, 3, 5, 1, 0, 12, 12, 11, 6, 8, 11, 7, 9, 1, 0, 15]
+signature uses leaf 0: 35 chain values + 3 sibling hashes = 608 bytes
+verify(original): True
+verify(altered message): False
+hashes to sign or verify one WOTS signature: at most 525 per operation
+-- reusing one leaf --
+after 1 signature, forgeable fraction of random messages: 0.0000
+after 2 signatures on the same leaf: 0.0000
+after 4 signatures on the same leaf: 0.0023
+after 8 signatures on the same leaf: 0.0437
+forged a signature for b&#x27;transfer all funds #29&#x27;: True
+-- FIPS 205 sizes from the formula (1 + k(1+a) + h + d(2n+3)) * n --
+SLH-DSA-128s: public key 32 B, signature 7,856 B
+SLH-DSA-128f: public key 32 B, signature 17,088 B
+SLH-DSA-192s: public key 48 B, signature 16,224 B
+SLH-DSA-192f: public key 48 B, signature 35,664 B
+SLH-DSA-256s: public key 64 B, signature 29,792 B
+SLH-DSA-256f: public key 64 B, signature 49,856 B</code></pre><h2>Code</h2><pre><code>import hashlib
+
+N_BYTES = 16
+W = 16
+LEN1 = 32
+LEN2 = 3
+LEN = LEN1 + LEN2
+TREE_HEIGHT = 3
+
+
+def H(*parts: bytes) -&gt; bytes:
+    return hashlib.sha256(b&quot;&quot;.join(parts)).digest()[:N_BYTES]
+
+
+def adrs(leaf: int, chain: int, step: int) -&gt; bytes:
+    return bytes([leaf, chain, step])
+
+
+def chain(seed: bytes, leaf: int, i: int, x: bytes, start: int, steps: int) -&gt; bytes:
+    &quot;&quot;&quot;Apply the chain function `steps` times beginning at position `start`.&quot;&quot;&quot;
+    for s in range(start, start + steps):
+        x = H(seed, adrs(leaf, i, s), x)
+    return x
+
+
+def message_digits(msg: bytes):
+    &quot;&quot;&quot;32 base-16 digits of a 128-bit digest, plus 3 checksum digits.&quot;&quot;&quot;
+    digest = hashlib.sha256(msg).digest()[:N_BYTES]
+    d = []
+    for b in digest:
+        d += [b &gt;&gt; 4, b &amp; 15]
+    csum = sum(W - 1 - x for x in d)
+    d += [(csum &gt;&gt; 8) &amp; 15, (csum &gt;&gt; 4) &amp; 15, csum &amp; 15]
+    return d
+
+
+def sk_value(sk_seed: bytes, leaf: int, i: int) -&gt; bytes:
+    return H(b&quot;sk&quot;, sk_seed, bytes([leaf, i]))
+
+
+def wots_pk(seed, sk_seed, leaf):
+    ends = [chain(seed, leaf, i, sk_value(sk_seed, leaf, i), 0, W - 1) for i in range(LEN)]
+    return H(seed, b&quot;pk&quot;, bytes([leaf]), *ends)
+
+
+def wots_sign(seed, sk_seed, leaf, msg):
+    d = message_digits(msg)
+    return [chain(seed, leaf, i, sk_value(sk_seed, leaf, i), 0, d[i]) for i in range(LEN)]
+
+
+def wots_pk_from_sig(seed, leaf, msg, sig):
+    d = message_digits(msg)
+    ends = [chain(seed, leaf, i, sig[i], d[i], W - 1 - d[i]) for i in range(LEN)]
+    return H(seed, b&quot;pk&quot;, bytes([leaf]), *ends)
+
+
+# ---------- Merkle tree ----------
+def node(seed, level, index, left, right):
+    return H(seed, b&quot;node&quot;, bytes([level, index]), left, right)
+
+
+def build_tree(seed, sk_seed):
+    leaves = [wots_pk(seed, sk_seed, i) for i in range(1 &lt;&lt; TREE_HEIGHT)]
+    levels = [leaves]
+    for lvl in range(TREE_HEIGHT):
+        cur = levels[-1]
+        levels.append([node(seed, lvl + 1, i, cur[2 * i], cur[2 * i + 1]) for i in range(len(cur) // 2)])
+    return levels
+
+
+def auth_path(levels, leaf):
+    path = []
+    idx = leaf
+    for lvl in range(TREE_HEIGHT):
+        path.append(levels[lvl][idx ^ 1])
+        idx &gt;&gt;= 1
+    return path
+
+
+class StatefulSigner:
+    &quot;&quot;&quot;Signs with each leaf at most once. Real deployments must persist this counter safely.&quot;&quot;&quot;
+
+    def __init__(self, seed: bytes, sk_seed: bytes):
+        self.seed, self.sk_seed = seed, sk_seed
+        self.levels = build_tree(seed, sk_seed)
+        self.root = self.levels[-1][0]
+        self.next_leaf = 0
+
+    def sign(self, msg: bytes):
+        if self.next_leaf &gt;= 1 &lt;&lt; TREE_HEIGHT:
+            raise RuntimeError(&quot;all one-time keys used&quot;)
+        leaf = self.next_leaf
+        self.next_leaf += 1
+        return leaf, wots_sign(self.seed, self.sk_seed, leaf, msg), auth_path(self.levels, leaf)
+
+
+def verify(seed, root, msg, sig):
+    leaf, wsig, path = sig
+    cur = wots_pk_from_sig(seed, leaf, msg, wsig)
+    idx = leaf
+    for lvl in range(TREE_HEIGHT):
+        sib = path[lvl]
+        left, right = (cur, sib) if idx % 2 == 0 else (sib, cur)
+        cur = node(seed, lvl + 1, idx &gt;&gt; 1, left, right)
+        idx &gt;&gt;= 1
+    return cur == root
+
+
+# ---------- what key reuse costs ----------
+def forge_from_reuse(seed, leaf, known, target_msg):
+    &quot;&quot;&quot;known: list of (msg, wots_sig) from the SAME leaf. Return a forged wots sig or None.&quot;&quot;&quot;
+    td = message_digits(target_msg)
+    forged = []
+    for i in range(LEN):
+        best = None
+        for msg, sig in known:
+            di = message_digits(msg)[i]
+            if di &lt;= td[i] and (best is None or di &gt; best[0]):
+                best = (di, sig[i])
+        if best is None:
+            return None
+        forged.append(chain(seed, leaf, i, best[1], best[0], td[i] - best[0]))
+    return forged
+
+
+def forgeable_fraction(seed, leaf, known, trials=3000):
+    ok = 0
+    for t in range(trials):
+        if forge_from_reuse(seed, leaf, known, b&quot;target %d&quot; % t) is not None:
+            ok += 1
+    return ok / trials
+
+
+# ---------- FIPS 205 sizes ----------
+SLH_PARAMS = {  # name: (n, h, d, a, k)
+    &quot;SLH-DSA-128s&quot;: (16, 63, 7, 12, 14), &quot;SLH-DSA-128f&quot;: (16, 66, 22, 6, 33),
+    &quot;SLH-DSA-192s&quot;: (24, 63, 7, 14, 17), &quot;SLH-DSA-192f&quot;: (24, 66, 22, 8, 33),
+    &quot;SLH-DSA-256s&quot;: (32, 64, 8, 14, 22), &quot;SLH-DSA-256f&quot;: (32, 68, 17, 9, 35),
+}
+
+
+def sizes(name):
+    &quot;&quot;&quot;Return (public key, signature) in bytes. len = 2n + 3 for w = 16.&quot;&quot;&quot;
+    n, h, d, a, k = SLH_PARAMS[name]
+    length = 2 * n + 3
+    return 2 * n, (1 + k * (1 + a) + h + d * length) * n
+
+
+def main() -&gt; None:
+    seed, sk_seed = b&quot;lab15 public seed&quot;, b&quot;lab15 secret seed&quot;
+    signer = StatefulSigner(seed, sk_seed)
+    print(&quot;root (public key):&quot;, signer.root.hex())
+    msg = b&quot;firmware v2.1 image digest&quot;
+    leaf, wsig, path = sig = signer.sign(msg)
+    print(f&quot;digits of message: {message_digits(msg)}&quot;)
+    print(f&quot;signature uses leaf {leaf}: {LEN} chain values + {TREE_HEIGHT} sibling hashes &quot;
+          f&quot;= {(LEN + TREE_HEIGHT) * N_BYTES} bytes&quot;)
+    print(&quot;verify(original):&quot;, verify(seed, signer.root, msg, sig))
+    print(&quot;verify(altered message):&quot;, verify(seed, signer.root, b&quot;firmware v6.6 image digest&quot;, sig))
+    print(&quot;hashes to sign or verify one WOTS signature: at most&quot;, LEN * (W - 1), &quot;per operation&quot;)
+
+    print(&quot;-- reusing one leaf --&quot;)
+    known = [(msg, wsig)]
+    print(f&quot;after 1 signature, forgeable fraction of random messages: {forgeable_fraction(seed, leaf, known):.4f}&quot;)
+    for extra in range(1, 8):
+        m = b&quot;extra signed message %d&quot; % extra
+        known.append((m, wots_sign(seed, sk_seed, leaf, m)))
+        if extra in (1, 3, 7):
+            print(f&quot;after {len(known)} signatures on the same leaf: {forgeable_fraction(seed, leaf, known):.4f}&quot;)
+    for t in range(100000):
+        target = b&quot;transfer all funds #%d&quot; % t
+        forged = forge_from_reuse(seed, leaf, known, target)
+        if forged is not None:
+            print(f&quot;forged a signature for {target!r}:&quot;,
+                  verify(seed, signer.root, target, (leaf, forged, path)))
+            break
+
+    print(&quot;-- FIPS 205 sizes from the formula (1 + k(1+a) + h + d(2n+3)) * n --&quot;)
+    for name in SLH_PARAMS:
+        pk, sig = sizes(name)
+        print(f&quot;{name}: public key {pk} B, signature {sig:,} B&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Take the example message's digits. Raise any single message digit by one. Show that at
+   least one checksum digit then goes down, so the single signature cannot be extended.</li>
+<li>Change W to 4 (digits of 2 bits). How do the signature size and hash count change?</li>
+<li>Compute the SLH-DSA-192s signature size by hand from the formula in sizes().</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab15_hash_based_signatures.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab14-toy-lattice-signature.html"><small>Previous</small>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

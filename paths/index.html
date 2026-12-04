@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
-<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/" aria-current=page>Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/" aria-current=page>Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
 <div class="wrap"><main class="prose wide"><h1 id="learning-paths">Learning paths</h1>
 <p>Everything on this site fits one of two routes. Pick the one that matches your job. You can switch at any time, and the last step of each path points at the other one.</p>
 <blockquote>
@@ -55,7 +55,7 @@
 </tr>
 <tr>
 <td>7</td>
-<td>Optional: skim the <a href="/lwe/">LWE tutorial</a> to understand why sizes and failure modes are what they are</td>
+<td>Optional: skim the <a href="/lwe/">LWE tutorial</a> and the <a href="/sigs/07-the-whole-map.html">signature map</a> to understand why sizes and failure modes are what they are</td>
 <td>1 hour</td>
 </tr>
 </tbody>
@@ -104,22 +104,32 @@
 </tr>
 <tr>
 <td>7</td>
-<td>Read FIPS <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf">203</a> and <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf">204</a> with the notation map open</td>
+<td><a href="/sigs/">Signatures</a>: SIS, Fiat-Shamir with aborts, ML-DSA, SLH-DSA, FN-DSA, HQC and the whole map</td>
 <td>4 hours</td>
 </tr>
 <tr>
 <td>8</td>
-<td><a href="/guide/">Guide 4 to 8 and 16</a>: lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls and attacks</td>
+<td>Labs <a href="/labs/">13 to 15</a>: a toy SIS, a toy lattice signature with rejection sampling, hash-based signatures from scratch</td>
 <td>3 hours</td>
 </tr>
 <tr>
 <td>9</td>
-<td><a href="/quiz/">Quiz</a>: the Math, LWE and ML-KEM internals domains, then the rest</td>
+<td>Read FIPS <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf">203</a>, <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf">204</a> and <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf">205</a> with the notation map open</td>
+<td>6 hours</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="/guide/">Guide 4 to 8 and 16</a>: lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls and attacks</td>
+<td>3 hours</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="/quiz/">Quiz</a>: the Math, LWE, ML-KEM internals and Signature math domains, then the rest</td>
 <td>1 hour</td>
 </tr>
 </tbody>
 </table>
-<p><strong>You should finish able to:</strong> compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; describe each step of K-PKE and the FO wrapper; and say why a library that matches a reference is still not a validated module.</p>
+<p><strong>You should finish able to:</strong> compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; describe each step of K-PKE and the FO wrapper; say why a library that matches a reference is still not a validated module; explain why ML-DSA rejects signing attempts; and name the hard problem under each of the five NIST algorithms.</p>
 <h2 id="notation-you-will-meet">Notation you will meet</h2>
 <p>The tutorial uses <strong>row vectors</strong> (b = sA + e). FIPS 203 uses <strong>column vectors</strong> (t = As + e) and its own letters. The <a href="/kem/06-notation-map.html">notation map</a> translates between them.</p>
 <h2 id="where-to-go-next">Where to go next</h2>

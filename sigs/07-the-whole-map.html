@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The whole map: from the hard problems to the five algorithms | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/" aria-current=page>Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/sigs/">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC</a><ol><li><a href="/sigs/01-sis.html"><span>1</span>SIS: finding short vectors</a></li><li><a href="/sigs/02-fiat-shamir-aborts.html"><span>2</span>Fiat-Shamir with aborts</a></li><li><a href="/sigs/03-ml-dsa.html"><span>3</span>ML-DSA (FIPS 204): the standardized algorithm</a></li><li><a href="/sigs/04-slh-dsa.html"><span>4</span>SLH-DSA (FIPS 205): signatures from hashes alone</a></li><li><a href="/sigs/05-fn-dsa.html"><span>5</span>FN-DSA (FIPS 206 draft): compact lattice signatures</a></li><li><a href="/sigs/06-hqc.html"><span>6</span>HQC: a code-based backup KEM</a></li><li><a href="/sigs/07-the-whole-map.html" aria-current=page><span>7</span>The whole map: from the hard problems to the five algorithms</a></li></ol></aside><main class="prose"><p class="kicker">Signatures: SIS, ML-DSA, SLH-DSA, FN-DSA and HQC · 7 of 7</p><h1 id="the-whole-map-from-the-hard-problems-to-the-five-algorithms">The whole map: from the hard problems to the five algorithms</h1>
+<p>This page ties the course together. Each NIST post-quantum algorithm sits on one hard problem. Knowing which one tells you what a future attack would break and what would survive.</p>
+<h2 id="the-chain-drawn-out">The chain, drawn out</h2>
+<table>
+<thead>
+<tr>
+<th>Hard problem</th>
+<th>Structured version</th>
+<th>Algorithm</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning With Errors (LWE)</td>
+<td>Ring-LWE, then Module-LWE</td>
+<td><strong>ML-KEM</strong> (FIPS 203)</td>
+<td>Key establishment</td>
+</tr>
+<tr>
+<td>Short Integer Solution (SIS)</td>
+<td>Ring-SIS, then Module-SIS (plus Module-LWE for the key)</td>
+<td><strong>ML-DSA</strong> (FIPS 204)</td>
+<td>Signatures</td>
+</tr>
+<tr>
+<td>Short vectors in NTRU lattices (an SIS-style problem)</td>
+<td>NTRU lattice</td>
+<td><strong>FN-DSA</strong> (FIPS 206, draft)</td>
+<td>Compact signatures</td>
+</tr>
+<tr>
+<td>Hash function security only</td>
+<td>Merkle trees, WOTS+, FORS</td>
+<td><strong>SLH-DSA</strong> (FIPS 205)</td>
+<td>Conservative signatures</td>
+</tr>
+<tr>
+<td>Decoding random quasi-cyclic codes</td>
+<td>Quasi-cyclic codes</td>
+<td><strong>HQC</strong> (FIPS 207, not yet published)</td>
+<td>Backup key establishment</td>
+</tr>
+</tbody>
+</table>
+<p>Read the first two rows as two halves of lattice cryptography: LWE hides a secret behind noise, SIS asks for a short kernel vector. Both begin with a matrix A, as the <a href="/lwe/">LWE tutorial</a> and the <a href="/sigs/01-sis.html">SIS chapter</a> showed. Both gain speed and compactness by moving from plain integers to rings and then modules.</p>
+<h2 id="two-lattice-dependencies-two-independent-fallbacks">Two lattice dependencies, two independent fallbacks</h2>
+<ul>
+<li>If <strong>lattices</strong> are weakened, ML-KEM, ML-DSA and FN-DSA are all affected. The fallbacks are <strong>HQC</strong> for key establishment and <strong>SLH-DSA</strong> for signatures.</li>
+<li>If <strong>hash functions</strong> are weakened, SLH-DSA is affected, but so is nearly everything else in a handshake, including HKDF and the transcript hash.</li>
+<li>If <strong>codes</strong> are weakened, only HQC is affected.</li>
+</ul>
+<p>That is why the standards include algorithms from three different families. It is also why designs should treat the algorithm as a negotiated parameter and not hard-code one.</p>
+<h2 id="sizes-at-a-glance">Sizes at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Public key / encapsulation key</th>
+<th>Ciphertext or signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X25519 (classical)</td>
+<td>32 B</td>
+<td>32 B</td>
+</tr>
+<tr>
+<td>ML-KEM-768</td>
+<td>1,184 B</td>
+<td>1,088 B</td>
+</tr>
+<tr>
+<td>HQC-1 (IETF draft sizes)</td>
+<td>2,241 B</td>
+<td>4,433 B</td>
+</tr>
+<tr>
+<td>Ed25519 (classical)</td>
+<td>32 B</td>
+<td>64 B</td>
+</tr>
+<tr>
+<td>ML-DSA-44</td>
+<td>1,312 B</td>
+<td>2,420 B</td>
+</tr>
+<tr>
+<td>ML-DSA-65</td>
+<td>1,952 B</td>
+<td>3,309 B</td>
+</tr>
+<tr>
+<td>FN-DSA-512 (Falcon spec)</td>
+<td>897 B</td>
+<td>666 B</td>
+</tr>
+<tr>
+<td>SLH-DSA-128s</td>
+<td>32 B</td>
+<td>7,856 B</td>
+</tr>
+<tr>
+<td>SLH-DSA-128f</td>
+<td>32 B</td>
+<td>17,088 B</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choosing">Choosing</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Default</th>
+<th>Hedge or special case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key establishment in TLS, IPsec, SSH</td>
+<td>ML-KEM-768, usually hybrid with X25519</td>
+<td>HQC later, as a second family</td>
+</tr>
+<tr>
+<td>General signatures, certificates, code signing</td>
+<td>ML-DSA</td>
+<td>FN-DSA if size dominates and it becomes final</td>
+</tr>
+<tr>
+<td>Roots of trust, firmware, long-lived keys</td>
+<td>ML-DSA or stateful LMS/XMSS where state is controlled</td>
+<td>SLH-DSA for assumption diversity</td>
+</tr>
+<tr>
+<td>Constrained links</td>
+<td>Measure first</td>
+<td>FN-DSA verification, or avoid signatures in the exchange</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-labs-let-you-verify-yourself">What the labs let you verify yourself</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Where you can check it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A collision in a compressing linear hash is an SIS solution</td>
+<td><a href="/labs/lab13-sis-toy.html">Lab 13</a></td>
+</tr>
+<tr>
+<td>Rejection sampling needs about 4.25 attempts for ML-DSA-44</td>
+<td><a href="/labs/lab14-toy-lattice-signature.html">Lab 14</a> predicts 4.30</td>
+</tr>
+<tr>
+<td>A too-small mask leaks the secret</td>
+<td>Lab 14, <code>leak_demo</code></td>
+</tr>
+<tr>
+<td>One-time keys must not be reused</td>
+<td><a href="/labs/lab15-hash-based-signatures.html">Lab 15</a></td>
+</tr>
+<tr>
+<td>SLH-DSA signature sizes follow a simple formula</td>
+<td>Lab 15, checked against all six sizes</td>
+</tr>
+</tbody>
+</table>
+<p>The key-establishment side has the equivalent labs 1 to 12, ending with a full ML-KEM implementation checked against a reference.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>Which two NIST algorithms depend on SIS-type problems?</li>
+<li>If lattice problems were broken tomorrow, which algorithms would you reach for?</li>
+<li>Why is the hash-based signature the "conservative" choice and also the largest?</li>
+</ol>
+<p>Answers: (1) ML-DSA and FN-DSA; (2) HQC for key establishment and SLH-DSA for signatures; (3) it needs no assumption beyond the hash function, and the price of that is a tree of hash values in every signature.</p><div class="pnrow"><a class="pn" href="/sigs/06-hqc.html"><small>Previous</small>HQC: a code-based backup KEM</a><a class="pn r" href="/sigs/"><small>Next</small>Back to the section index</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

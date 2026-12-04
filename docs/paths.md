@@ -16,7 +16,7 @@ Everything on this site fits one of two routes. Pick the one that matches your j
 | 4 | [Guide 14 and 15](/guide/): policy deadlines and the migration playbook | 1 hour |
 | 5 | Labs: [hybrid TLS demo](/labs/) and [ML-KEM sizes](/labs/) (protocol demos at the bottom of the labs page) | 30 min |
 | 6 | [Quiz](/quiz/): the Threat, Hybrid, TLS, IPsec, PKI, Network, Policy and Migration domains | 30 min |
-| 7 | Optional: skim the [LWE tutorial](/lwe/) to understand why sizes and failure modes are what they are | 1 hour |
+| 7 | Optional: skim the [LWE tutorial](/lwe/) and the [signature map](/sigs/07-the-whole-map.html) to understand why sizes and failure modes are what they are | 1 hour |
 
 **You should finish able to:** read a packet capture and tell a hybrid handshake from a classical one; explain why IKEv2 puts ML-KEM in IKE_INTERMEDIATE; build a crypto inventory; and write a migration plan with dates.
 
@@ -32,11 +32,13 @@ Everything on this site fits one of two routes. Pick the one that matches your j
 | 4 | Labs [4 to 8](/labs/): LWE key generation, encryption, decryption, noise and failures, brute force | 2 hours |
 | 5 | [From LWE to ML-KEM](/kem/): rings, modules, NTT, noise and compression, hashing, FO and implicit rejection, notation map | 3 hours |
 | 6 | Labs [9 to 12](/labs/): polynomial arithmetic, Module-LWE, ML-KEM internals, comparison with an independent implementation | 4 hours |
-| 7 | Read FIPS [203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) and [204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) with the notation map open | 4 hours |
-| 8 | [Guide 4 to 8 and 16](/guide/): lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls and attacks | 3 hours |
-| 9 | [Quiz](/quiz/): the Math, LWE and ML-KEM internals domains, then the rest | 1 hour |
+| 7 | [Signatures](/sigs/): SIS, Fiat-Shamir with aborts, ML-DSA, SLH-DSA, FN-DSA, HQC and the whole map | 4 hours |
+| 8 | Labs [13 to 15](/labs/): a toy SIS, a toy lattice signature with rejection sampling, hash-based signatures from scratch | 3 hours |
+| 9 | Read FIPS [203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf), [204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) and [205](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf) with the notation map open | 6 hours |
+| 10 | [Guide 4 to 8 and 16](/guide/): lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls and attacks | 3 hours |
+| 11 | [Quiz](/quiz/): the Math, LWE, ML-KEM internals and Signature math domains, then the rest | 1 hour |
 
-**You should finish able to:** compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; describe each step of K-PKE and the FO wrapper; and say why a library that matches a reference is still not a validated module.
+**You should finish able to:** compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; describe each step of K-PKE and the FO wrapper; say why a library that matches a reference is still not a validated module; explain why ML-DSA rejects signing attempts; and name the hard problem under each of the five NIST algorithms.
 
 ## Notation you will meet
 

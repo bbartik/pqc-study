@@ -15,7 +15,7 @@ New terms are defined in the glossary on the site (/glossary/) and in section 18
 - Sections 9 to 13: hybrids, protocols, PKI and the network impact.
 - Sections 14 to 16: policy, migration planning and implementation pitfalls.
 - Sections 17 and 18: labs, cheat sheets, glossary and sources. The companion quiz follows the same section order.
-- Mathematics: the site also has a math foundations course, a step-by-step Learning With Errors tutorial with an interactive playground, chapters that bridge the toy scheme to FIPS 203, protocol sequence diagrams and twelve progressive labs. Two learning paths (Network Architect and Cryptographic Engineering) tell you what to read in which order.
+- Mathematics: the site also has a math foundations course, a step-by-step Learning With Errors tutorial with an interactive playground, chapters that bridge the toy scheme to FIPS 203, a signatures book (SIS, Fiat-Shamir with aborts, ML-DSA, SLH-DSA, FN-DSA, HQC), protocol sequence diagrams and fifteen progressive labs. Two learning paths (Network Architect and Cryptographic Engineering) tell you what to read in which order.
 
 **Status snapshot, 3 December 2026**
 
@@ -795,7 +795,7 @@ The math has held up so far; the realistic failures are in implementations and o
 
 ## 17. Hands-on labs
 
-Six short labs make the numbers in this guide concrete. A separate progressive series of twelve labs, from modular arithmetic through a from-scratch ML-KEM checked against an independent implementation, is on the site under Labs. The Python scripts are in the companion repository under labs/ and were run end to end while writing this guide. The OpenSSL and capture commands assume OpenSSL 3.5 or later and have not been run against your environment, so confirm each with `openssl version` and the tool's help output.
+Six short labs make the numbers in this guide concrete. A separate progressive series of fifteen labs, from modular arithmetic through a from-scratch ML-KEM checked against an independent implementation, then SIS, a toy lattice signature and hash-based signatures, is on the site under Labs. The Python scripts are in the companion repository under labs/ and were run end to end while writing this guide. The OpenSSL and capture commands assume OpenSSL 3.5 or later and have not been run against your environment, so confirm each with `openssl version` and the tool's help output.
 
 **Lab 1: measure ML-KEM sizes**
 
