@@ -1,0 +1,452 @@
+<title>PQC Study Quiz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column like a printed exam booklet. Setup, then one question at a time, then a results ledger by chapter. */
+:root {
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --ink: #13222c;
+  --muted: #55677a;
+  --line: #d3dce3;
+  --accent: #0a6a78;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff1f3;
+  --good: #17703f;
+  --good-soft: #e0f3e7;
+  --bad: #a8261d;
+  --bad-soft: #fbe6e3;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e171d; --surface: #16222b; --ink: #e5edf2; --muted: #93a6b4; --line: #27394544;
+    --line: #293b47; --accent: #52c2d0; --accent-ink: #06222a; --accent-soft: #14333b;
+    --good: #5fcb8e; --good-soft: #14301f; --bad: #ff8d83; --bad-soft: #3a1b18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e171d; --surface: #16222b; --ink: #e5edf2; --muted: #93a6b4;
+  --line: #293b47; --accent: #52c2d0; --accent-ink: #06222a; --accent-soft: #14333b;
+  --good: #5fcb8e; --good-soft: #14301f; --bad: #ff8d83; --bad-soft: #3a1b18;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 760px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 62ch; margin: 10px 0 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 22px; }
+.panel > h2 + * { margin-top: 12px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.chip { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; min-width: 0; }
+.chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.chip input { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.chip span { min-width: 0; overflow-wrap: anywhere; }
+.chip small { margin-left: auto; font-family: var(--font-mono); color: var(--muted); font-size: 0.75rem; flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg label { padding: 8px 14px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg label:last-child { border-right: 0; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 9px 16px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.qhead { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.qtext { font-size: 1.15rem; font-weight: 500; margin: 18px 0 16px; overflow-wrap: anywhere; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; width: 100%; line-height: 1.4; }
+.opt .k { font-family: var(--font-mono); color: var(--muted); flex: none; width: 1.3em; }
+.opt .t { min-width: 0; overflow-wrap: anywhere; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { opacity: 1; cursor: default; }
+.tag { font-family: var(--font-mono); font-size: 0.75rem; flex: none; margin-left: auto; align-self: center; }
+.opt.right .tag { color: var(--good); } .opt.wrong .tag { color: var(--bad); }
+.explain { margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.explain b { font-weight: 600; }
+.actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.score { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.score .n { font-size: 3rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tw { overflow-x: auto; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td .bar { min-width: 90px; }
+.rev { border-top: 1px solid var(--line); padding: 14px 0; }
+.rev:first-child { border-top: 0; }
+.rev .a { margin: 4px 0; overflow-wrap: anywhere; }
+.pill { font-family: var(--font-mono); font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; display: inline-block; }
+.pill.ok { background: var(--good-soft); color: var(--good); } .pill.no { background: var(--bad-soft); color: var(--bad); }
+.foot { margin-top: 28px; font-size: 0.85rem; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 480px) { h1 { font-size: 1.45rem; } .panel { padding: 16px; } .score .n { font-size: 2.4rem; } }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .25s ease; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">Post-quantum cryptography</div>
+    <h1>PQC Study Quiz</h1>
+    <p class="lede">Questions follow the chapters of the study guide: threat model, ML-KEM, signatures, hybrid TLS 1.3, IPsec and SSH, PKI, network impact, policy and migration. Facts are current to 3 December 2026; drafts and deadlines move, so check primary sources before you rely on any answer outside this quiz.</p>
+  </header>
+
+  <section id="setup" class="panel" aria-labelledby="setup-h">
+    <h2 id="setup-h">Build a quiz</h2>
+    <div class="row" style="justify-content: space-between;">
+      <span class="muted">Chapters to include</span>
+      <span><button class="link" id="all-on" type="button">Select all</button> &middot; <button class="link" id="all-off" type="button">Clear</button></span>
+    </div>
+    <div id="chips" class="chips" style="margin-top: 10px;"></div>
+    <div class="row" style="margin-top: 20px;">
+      <div class="seg" role="radiogroup" aria-label="Mode">
+        <label><input type="radio" name="mode" value="study" checked> Study mode</label>
+        <label><input type="radio" name="mode" value="exam"> Exam mode</label>
+      </div>
+      <label>Questions <select id="count"></select></label>
+    </div>
+    <p class="muted" id="mode-note" style="margin: 12px 0 0;">Study mode shows the answer and an explanation after every question.</p>
+    <div class="row" style="margin-top: 16px;">
+      <button class="primary" id="start" type="button">Start quiz</button>
+      <span class="muted" id="pool-note"></span>
+    </div>
+  </section>
+
+  <section id="quiz" class="panel" hidden aria-live="polite"></section>
+  <section id="results" hidden></section>
+
+  <p class="foot">Answer order is shuffled every run. Keys 1 to 4 pick an answer, Enter moves on.</p>
+</main>
+
+<script>
+var DOMAINS = [
+  { id: "threat", name: "Quantum threat", ch: "2" },
+  { id: "found", name: "Foundations and lattices", ch: "3-4" },
+  { id: "mlkem", name: "ML-KEM", ch: "5" },
+  { id: "sigs", name: "Signatures and backups", ch: "6-8" },
+  { id: "hybrid", name: "Hybrid key exchange", ch: "9" },
+  { id: "tls", name: "TLS 1.3 with PQC", ch: "10" },
+  { id: "proto", name: "IPsec, SSH and others", ch: "11" },
+  { id: "pki", name: "PKI and certificates", ch: "12" },
+  { id: "net", name: "Network impact", ch: "13" },
+  { id: "policy", name: "Policy and deadlines", ch: "14" },
+  { id: "migr", name: "Migration", ch: "15" },
+  { id: "pit", name: "Pitfalls", ch: "16" }
+];
+
+/* d = domain, q = question, c = correct answer, w = three wrong answers, e = explanation */
+var Q = [
+/* threat */
+{ d: "threat", q: "Which public-key algorithms does Shor's algorithm break on a large enough quantum computer?", c: "RSA, finite-field Diffie-Hellman and elliptic-curve schemes such as ECDH and ECDSA", w: ["Only RSA, because elliptic curves are immune", "AES-256 and SHA-384", "Only signature schemes, not key exchange"], e: "Shor solves factoring and discrete logarithms, including the elliptic-curve version, in polynomial time. That covers RSA, DH, ECDH, ECDSA and EdDSA." },
+{ d: "threat", q: "How does Grover's algorithm affect AES-256?", c: "It gives a quadratic speedup, leaving roughly 128-bit effective strength, so AES-256 stays acceptable", w: ["It breaks AES-256 in polynomial time", "It has no effect on any symmetric cipher", "It reduces AES-256 to about 40 bits"], e: "Grover gives a square-root speedup on key search, and it parallelizes poorly. NIST does not plan to replace AES as part of this transition." },
+{ d: "threat", q: "Why is key exchange migrated before authentication in most plans?", c: "Recorded traffic can be decrypted later (harvest now, decrypt later), while forging a live handshake needs the quantum computer at attack time", w: ["Key exchange uses larger keys, so it is easier to break", "Signatures are already quantum-safe", "Regulators ban classical key exchange but allow classical signatures"], e: "Harvest now, decrypt later targets confidentiality of recorded sessions. Long-lived signatures are the exception, for example firmware roots of trust." },
+{ d: "threat", q: "Mosca's inequality says you have a problem when X + Y > Z. What do X, Y and Z stand for?", c: "X is how long data must stay secret, Y is migration time, Z is time until a CRQC exists", w: ["X is key size, Y is signature size, Z is handshake size", "X is the number of qubits, Y the error rate, Z the runtime", "X is the CA lifetime, Y the certificate lifetime, Z the OCSP lifetime"], e: "If the secrecy lifetime plus the time to migrate exceeds the time until a quantum attack is possible, data is exposed. You shrink Y by starting early." },
+{ d: "threat", q: "Gidney's May 2025 estimate for factoring RSA-2048 was about:", c: "Under one million noisy physical qubits and under a week", w: ["20 million qubits and 8 hours", "About one billion qubits", "About 1,000 qubits and one hour"], e: "The 2019 estimate was about 20 million qubits and 8 hours. The 2025 paper cut the qubit count roughly twentyfold. A 2026 preprint claims under 100,000 using different codes, but it is a claim, not hardware." },
+{ d: "threat", q: "Which data is most at risk from harvest now, decrypt later?", c: "Sensitive data that must stay confidential for many years and crosses a network an adversary can record", w: ["Public web pages", "Session tokens that expire in minutes", "Data that never leaves a sealed host"], e: "Prioritize by confidentiality lifetime and exposure to recording, which is the Mosca reasoning." },
+/* found */
+{ d: "found", q: "In a KEM exchange, who generates the keypair and who runs Encaps?", c: "The receiver generates the keypair and publishes the encapsulation key; the sender runs Encaps on it", w: ["Both sides generate keypairs and each combines its private key with the other's public key", "The sender generates the keypair and the receiver runs Encaps", "Neither side generates keys; they derive them from a shared password"], e: "A KEM has asymmetric roles. In TLS the client holds the dk and sends the ek, and the server encapsulates." },
+{ d: "found", q: "ML-KEM-768 belongs to which NIST security category?", c: "Category 3, comparable to AES-192 key search", w: ["Category 1", "Category 5", "Category 2"], e: "Categories 1, 3 and 5 map to AES-128, AES-192 and AES-256 key search for ML-KEM-512, 768 and 1024." },
+{ d: "found", q: "What does the Learning With Errors problem hide?", c: "A secret vector s, given noisy equations b = A s + e", w: ["The factors of a large composite number", "A discrete logarithm on an elliptic curve", "A hash preimage"], e: "Without the small error e, Gaussian elimination recovers s instantly. With it, no efficient classical or quantum algorithm is known." },
+{ d: "found", q: "Why is ML-KEM fast in software despite large objects on the wire?", c: "Polynomial multiplication uses the Number Theoretic Transform", w: ["It uses elliptic-curve scalar multiplication", "It relies on hardware AES instructions only", "It skips all randomness"], e: "The NTT is the finite-field cousin of the FFT. Sizes are the cost, not speed." },
+{ d: "found", q: "FN-DSA (Falcon) is based on which math family?", c: "NTRU lattices", w: ["Hash functions", "Quasi-cyclic error-correcting codes", "Isogenies"], e: "FN-DSA gives the smallest lattice signatures, at the cost of floating-point Gaussian sampling that is hard to implement in constant time." },
+{ d: "found", q: "HQC is selected as a backup KEM. What is its hardness assumption?", c: "Decoding random quasi-cyclic codes", w: ["Module learning with errors", "Integer factoring", "Hash second-preimage resistance"], e: "HQC is code-based, so a break of module lattices would not break it. It has larger keys and ciphertexts than ML-KEM." },
+{ d: "found", q: "What does the 2022 classical break of the isogeny scheme SIKE illustrate?", c: "New assumptions can fail suddenly, which supports hybrids and algorithm diversity", w: ["Quantum computers broke it", "All post-quantum schemes are insecure", "NIST had already standardized it"], e: "SIKE was a round-four candidate broken on an ordinary PC. That history is one reason to deploy hybrids and keep non-lattice backups." },
+/* mlkem */
+{ d: "mlkem", q: "What is the size of an ML-KEM-768 encapsulation key?", c: "1,184 bytes", w: ["800 bytes", "1,568 bytes", "32 bytes"], e: "ML-KEM-512, 768 and 1024 have encapsulation keys of 800, 1,184 and 1,568 bytes." },
+{ d: "mlkem", q: "What is the size of an ML-KEM-768 ciphertext?", c: "1,088 bytes", w: ["1,184 bytes", "768 bytes", "1,568 bytes"], e: "Ciphertexts are 768, 1,088 and 1,568 bytes for the three sets." },
+{ d: "mlkem", q: "How large is the ML-KEM shared secret?", c: "32 bytes for every parameter set", w: ["32, 48 or 64 bytes depending on the set", "1,088 bytes", "16 bytes"], e: "All sets produce a 32-byte secret, which protocols feed into a KDF." },
+{ d: "mlkem", q: "What does ML-KEM Decaps do when handed a tampered ciphertext?", c: "It returns a pseudorandom secret derived from the ciphertext and a secret value (implicit rejection)", w: ["It returns a distinct error code", "It returns the original secret anyway", "It crashes the process"], e: "Implicit rejection denies an attacker a clean oracle. The handshake then fails later at key confirmation, such as the Finished message." },
+{ d: "mlkem", q: "What does an ML-KEM exchange not provide on its own?", c: "Authentication of the peer", w: ["A shared secret", "Resistance to chosen-ciphertext attacks", "Fixed-size outputs"], e: "A KEM yields a shared secret only. TLS authenticates with signatures over the transcript." },
+{ d: "mlkem", q: "Which transform gives ML-KEM its chosen-ciphertext security?", c: "The Fujisaki-Okamoto transform", w: ["The Number Theoretic Transform", "The Fiat-Shamir transform", "The Merkle-Damgard transform"], e: "FO re-encrypts during decapsulation and compares. The NTT is for fast multiplication, and Fiat-Shamir is used for ML-DSA." },
+{ d: "mlkem", q: "Which ML-KEM set does NIST IR 8547 name as the default?", c: "ML-KEM-768", w: ["ML-KEM-512", "ML-KEM-1024", "None; it leaves the choice entirely open"], e: "IR 8547 recommends ML-KEM-768 as the default key-establishment set. CNSA 2.0 requires ML-KEM-1024 for national security systems." },
+{ d: "mlkem", q: "Which input check must a sender perform before Encaps?", c: "The encapsulation key check: length and coefficients reduced mod q", w: ["A certificate revocation check", "A check that the key is exactly 32 bytes", "No check is required"], e: "FIPS 203 requires the encapsulation key check. The TLS and IKEv2 drafts require the server or responder to run it." },
+/* sigs */
+{ d: "sigs", q: "What is the signature size of ML-DSA-65?", c: "3,309 bytes", w: ["2,420 bytes", "4,627 bytes", "64 bytes"], e: "ML-DSA-44, 65 and 87 signatures are 2,420, 3,309 and 4,627 bytes." },
+{ d: "sigs", q: "Why does ML-DSA signing time vary from message to message?", c: "Fiat-Shamir with aborts uses rejection sampling and retries when a response would leak information", w: ["The hash function takes variable time", "The private key changes every signature", "Network latency is included"], e: "Signing averages roughly four to five attempts, while verification is constant-time and fast." },
+{ d: "sigs", q: "What is the main operational risk of LMS and XMSS?", c: "Reusing a one-time key (state reuse) after a snapshot restore, clone or crash", w: ["Signatures are only 64 bytes, so they are forgeable", "They rely on lattices, which are young", "They cannot be verified offline"], e: "Each leaf may be used once. SP 800-208 expects state to be managed inside a validated hardware module." },
+{ d: "sigs", q: "SLH-DSA's security rests on:", c: "The security of hash functions", w: ["Module-LWE", "Elliptic-curve discrete logs", "NTRU lattices"], e: "That is the most conservative assumption available, and the price is signature sizes of about 8 to 50 KB." },
+{ d: "sigs", q: "As of this guide's snapshot (December 2026), what is the status of FN-DSA (FIPS 206)?", c: "Still a draft in the sources checked, with a final expected late 2026 or early 2027", w: ["Final since August 2024", "Withdrawn", "Replaced by ML-DSA"], e: "FIPS 203, 204 and 205 are final. Check csrc.nist.gov for the current state of 206 and 207." },
+{ d: "sigs", q: "Which standardized signature has the smallest signatures and public keys among the lattice options?", c: "FN-DSA", w: ["ML-DSA-87", "SLH-DSA-256f", "LMS"], e: "FN-DSA-512 signatures are about 666 bytes, but signing needs floating-point sampling that is hard to harden." },
+{ d: "sigs", q: "HQC is expected to be specified in which FIPS number?", c: "FIPS 207, not yet published as a draft in the sources reviewed", w: ["FIPS 203", "FIPS 205, already final", "FIPS 140-3"], e: "NIST selected HQC in March 2025 and planned a final standard for 2027." },
+{ d: "sigs", q: "What does RFC 9881 define?", c: "Algorithm identifiers for ML-DSA in X.509 certificates and CRLs", w: ["The ML-KEM TLS key share format", "The IKEv2 ML-KEM transform IDs", "A Merkle tree certificate format"], e: "RFC 9881 was published in October 2025 for ML-DSA-44, 65 and 87." },
+{ d: "sigs", q: "Which signature types does CNSA 2.0 designate for software and firmware signing?", c: "LMS or XMSS", w: ["ECDSA P-384", "RSA-3072", "SLH-DSA only"], e: "Stateful hash-based signatures suit firmware root-of-trust use, where the verifier is fixed and cannot be upgraded later." },
+/* hybrid */
+{ d: "hybrid", q: "What is the TLS code point for X25519MLKEM768?", c: "0x11EC", w: ["0x001D", "0x0904", "0x11EB"], e: "0x11EC is 4588. 0x11EB is SecP256r1MLKEM768 and 0x001D is plain X25519. 0x0904 is mldsa44." },
+{ d: "hybrid", q: "How large is the client key_share for X25519MLKEM768?", c: "1,216 bytes (1,184 ML-KEM ek + 32 X25519)", w: ["32 bytes", "1,120 bytes", "1,249 bytes"], e: "The server share is 1,120 bytes: a 1,088-byte ciphertext plus 32 bytes of X25519." },
+{ d: "hybrid", q: "In X25519MLKEM768, which shared secret comes first in the concatenation?", c: "The ML-KEM secret", w: ["The X25519 secret", "A hash of both", "They are XORed"], e: "The group name lists X25519 first but the wire format puts ML-KEM first, for historical reasons. The NIST-curve groups put the ECDHE part first." },
+{ d: "hybrid", q: "What security property does a hybrid key exchange aim for?", c: "Secure as long as at least one component algorithm remains secure", w: ["Secure only if both components are secure", "Secure only against classical attackers", "Faster than either component"], e: "That is why hybrids hedge against an unforeseen weakness in either the classical or the post-quantum half." },
+{ d: "hybrid", q: "Why does SecP256r1MLKEM768 put the ECDHE secret first?", c: "So the FIPS-approved ECDH component comes first for key derivation guidance", w: ["Because P-256 is quantum-safe", "Because ML-KEM cannot be placed first", "No reason; it is random"], e: "SP 800-56C allows HKDF with two secrets if the first is from an approved scheme. X25519 is not approved, so that group flips the order." },
+{ d: "hybrid", q: "Does hybrid key exchange need new TLS message types?", c: "No; shares and secrets are concatenated into the existing key_share and key schedule", w: ["Yes, a new PQKeyExchange message", "Yes, a second handshake runs afterward", "Yes, an extra ChangeCipherSpec"], e: "Only new named groups are added. Round trips stay at one." },
+/* tls */
+{ d: "tls", q: "Which TLS versions can negotiate ML-KEM hybrid groups?", c: "TLS 1.3 only", w: ["TLS 1.0 and later", "TLS 1.2 and later", "Only DTLS"], e: "The groups are defined for TLS 1.3 (and DTLS 1.3). A TLS 1.2 endpoint cannot use them." },
+{ d: "tls", q: "A client lists X25519MLKEM768 in supported_groups but sends only an X25519 key share. A server that prefers the hybrid group replies with:", c: "A HelloRetryRequest, costing an extra round trip", w: ["A fatal alert", "A ServerHello with a hybrid share", "Nothing; it falls back silently"], e: "OpenSSL 3.5 and browsers avoid this by sending shares for both groups." },
+{ d: "tls", q: "What is the TLS SignatureScheme value for mldsa65 in the IETF draft?", c: "0x0905", w: ["0x0904", "0x0906", "0x11EC"], e: "mldsa44 = 0x0904, mldsa65 = 0x0905, mldsa87 = 0x0906." },
+{ d: "tls", q: "Where does the hybrid shared secret enter the TLS 1.3 key schedule?", c: "As the (EC)DHE input to HKDF-Extract that produces the handshake secret", w: ["As the pre-shared key", "Directly as the AES key", "Into the certificate's public key"], e: "The key schedule keeps its structure, with a larger input." },
+{ d: "tls", q: "What must the server do if the client's ML-KEM encapsulation key fails the check?", c: "Abort with an illegal_parameter alert", w: ["Continue with X25519 only", "Send a HelloRetryRequest", "Ignore the failure"], e: "The ecdhe-mlkem draft makes this a MUST." },
+{ d: "tls", q: "What happens to the ClientHello when X25519MLKEM768 is enabled?", c: "It grows by about 1.2 KB and typically no longer fits in one 1,500-byte packet", w: ["It shrinks because ML-KEM keys are compressed", "It is unchanged", "It moves into a separate message"], e: "That growth is behind most deployment problems with old middleboxes." },
+{ d: "tls", q: "How does QUIC carry the larger hybrid ClientHello?", c: "Across multiple Initial packets, since QUIC runs TLS 1.3 in CRYPTO frames", w: ["It cannot; QUIC does not support PQC", "In a single oversized UDP datagram", "It uses a separate TCP connection"], e: "QUIC Initial datagrams must be at least 1,200 bytes, and a bigger ClientHello spans several." },
+/* proto */
+{ d: "proto", q: "What does RFC 9370 add to IKEv2?", c: "Multiple key exchanges, so additional exchanges such as ML-KEM can be mixed into the keys", w: ["A post-quantum signature", "A new ESP cipher", "A replacement for IKE_SA_INIT"], e: "The ML-KEM draft profiles RFC 9370 and registers transform IDs 35, 36 and 37." },
+{ d: "proto", q: "Why is ML-KEM-768 discouraged in IKE_SA_INIT on paths with unknown MTU?", c: "IKE_SA_INIT cannot be IKE-fragmented, and the payload can exceed the MTU", w: ["It is not allowed by FIPS", "IKE cannot carry binary keys", "Responders cannot run Encaps"], e: "Run ML-KEM in IKE_INTERMEDIATE, CREATE_CHILD_SA or IKE_FOLLOWUP_KE, where fragmentation is allowed." },
+{ d: "proto", q: "Which key exchange has been the OpenSSH default since version 10.0?", c: "mlkem768x25519-sha256", w: ["curve25519-sha256", "diffie-hellman-group14-sha256", "ecdh-sha2-nistp256"], e: "sntrup761x25519-sha512 was the default from 9.0. Version 10.1 warns when a connection is not post-quantum." },
+{ d: "proto", q: "What is the purpose of RFC 8784 post-quantum preshared keys?", c: "A stopgap that mixes a high-entropy PSK into IKEv2 Child SA keys", w: ["Replacing certificates", "Fragmenting IKE messages", "Compressing ML-KEM keys"], e: "It protects against a CRQC today if the PSK has enough entropy and is distributed securely." },
+{ d: "proto", q: "Which IKEv2 transform ID does the draft assign to ML-KEM-768?", c: "36", w: ["35", "37", "768"], e: "35 is ML-KEM-512, 36 is ML-KEM-768 and 37 is ML-KEM-1024." },
+/* pki */
+{ d: "pki", q: "What is Chrome's stated direction for post-quantum certificates on the public web?", c: "No immediate plan for PQ X.509 in the root store; it is pursuing Merkle Tree Certificates", w: ["Add ML-DSA chains to the root store immediately", "Drop certificates entirely", "Require SLH-DSA for all sites"], e: "Chrome announced this on 27 February 2026. It also expects to support PQ X.509 for private PKI." },
+{ d: "pki", q: "What is a Merkle Tree Certificate?", c: "A short inclusion proof against a tree head the CA signs once, representing many certificates", w: ["A certificate signed by SLH-DSA", "A certificate that contains an ML-KEM key", "A chain of three ML-DSA signatures"], e: "It removes the chain of signatures and the separate CT proofs from the handshake." },
+{ d: "pki", q: "Where will classic PQ X.509 certificates appear first?", c: "Private PKI, such as enterprise and internal services", w: ["The public WebPKI, before any other place", "Only on satellite links", "Nowhere"], e: "You control the clients in a private PKI, so you can test and upgrade them." },
+{ d: "pki", q: "About how many bytes of keys and signatures does an ML-DSA-65 leaf plus one intermediate add to the Certificate message?", c: "About 10.5 KB", w: ["About 256 bytes", "About 1 KB", "About 100 KB"], e: "Each ML-DSA-65 certificate carries a 1,952-byte key and a 3,309-byte signature, so 5,261 bytes each." },
+{ d: "pki", q: "Which IETF working group is developing Merkle Tree Certificates?", c: "PLANTS", w: ["LAMPS", "IPSECME", "TLS"], e: "PLANTS stands for PKI, Logs, And Tree Signatures. LAMPS handles X.509 algorithm identifiers." },
+/* net */
+{ d: "net", q: "Roughly how many bytes does X25519MLKEM768 key exchange add to a handshake (both directions)?", c: "About 2.3 KB in total (2,336 bytes versus 64)", w: ["About 64 bytes", "About 23 KB", "None"], e: "A 1,216-byte client share and a 1,120-byte server share, versus 32 bytes each for X25519." },
+{ d: "net", q: "A new client hangs against one site after enabling the hybrid group. The most likely cause is:", c: "A middlebox or server that mishandles a ClientHello over about 1.5 KB or split across packets", w: ["ML-KEM is too slow", "The site's certificate expired in 1999", "AES-GCM is not supported"], e: "Test with a capture, then update or bypass the device. Do not disable PQ globally." },
+{ d: "net", q: "Which change adds more bytes to a handshake?", c: "PQ certificate chains, which add 10 KB or more", w: ["Hybrid key exchange, which adds the most", "Both add the same", "Neither changes handshake size"], e: "Key exchange adds about 2.3 KB. A leaf plus one intermediate in ML-DSA-65 adds about 10 KB." },
+{ d: "net", q: "How does ML-KEM handshake CPU cost compare with ECDH?", c: "Comparable or lower in software", w: ["Thousands of times higher", "It needs a GPU", "It cannot run on servers"], e: "The cost is bytes, not compute. Signing matters on CA and signing services." },
+{ d: "net", q: "What does a TLS-inspecting proxy mean for PQ coverage?", c: "Coverage must be tracked per hop, since each leg is a separate TLS connection", w: ["The proxy makes the whole path PQ", "PQ is impossible behind a proxy", "Only the origin leg matters"], e: "A proxy can protect the client leg with a hybrid group and still talk classical to the origin." },
+/* policy */
+{ d: "policy", q: "What dates does NIST IR 8547 set for quantum-vulnerable public-key algorithms?", c: "Deprecated after 2030, disallowed after 2035", w: ["Disallowed in 2025", "Deprecated in 2040, disallowed in 2050", "Deprecated after 2035, disallowed after 2040"], e: "IR 8547 was finalized on 27 October 2026." },
+{ d: "policy", q: "What is the difference between deprecated and disallowed under SP 800-131A?", c: "Deprecated use is allowed but discouraged and the user accepts the risk; disallowed means no longer permitted for the stated purpose", w: ["They mean the same thing", "Deprecated is banned; disallowed is allowed", "Disallowed applies only to hashes"], e: "Legacy is a third status: processing data already protected, such as verifying old signatures." },
+{ d: "policy", q: "By when must federal high-value assets and high-impact systems use PQ key establishment?", c: "31 December 2030", w: ["1 January 2025", "31 December 2035", "31 December 2040"], e: "PQ signatures follow by 31 December 2031, under EO 14412 and OMB M-26-15." },
+{ d: "policy", q: "Which parameter sets does CNSA 2.0 require?", c: "ML-KEM-1024 and ML-DSA-87", w: ["ML-KEM-512 and ML-DSA-44", "ML-KEM-768 and ML-DSA-65", "HQC and FN-DSA"], e: "CNSA 2.0 chooses the category 5 sets, with AES-256 and SHA-384 or SHA-512." },
+{ d: "policy", q: "By what date must federal agencies support TLS 1.3 according to OMB M-26-15?", c: "2 January 2030", w: ["1 January 2020", "31 December 2035", "They are not required to"], e: "PQ key exchange is only specified for TLS 1.3, so this requirement matters for migration." },
+{ d: "policy", q: "How does NIST IR 8547 treat hybrids that pair an approved PQ algorithm with a quantum-vulnerable one?", c: "The 2035 disallowance is not intended to apply to them", w: ["They are banned immediately", "They are required for all systems", "They are treated as RSA"], e: "NIST staff said so on the pqc-forum list, and the final report addresses it in sections 3.2.1 and 4.1.2." },
+/* migr */
+{ d: "migr", q: "What is the first practical step of a PQC migration program?", c: "Build a cryptographic inventory (a CBOM)", w: ["Replace all certificates", "Disable TLS 1.2", "Buy a quantum computer"], e: "You cannot migrate what you cannot see. Include SSH, IPsec, code signing, firmware and third parties." },
+{ d: "migr", q: "Which items go first on a priority list?", c: "Long-lived sensitive data crossing untrusted networks, such as site-to-site VPNs and backups", w: ["Short-lived internal leaf certificates", "Test environments", "Printer firmware screen savers"], e: "Prioritize by data lifetime and exposure to recording." },
+{ d: "migr", q: "Why start with key exchange rather than waiting for PQ certificates?", c: "It addresses harvest now, decrypt later today and does not depend on PQ certificates", w: ["Certificates cannot be post-quantum", "Key exchange is always cheaper than signatures", "Regulators forbid PQ certificates"], e: "Hybrid groups are deployed in browsers, OpenSSL and OpenSSH already." },
+{ d: "migr", q: "What is crypto agility?", c: "Changing algorithms by configuration without redesigning systems", w: ["Using the fastest cipher available", "Rotating passwords weekly", "Encrypting twice"], e: "Algorithms are named in config, keys rotate without downtime, and parsers accept larger messages." },
+{ d: "migr", q: "What does NIST say about systems that cannot support PQC?", c: "They should be prioritized for replacement or retirement", w: ["They can run forever", "They must be disconnected today", "They should use XOR"], e: "Ask vendors early about hardware upgrade paths." },
+/* pit */
+{ d: "pit", q: "What is lost if a server reuses the same ML-KEM encapsulation key for many sessions?", c: "Forward secrecy", w: ["Nothing; this is the recommended design", "The shared secret size", "Certificate validity"], e: "Generate a fresh KEM key per handshake, as with ephemeral DH." },
+{ d: "pit", q: "Which implementation mistake does FIPS 203 input validation prevent?", c: "Processing a malformed encapsulation key or a wrong-length ciphertext", w: ["Using TCP instead of UDP", "Using too many CPU cores", "Compressing logs"], e: "Skipping the checks is a common bug. Make them a code-review item." },
+{ d: "pit", q: "Peers using X25519Kyber768Draft00 (25497) are using:", c: "A pre-standard code point that the IETF draft obsoletes", w: ["The final ML-KEM group", "A post-quantum signature", "A QUIC extension"], e: "Upgrade to the final ML-KEM groups such as X25519MLKEM768." },
+{ d: "pit", q: "An engineer disables the PQ group globally to fix one broken middlebox. What is the better action?", c: "Fix, update or bypass that device and keep PQ for everything else", w: ["Nothing is better; global disable is correct", "Switch to SSLv3", "Increase the MTU to 65,535 everywhere"], e: "Disabling globally gives up harvest-now protection for every connection." },
+{ d: "pit", q: "Two implementations disagree on the order of the hybrid secret. What happens?", c: "They derive different handshake secrets, so encrypted messages or Finished fail", w: ["Both succeed because concatenation is commutative", "Only the certificate fails", "The connection works but is slower"], e: "Concatenation order matters. Test against reference vectors and a second implementation." },
+{ d: "pit", q: "A VM running an LMS signer is restored from a snapshot. What is the risk?", c: "One-time keys may be reused, allowing forged signatures", w: ["The signatures become shorter", "The hash function weakens", "Nothing; LMS is stateless"], e: "Keep state in an HSM, and forbid snapshots and clones of the signer." }
+];
+
+var $ = function (s) { return document.querySelector(s); };
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  if (attrs) for (var k in attrs) { if (k === "text") el.textContent = attrs[k]; else if (k === "class") el.className = attrs[k]; else el.setAttribute(k, attrs[k]); }
+  function add(c) {
+    if (!c) return;
+    if (Array.isArray(c)) { c.forEach(add); return; }
+    el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  for (var i = 2; i < arguments.length; i++) add(arguments[i]);
+  return el;
+}
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var LABELS = ["A", "B", "C", "D"];
+var state = null;
+
+function counts() {
+  var c = {}; Q.forEach(function (q) { c[q.d] = (c[q.d] || 0) + 1; }); return c;
+}
+function selectedDomains() {
+  return Array.prototype.map.call(document.querySelectorAll("#chips input:checked"), function (i) { return i.value; });
+}
+function poolSize() { var s = selectedDomains(); return Q.filter(function (q) { return s.indexOf(q.d) > -1; }).length; }
+
+function renderSetup() {
+  var c = counts(), box = $("#chips");
+  DOMAINS.forEach(function (d) {
+    var inp = h("input", { type: "checkbox", value: d.id, checked: "checked" });
+    inp.addEventListener("change", updatePool);
+    box.appendChild(h("label", { class: "chip" }, inp, h("span", { text: d.name }), h("small", { text: "§" + d.ch + " · " + c[d.id] })));
+  });
+  $("#all-on").onclick = function () { document.querySelectorAll("#chips input").forEach(function (i) { i.checked = true; }); updatePool(); };
+  $("#all-off").onclick = function () { document.querySelectorAll("#chips input").forEach(function (i) { i.checked = false; }); updatePool(); };
+  document.querySelectorAll("input[name=mode]").forEach(function (r) {
+    r.addEventListener("change", function () {
+      $("#mode-note").textContent = r.value === "study"
+        ? "Study mode shows the answer and an explanation after every question."
+        : "Exam mode hides the answers until the end, then shows a score by chapter and a full review.";
+    });
+  });
+  $("#start").onclick = start;
+  updatePool();
+}
+function updatePool() {
+  var n = poolSize(), sel = $("#count"), prev = sel.value;
+  sel.innerHTML = "";
+  [10, 20, 40].forEach(function (v) { if (v < n) sel.appendChild(h("option", { value: v, text: String(v) })); });
+  sel.appendChild(h("option", { value: n, text: n ? "All (" + n + ")" : "None" }));
+  if (prev && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) sel.value = prev;
+  $("#start").disabled = n === 0;
+  $("#pool-note").textContent = n + " questions in the selected chapters";
+}
+
+function start() {
+  var doms = selectedDomains();
+  var pool = shuffle(Q.filter(function (q) { return doms.indexOf(q.d) > -1; }));
+  var n = parseInt($("#count").value, 10) || pool.length;
+  begin(pool.slice(0, n), document.querySelector("input[name=mode]:checked").value);
+}
+function begin(list, mode) {
+  state = { mode: mode, list: list.map(function (q) { return { q: q, opts: shuffle([q.c].concat(q.w)), pick: null, locked: false }; }), i: 0 };
+  $("#setup").hidden = true; $("#results").hidden = true; $("#quiz").hidden = false;
+  renderQ();
+  window.scrollTo(0, 0);
+}
+
+function domName(id) { return DOMAINS.filter(function (d) { return d.id === id; })[0].name; }
+
+function renderQ() {
+  var it = state.list[state.i], q = it.q, total = state.list.length, box = $("#quiz");
+  box.innerHTML = "";
+  var pct = Math.round((state.i / total) * 100);
+  box.appendChild(h("div", { class: "qhead" },
+    h("span", { class: "eyebrow", text: "Question " + (state.i + 1) + " of " + total }),
+    h("span", { class: "eyebrow", text: domName(q.d) })));
+  var bar = h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: "width:" + pct + "%" }));
+  box.appendChild(bar);
+  box.appendChild(h("p", { class: "qtext", text: q.q }));
+  var list = h("div", { class: "opts" });
+  it.opts.forEach(function (o, idx) {
+    var b = h("button", { type: "button", class: "opt" }, h("span", { class: "k mono", text: LABELS[idx] }), h("span", { class: "t", text: o }));
+    b.addEventListener("click", function () { choose(idx); });
+    list.appendChild(b);
+  });
+  box.appendChild(list);
+  var fb = h("div", { id: "fb" });
+  box.appendChild(fb);
+  var next = h("button", { type: "button", class: "primary", id: "next", text: state.i === total - 1 ? "Finish" : "Next question" });
+  next.disabled = true;
+  next.addEventListener("click", advance);
+  var quit = h("button", { type: "button", text: "Quit quiz" });
+  quit.addEventListener("click", function () { if (state.i > 0 || it.pick !== null) finish(); else toSetup(); });
+  box.appendChild(h("div", { class: "actions" }, quit, next));
+  if (it.pick !== null) paint();
+}
+
+function choose(idx) {
+  var it = state.list[state.i];
+  if (it.locked) return;
+  it.pick = idx;
+  if (state.mode === "study") it.locked = true;
+  paint();
+}
+function paint() {
+  var it = state.list[state.i], btns = document.querySelectorAll("#quiz .opt");
+  btns.forEach(function (b, idx) {
+    b.classList.remove("sel", "right", "wrong");
+    var old = b.querySelector(".tag"); if (old) old.remove();
+    if (state.mode === "exam") { if (idx === it.pick) b.classList.add("sel"); return; }
+    var isRight = it.opts[idx] === it.q.c;
+    if (isRight) { b.classList.add("right"); b.appendChild(h("span", { class: "tag", text: "Correct" })); }
+    else if (idx === it.pick) { b.classList.add("wrong"); b.appendChild(h("span", { class: "tag", text: "Your answer" })); }
+    b.disabled = true;
+  });
+  var fb = $("#fb"); fb.innerHTML = "";
+  if (state.mode === "study") {
+    var ok = it.opts[it.pick] === it.q.c;
+    fb.appendChild(h("div", { class: "explain" }, h("b", { text: ok ? "Correct. " : "Not quite. " }), it.q.e));
+  }
+  $("#next").disabled = false;
+}
+function advance() {
+  if (state.i < state.list.length - 1) { state.i++; renderQ(); } else finish();
+}
+function toSetup() { $("#quiz").hidden = true; $("#results").hidden = true; $("#setup").hidden = false; window.scrollTo(0, 0); }
+
+function finish() {
+  var answered = state.list.filter(function (x) { return x.pick !== null; });
+  var by = {}, right = 0;
+  state.list.forEach(function (x) {
+    var d = x.q.d; by[d] = by[d] || { n: 0, r: 0 };
+    if (x.pick === null) return;
+    by[d].n++;
+    if (x.opts[x.pick] === x.q.c) { by[d].r++; right++; }
+  });
+  var n = answered.length, pct = n ? Math.round(right / n * 100) : 0;
+  var band = pct >= 90 ? "Exam ready" : pct >= 75 ? "Solid, review the misses" : pct >= 60 ? "Getting there" : "Re-read the guide chapters below";
+  $("#quiz").hidden = true;
+  var r = $("#results"); r.hidden = false; r.innerHTML = "";
+
+  var summary = h("section", { class: "panel" },
+    h("div", { class: "eyebrow", text: state.mode === "exam" ? "Exam result" : "Study result" }),
+    h("div", { class: "score" }, h("span", { class: "n", text: right + " / " + n }), h("span", { class: "mono", text: pct + "%" }), h("span", { class: "muted", text: band })));
+  if (n < state.list.length) summary.appendChild(h("p", { class: "muted", text: (state.list.length - n) + " unanswered question(s) are not counted." }));
+  r.appendChild(summary);
+
+  var rows = DOMAINS.filter(function (d) { return by[d.id] && by[d.id].n; }).map(function (d) {
+    var s = by[d.id], p = Math.round(s.r / s.n * 100);
+    return h("tr", null,
+      h("td", { text: d.name }), h("td", { class: "mono", text: "§" + d.ch }),
+      h("td", { class: "mono", text: s.r + " / " + s.n }),
+      h("td", null, h("div", { class: "bar", role: "img", "aria-label": p + " percent" }, h("i", { style: "width:" + p + "%" }))),
+      h("td", { class: "mono", text: p + "%" }));
+  });
+  var tbl = h("table", null, h("thead", null, h("tr", null, h("th", { text: "Chapter" }), h("th", { text: "Guide" }), h("th", { text: "Score" }), h("th", { text: "" }), h("th", { text: "%" }))), h("tbody", null, rows));
+  r.appendChild(h("section", { class: "panel" }, h("h2", { text: "Score by chapter" }), h("div", { class: "tw" }, tbl)));
+
+  var missed = state.list.filter(function (x) { return x.pick === null || x.opts[x.pick] !== x.q.c; });
+  var acts = h("div", { class: "row" });
+  var again = h("button", { type: "button", class: "primary", text: "New quiz" }); again.onclick = toSetup; acts.appendChild(again);
+  if (missed.length) {
+    var rm = h("button", { type: "button", text: "Retry " + missed.length + " missed" });
+    rm.onclick = function () { begin(missed.map(function (x) { return x.q; }), state.mode); };
+    acts.appendChild(rm);
+  }
+  r.appendChild(h("section", { class: "panel" }, acts));
+
+  var rev = h("section", { class: "panel" }, h("h2", { text: "Review" }));
+  var tog = h("div", { class: "row", style: "margin-top:10px" });
+  var showAll = h("button", { type: "button", class: "link", text: "Show all questions" });
+  var showMiss = h("button", { type: "button", class: "link", text: "Show missed only" });
+  tog.appendChild(showMiss); tog.appendChild(showAll);
+  rev.appendChild(tog);
+  var holder = h("div"); rev.appendChild(holder);
+  function draw(list) {
+    holder.innerHTML = "";
+    if (!list.length) { holder.appendChild(h("p", { class: "muted", text: "Nothing missed." })); return; }
+    list.forEach(function (x) {
+      var ok = x.pick !== null && x.opts[x.pick] === x.q.c;
+      holder.appendChild(h("div", { class: "rev" },
+        h("span", { class: "pill " + (ok ? "ok" : "no"), text: ok ? "Correct" : "Missed" }),
+        h("div", { class: "a", style: "font-weight:500;margin-top:6px", text: x.q.q }),
+        ok ? null : h("div", { class: "a muted", text: "Your answer: " + (x.pick === null ? "no answer" : x.opts[x.pick]) }),
+        h("div", { class: "a", text: "Correct: " + x.q.c }),
+        h("div", { class: "a muted", text: x.q.e })));
+    });
+  }
+  showAll.onclick = function () { draw(state.list); };
+  showMiss.onclick = function () { draw(missed); };
+  draw(missed.length ? missed : state.list);
+  r.appendChild(rev);
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("keydown", function (e) {
+  if ($("#quiz").hidden || !state) return;
+  var t = e.target && e.target.tagName;
+  if (t === "SELECT" || t === "INPUT") return;
+  var n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4) { choose(n - 1); }
+  else if (e.key === "Enter" && !$("#next").disabled && t !== "BUTTON") { e.preventDefault(); advance(); }
+});
+
+renderSetup();
+</script>
