@@ -149,33 +149,33 @@ b = A s + e \pmod q
 
 **Why "module" lattices**
 
-Plain LWE needs large matrices, so keys are huge. Ring-LWE shrinks them by using polynomials, but adds algebraic structure. Module-LWE sits in between: matrices of small polynomials. That is where ML-KEM and ML-DSA live, and it is why the parameter sets differ only in the module rank k (the matrix dimension), not in the polynomial size.
+Plain LWE needs large matrices, so keys are huge. Ring-LWE shrinks them by using polynomials, but adds algebraic structure. Module-LWE sits in between: matrices of small polynomials. That is where ML-KEM and ML-DSA live. The polynomial size is fixed at 256 coefficients and the modulus is fixed per algorithm. The security levels differ in the module rank (the matrix dimension) and also in the noise and compression settings: ML-KEM varies the noise parameters η1 and η2 and the compression bits du and dv, and ML-DSA varies η, τ, γ1, γ2, β and ω. Section 5 and section 6 give the full tables.
 
 | Property | ML-KEM | ML-DSA |
 | --- | --- | --- |
-| Polynomial ring | degree 256 | degree 256 |
+| Polynomial ring | Z_q[x]/(x^256 + 1), degree at most 255 | Z_q[x]/(x^256 + 1), degree at most 255 |
 | Modulus q | 3,329 | 8,380,417 |
-| Module dimension (k, l) | 2, 3 or 4 | (4,4), (6,5) or (8,7) |
-| What scales with the level | Key and ciphertext size | Key and signature size |
+| Module dimension | k = 2, 3 or 4 | (k, l) = (4,4), (6,5) or (8,7) |
+| What changes with the level | k, noise (η1, η2) and compression (du, dv); key and ciphertext size follow | (k, l), η, τ, γ1, γ2, ω; key and signature size follow |
 
 **Why it is fast**
 
-Polynomial multiplication uses the Number Theoretic Transform (NTT), the finite-field cousin of the FFT. This is why ML-KEM key generation and encapsulation take tens of microseconds on a modern CPU and are often faster than X25519, even though the objects on the wire are much bigger.
+Polynomial multiplication uses the Number Theoretic Transform (NTT), the finite-field cousin of the FFT. This is why ML-KEM key generation and encapsulation take tens of microseconds on a modern CPU and are in the same range as X25519, or faster, even though the objects on the wire are much bigger.
 
 **Why the sizes are what they are**
 
-The ciphertext must carry enough information to allow decoding despite the noise, and the public key carries the matrix seed plus the noisy vector. Compression drops low-order bits of the coefficients to save bytes at the price of a tiny decryption-failure probability. For ML-KEM-768 that probability is about 2^-164, so you will never see one.
+The ciphertext must carry enough information to allow decoding despite the noise, and the public key carries the matrix seed plus the noisy vector. Compression drops low-order bits of the coefficients to save bytes. That rounding adds to the noise already in the ciphertext, and decryption works only while the accumulated noise stays below a threshold. FIPS 203 (Table 1) gives the resulting decapsulation failure probability, which accounts for both the sampled noise and the compression error, as 2^-138.8 for ML-KEM-512, 2^-164.8 for ML-KEM-768 and 2^-174.8 for ML-KEM-1024. You will never see one in practice.
 
 **Why signatures are different from encryption**
 
 ML-DSA uses the Fiat-Shamir with aborts technique. The signer picks a random masking vector, computes a commitment and a challenge, and responds with a vector that must be small. If the response would leak information about the secret key, the signer discards it and retries (a rejection). Two consequences matter operationally:
 
-- Signing time varies per message, with roughly 4 to 5 attempts on average depending on the set, while verification is constant-time and fast.
+- Signing time varies per message. FIPS 204 lists the expected number of signing-loop repetitions as 4.25 for ML-DSA-44, 5.1 for ML-DSA-65 and 3.85 for ML-DSA-87. Verification uses only public data, so it is deterministic and fast.
 - Randomness quality matters for signing. FIPS 204 defaults to a hedged mode that mixes fresh randomness with the key and message, so a weak RNG degrades to deterministic signing instead of failing catastrophically.
 
 **What is and is not proven**
 
-Security reductions link the schemes to worst-case lattice problems (with caveats about parameters), and the best known attacks are lattice reduction algorithms such as BKZ with sieving. NIST parameter sets are chosen against these with a safety margin. The caveat to remember is that lattice cryptanalysis is younger than integer factoring. April 2024 saw a claimed quantum algorithm for certain lattice problems that was withdrawn after a flaw was found, and it shows why the field keeps hybrids and non-lattice backups (HQC, SLH-DSA) in the portfolio.
+Reductions exist from LWE-type problems to worst-case lattice problems, and the FO transform has security proofs, but the NIST parameter sets are not chosen from those reductions. They are chosen from the estimated cost of the best known attacks, which are lattice reduction algorithms such as BKZ with sieving, with a safety margin. Treat the security of ML-KEM and ML-DSA as a well-studied assumption, not as a proof that the standardized parameters are unbreakable. The caveat to remember is that lattice cryptanalysis is younger than integer factoring. April 2024 saw a claimed quantum algorithm for certain lattice problems that was withdrawn after a flaw was found, and it shows why the field keeps hybrids and non-lattice backups (HQC, SLH-DSA) in the portfolio.
 
 ## 5. ML-KEM (FIPS 203) in depth
 
@@ -186,6 +186,18 @@ ML-KEM is the standardized form of CRYSTALS-Kyber and the only post-quantum key 
 1. **KeyGen()** returns an encapsulation key ek (public) and a decapsulation key dk (private).
 2. **Encaps(ek)** returns a 32-byte shared secret ss and a ciphertext ct.
 3. **Decaps(dk, ct)** returns the same 32-byte ss.
+
+**Algorithm parameters**
+
+All three sets use n = 256 and q = 3,329. The ring is R_q = Z_q[x]/(x^256 + 1), so every polynomial has degree at most 255. The sets differ in more than the module rank k.
+
+| Set | k | η1 | η2 | du | dv | Failure probability (FIPS 203 Table 1) |
+| --- | --- | --- | --- | --- | --- | --- |
+| ML-KEM-512 | 2 | 3 | 2 | 10 | 4 | 2^-138.8 |
+| ML-KEM-768 | 3 | 2 | 2 | 10 | 4 | 2^-164.8 |
+| ML-KEM-1024 | 4 | 2 | 2 | 11 | 5 | 2^-174.8 |
+
+η1 and η2 set the width of the noise used in key generation and encryption. du and dv set how many bits each ciphertext coefficient keeps after compression. Sizes follow from these: ek is 384k + 32 bytes, dk is 768k + 96 bytes and the ciphertext is 32(du·k + dv) bytes.
 
 **Parameter sets and sizes (bytes)**
 
@@ -202,7 +214,7 @@ For scale, an X25519 public key is 32 bytes. These sizes drive the network effec
 - **CCA security through the Fujisaki-Okamoto (FO) transform.** The core scheme is only secure against passive attackers. FO re-encrypts during decapsulation and compares, which makes chosen-ciphertext attacks fail. This is why ML-KEM keys may be reused safely in principle, but you should still use ephemeral keys for forward secrecy in protocols.
 - **Implicit rejection.** If a ciphertext is invalid or tampered with, Decaps does not return an error. It returns a pseudorandom secret derived from the ciphertext and a secret value. The handshake then fails later, at the Finished message or the key confirmation step. This denies an attacker a clean oracle. The IKEv2 draft calls this out explicitly.
 - **No authentication.** An ML-KEM exchange tells you nothing about who is on the other end. Combine it with signatures or a PSK.
-- **Deterministic randomness is an internal detail.** KeyGen and Encaps consume 32 bytes of fresh randomness each. A bad RNG breaks security, so use the platform CSPRNG and a validated module.
+- **Randomness inputs.** ML-KEM.KeyGen draws two independent 32-byte random values, d and z (FIPS 203, Algorithm 19). d is expanded into the matrix seed ρ and the noise seed σ, and z is kept in the decapsulation key for implicit rejection. ML-KEM.Encaps draws one 32-byte value m. A bad RNG breaks security, so use the platform CSPRNG and a validated module. FIPS 203 does not state a constant-time requirement in the standard text; constant-time execution is an implementation practice you should require from your library vendor (section 16).
 
 **Mandatory input checks (FIPS 203, section 7)**
 
