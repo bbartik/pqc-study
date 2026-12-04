@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSH | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/" aria-current=page>Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/protocols/">Protocol integration</a><ol><li><a href="/protocols/01-tls13-hybrid.html"><span>1</span>TLS 1.3 and the hybrid X25519MLKEM768 group</a></li><li><a href="/protocols/02-ikev2.html"><span>2</span>IKEv2</a></li><li><a href="/protocols/03-ssh.html" aria-current=page><span>3</span>SSH</a></li><li><a href="/protocols/04-keys-forward-secrecy-authentication.html"><span>4</span>Key derivation, forward secrecy, and authentication versus key establishment</a></li></ol></aside><main class="prose"><p class="kicker">Protocol integration · 3 of 4</p><h1 id="ssh">SSH</h1>
+<p>OpenSSH 10.0 (April 2025) made the hybrid <strong>mlkem768x25519-sha256</strong> its default key exchange. The method is specified in the IETF draft draft-ietf-sshm-mlkem-hybrid-kex. The sizes and formulas on this page follow revision -10 of that draft (February 2026).</p>
+<h2 id="what-the-method-does">What the method does</h2>
+<p>It is the same combination as the TLS group: an ML-KEM-768 exchange and an X25519 exchange run in parallel. SSH uses its own message numbers for hybrid exchanges: <strong>SSH_MSG_KEX_HYBRID_INIT (30)</strong> and <strong>SSH_MSG_KEX_HYBRID_REPLY (31)</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Composition</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C_INIT (client)</td>
+<td>ML-KEM-768 public key C_PK2, then X25519 public key C_PK1</td>
+<td>1,184 + 32 = 1,216 bytes</td>
+</tr>
+<tr>
+<td>S_REPLY (server)</td>
+<td>ML-KEM-768 ciphertext S_CT2, then X25519 public key S_PK1</td>
+<td>1,088 + 32 = 1,120 bytes</td>
+</tr>
+<tr>
+<td>Shared secret K</td>
+<td><strong>K = SHA-256(K_PQ ‖ K_CL)</strong>: the ML-KEM secret first, then the 32-byte X25519 secret</td>
+<td>32 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>The sizes follow from the ML-KEM-768 sizes in FIPS 203. The draft text itself does not restate them.</p>
+<h2 id="sequence">Sequence</h2>
+<div class="seqwrap"><svg class="seq" viewBox="0 0 580 832" role="img" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="75" y="8" width="160" height="28" rx="6" class="s-box"/><text x="155" y="27" text-anchor="middle" font-weight="600">Client</text><line x1="155" y1="36" x2="155" y2="824" class="s-life"/><rect x="345" y="8" width="160" height="28" rx="6" class="s-box"/><text x="425" y="27" text-anchor="middle" font-weight="600">Server</text><line x1="425" y1="36" x2="425" y2="824" class="s-life"/><text x="290" y="62" text-anchor="middle">SSH-2.0 version strings; KEXINIT lists</text><text x="290" y="78" text-anchor="middle">mlkem768x25519-sha256</text><line x1="155" y1="86" x2="425" y2="86" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><text x="290" y="116" text-anchor="middle">KEXINIT: chosen algorithms, host key types</text><line x1="425" y1="124" x2="155" y2="124" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="35" y="142" width="240" height="62" rx="6" class="s-note"/><text x="155" y="159" text-anchor="middle">Generate X25519 pair and ML-</text><text x="155" y="175" text-anchor="middle">KEM-768 pair. C_INIT = ek || X</text><text x="155" y="191" text-anchor="middle">(1,216 B)</text><text x="290" y="224" text-anchor="middle">SSH_MSG_KEX_HYBRID_INIT: C_INIT</text><line x1="155" y1="232" x2="425" y2="232" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="305" y="250" width="240" height="94" rx="6" class="s-note"/><text x="425" y="267" text-anchor="middle">Check C_INIT length and run the</text><text x="425" y="283" text-anchor="middle">FIPS 203 encapsulation key check.</text><text x="425" y="299" text-anchor="middle">Encaps(ek) gives K_PQ and ct.</text><text x="425" y="315" text-anchor="middle">X25519 gives K_CL. K =</text><text x="425" y="331" text-anchor="middle">SHA-256(K_PQ || K_CL).</text><rect x="305" y="352" width="240" height="78" rx="6" class="s-note"/><text x="425" y="369" text-anchor="middle">Compute exchange hash H over</text><text x="425" y="385" text-anchor="middle">version strings, KEXINIT payloads,</text><text x="425" y="401" text-anchor="middle">host key K_S, C_INIT, S_REPLY and</text><text x="425" y="417" text-anchor="middle">K. Sign H with the host key.</text><text x="290" y="450" text-anchor="middle">SSH_MSG_KEX_HYBRID_REPLY: K_S (host key),</text><text x="290" y="466" text-anchor="middle">S_REPLY = ct || Y (1,120 B), signature over</text><text x="290" y="482" text-anchor="middle">H</text><line x1="425" y1="490" x2="155" y2="490" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="35" y="508" width="240" height="78" rx="6" class="s-note"/><text x="155" y="525" text-anchor="middle">Check S_REPLY length. K_PQ =</text><text x="155" y="541" text-anchor="middle">Decaps(dk, ct). K_CL = X25519. K =</text><text x="155" y="557" text-anchor="middle">SHA-256(K_PQ || K_CL). Recompute H</text><text x="155" y="573" text-anchor="middle">and verify the host key signature.</text><rect x="45" y="594" width="490" height="46" rx="6" class="s-note"/><text x="290" y="611" text-anchor="middle">Derive encryption and integrity keys from K and H (RFC 4253 key</text><text x="290" y="627" text-anchor="middle">derivation)</text><text x="290" y="660" text-anchor="middle">SSH_MSG_NEWKEYS</text><line x1="155" y1="668" x2="425" y2="668" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><text x="290" y="698" text-anchor="middle">SSH_MSG_NEWKEYS</text><line x1="425" y1="706" x2="155" y2="706" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><line x1="20" y1="734" x2="560" y2="734" class="s-div"/><text x="290" y="738" text-anchor="middle" class="s-lab">user authentication (classical signatures today)</text><text x="290" y="770" text-anchor="middle">ssh-userauth: public key signature, password</text><text x="290" y="786" text-anchor="middle">or certificate</text><line x1="155" y1="794" x2="425" y2="794" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/></svg></div>
+<p>A failed encapsulation key check on the server, or a wrong-length S_REPLY on the client, ends the exchange with SSH_DISCONNECT_KEY_EXCHANGE_FAILED.</p>
+<h2 id="who-generates-sends-and-computes-what">Who generates, sends and computes what</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Client</th>
+<th>Server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Generates</strong></td>
+<td>X25519 pair, ML-KEM-768 pair</td>
+<td>X25519 pair; Encaps randomness</td>
+</tr>
+<tr>
+<td><strong>Sends</strong></td>
+<td>ek ‖ X</td>
+<td>host key, ct ‖ Y, signature over H</td>
+</tr>
+<tr>
+<td><strong>Computes</strong></td>
+<td>K_PQ = Decaps, K_CL, K, H</td>
+<td>K_PQ from Encaps, K_CL, K, H, signature</td>
+</tr>
+<tr>
+<td><strong>Keeps</strong></td>
+<td>dk, x, K</td>
+<td>y, K</td>
+</tr>
+</tbody>
+</table>
+<h2 id="authentication-is-separate">Authentication is separate</h2>
+<p>Host keys and user keys are still classical signatures (Ed25519, RSA, ECDSA). SSH sessions are therefore protected against harvest now, decrypt later, because the key exchange is hybrid, but a future quantum attacker could forge a host key signature and impersonate a server in a live connection. Post-quantum host-key signatures are not part of OpenSSH's defaults today.</p>
+<p>Sources: <a href="https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html">draft-ietf-sshm-mlkem-hybrid-kex-10</a>, <a href="https://www.rfc-editor.org/rfc/rfc4253">RFC 4253</a>, <a href="https://www.rfc-editor.org/rfc/rfc8731">RFC 8731</a>.</p><div class="pnrow"><a class="pn" href="/protocols/02-ikev2.html"><small>Previous</small>IKEv2</a><a class="pn r" href="/protocols/04-keys-forward-secrecy-authentication.html"><small>Next</small>Key derivation, forward secrecy, and authentication versus key establishment</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

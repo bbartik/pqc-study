@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encryption | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/" aria-current=page>LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/lwe/">Learning With Errors, step by step</a><ol><li><a href="/lwe/01-setup-and-notation.html"><span>1</span>Setup, notation and the worked example</a></li><li><a href="/lwe/02-key-generation.html"><span>2</span>Key generation</a></li><li><a href="/lwe/03-encryption.html" aria-current=page><span>3</span>Encryption</a></li><li><a href="/lwe/04-decryption.html"><span>4</span>Decryption and the algebra of cancellation</a></li><li><a href="/lwe/05-noise-and-failure.html"><span>5</span>Noise and decryption failure</a></li></ol></aside><main class="prose"><p class="kicker">Learning With Errors, step by step · 3 of 5</p><h1 id="encryption">Encryption</h1>
+<blockquote>
+<p><strong>Educational and insecure.</strong> Regev-style toy, not ML-KEM. <em>Related lab: <a href="/labs/lab05-lwe-encrypt.html">Lab 5</a>.</em></p>
+</blockquote>
+<p>Bob has Alice's public A and b, a message bit m = 1, and picks a random column vector r = [1, 0, 1].</p>
+<h2 id="why-bob-picks-a-random-r">Why Bob picks a random r</h2>
+<p>If Bob encrypted the same bit the same way every time, an eavesdropper could recognise repeats. The random vector r makes each ciphertext different. It also gives Bob a way to combine the columns of A and the entries of b, so that the secret s can be cancelled later. Without r there would be nothing for Alice to "undo".</p>
+<p>For the toy, r has entries 0 or 1 (a "small" vector). Small matters: the noise in decryption grows with r (chapter on noise).</p>
+<h2 id="step-1-compute-u-ar-mod-q">Step 1: compute u = Ar mod q</h2>
+<p>A is 2 × 3 and r is 3 × 1, so Ar is 2 × 1. Each entry is a dot product of a row of A with r.</p>
+<ul>
+<li>Row 1 of A is [2, 1, 5]: 2×1 + 1×0 + 5×1 = 2 + 0 + 5 = <strong>7</strong></li>
+<li>Row 2 of A is [4, 3, 2]: 4×1 + 3×0 + 2×1 = 4 + 0 + 2 = <strong>6</strong></li>
+</ul>
+<p>Ar = [7, 6]. Both are below 32, so <strong>u = [7, 6]</strong>.</p>
+<h2 id="step-2-compute-br">Step 2: compute b·r</h2>
+<p>b = [27, 17, 27] and r = [1, 0, 1]:</p>
+<p>27×1 + 17×0 + 27×1 = 27 + 0 + 27 = <strong>54</strong>.</p>
+<h2 id="step-3-add-the-message">Step 3: add the message</h2>
+<p>A bit is encoded at one of two positions on the circle of 32 points: bit 0 at position 0 and bit 1 at position q/2 = 16, half way around.</p>
+<p>m·q/2 = 1 × 16 = <strong>16</strong>.</p>
+<h2 id="step-4-compute-v-mod-q">Step 4: compute v mod q</h2>
+<p>v = (b·r + m·q/2) mod 32 = (54 + 16) mod 32 = 70 mod 32 = 70 − 64 = <strong>6</strong>.</p>
+<h2 id="what-bob-sends">What Bob sends</h2>
+<p><strong>(u, v) = ([7, 6], 6).</strong> He keeps r and m. He never learned s or e.</p>
+<h2 id="why-u-and-v-use-the-same-r">Why u and v use the same r</h2>
+<p>u = Ar mixes r with A. v = b·r mixes r with b, and b was built from A and s. Because the same r appears in both, the next chapter shows the secret terms in v can be cancelled by something computed from u. If Bob used different vectors, the terms would not line up and nothing would cancel.</p><div class="pnrow"><a class="pn" href="/lwe/02-key-generation.html"><small>Previous</small>Key generation</a><a class="pn r" href="/lwe/04-decryption.html"><small>Next</small>Decryption and the algebra of cancellation</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

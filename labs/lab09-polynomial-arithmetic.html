@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 9: Polynomial arithmetic in Z_q[x]/(x^n + 1) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html" aria-current=page><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li></ol></aside><main class="prose"><p class="kicker">Lab 9 of 12</p><h1>Polynomial arithmetic in Z_q[x]/(x^n + 1)</h1><div class="warn">EDUCATIONAL ONLY. Standard library only.</div><h2>Learning objectives</h2><ul>
+<li>Add and multiply polynomials stored as coefficient lists.</li>
+<li>Apply the negacyclic wrap rule x^n = -1 so products stay n coefficients long.</li>
+<li>Check the worked example from the math chapter by machine.</li>
+<li>Count the cost of schoolbook multiplication (n^2) and see why the NTT matters.</li>
+</ul><h2>Mathematical background</h2><p>A polynomial a0 + a1 x + ... + a(n-1) x^(n-1) is stored as [a0, a1, ..., a(n-1)].
+Multiplying two such lists gives up to 2n - 1 coefficients. In the ring
+Z_q[x]/(x^n + 1) we replace x^n by -1, so the coefficient at position n + k folds
+back onto position k with its sign flipped. ML-KEM uses n = 256 and q = 3329;
+this lab uses n = 4 and q = 17 so you can check every step by hand.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab09_polynomial_arithmetic.py</code></pre><h2>Expected output</h2><pre><code>a = [1, 2, 0, 3]  b = [4, 0, 1, 0]  q = 17  n = 4
+a + b            = [5, 2, 1, 3]
+full product     = [4, 8, 1, 14, 0, 3, 0] (length 7 )
+ring product     = [4, 5, 1, 14] (length 4 ; x^4 = -1 folded the top terms)
+x^3 * x          = [16, 0, 0, 0] = -1 mod 17 = [16, 0, 0, 0]
+schoolbook cost  = n^2 = 16 multiplications; for n = 256 that is 65536</code></pre><h2>Code</h2><pre><code>def poly_add(a, b, q):
+    return [(x + y) % q for x, y in zip(a, b)]
+
+
+def poly_mul_full(a, b, q):
+    &quot;&quot;&quot;Ordinary polynomial product (length len(a)+len(b)-1), coefficients mod q.&quot;&quot;&quot;
+    out = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] = (out[i + j] + x * y) % q
+    return out
+
+
+def poly_mul_ring(a, b, q):
+    &quot;&quot;&quot;Product in Z_q[x]/(x^n + 1): fold position n+k onto k with a sign flip.&quot;&quot;&quot;
+    n = len(a)
+    full = poly_mul_full(a, b, q)
+    out = [0] * n
+    for k, c in enumerate(full):
+        if k &lt; n:
+            out[k] = (out[k] + c) % q
+        else:
+            out[k - n] = (out[k - n] - c) % q
+    return out
+
+
+def main() -&gt; None:
+    q, n = 17, 4
+    a = [1, 2, 0, 3]          # 1 + 2x + 3x^3
+    b = [4, 0, 1, 0]          # 4 + x^2
+    print(&quot;a =&quot;, a, &quot; b =&quot;, b, &quot; q =&quot;, q, &quot; n =&quot;, n)
+    print(&quot;a + b            =&quot;, poly_add(a, b, q))
+    full = poly_mul_full(a, b, q)
+    print(&quot;full product     =&quot;, full, &quot;(length&quot;, len(full), &quot;)&quot;)
+    print(&quot;ring product     =&quot;, poly_mul_ring(a, b, q), &quot;(length&quot;, n, &quot;; x^4 = -1 folded the top terms)&quot;)
+    x = [0, 1, 0, 0]
+    x3 = [0, 0, 0, 1]
+    print(&quot;x^3 * x          =&quot;, poly_mul_ring(x3, x, q), &quot;= -1 mod 17 =&quot;, [16, 0, 0, 0])
+    print(&quot;schoolbook cost  = n^2 =&quot;, n * n, &quot;multiplications; for n = 256 that is&quot;, 256 * 256)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Multiply x^3 by x. What does the ring say the answer is?</li>
+<li>Find a nonzero polynomial whose square is 0 mod (x^2 + 1) over Z_5, if one exists.</li>
+<li>How many coefficient multiplications does schoolbook multiplication need for n = 256?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab09_polynomial_arithmetic.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab08-bruteforce-weak-lwe.html"><small>Previous</small>Brute-force recovery of an intentionally weak LWE secret</a><a class="pn r" href="/labs/lab10-module-lwe.html"><small>Next</small>A toy Module-LWE encryption</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

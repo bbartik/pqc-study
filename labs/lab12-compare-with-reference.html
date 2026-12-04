@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 12: Compare lab 11 with an independent ML-KEM implementation | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html" aria-current=page><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li></ol></aside><main class="prose"><p class="kicker">Lab 12 of 12</p><h1>Compare lab 11 with an independent ML-KEM implementation</h1><div class="warn">EDUCATIONAL ONLY. Requires one extra package:  pip install kyber-py (kyber-py is a pure-Python implementation that follows FIPS 203; it is also for learning, not for production. For production use a maintained, validated library such as OpenSSL 3.5 or later, BoringSSL, or liboqs-based builds.)</div><h2>Learning objectives</h2><ul>
+<li>Validate your own implementation against an independent one using the
+  deterministic internal interfaces (fixed d, z, m) so outputs must match exactly.</li>
+<li>Cross-decapsulate: encapsulate with one implementation and decapsulate with the other.</li>
+<li>Confirm that implicit rejection gives identical output on tampered ciphertexts.</li>
+<li>Understand why matching a reference is necessary but not sufficient: official
+  test vectors (NIST ACVP) and a validated module are what production needs.</li>
+</ul><h2>Mathematical background</h2><p>FIPS 203 defines ML-KEM.KeyGen_internal(d, z) and ML-KEM.Encaps_internal(ek, m)
+as deterministic functions. Given the same d, z and m, every correct
+implementation must produce byte-identical ek, dk, ciphertext and shared secret.
+That makes cross-implementation comparison a strong correctness test.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab12_compare_with_reference.py</code></pre><h2>Expected output</h2><pre><code>ML-KEM-512: ek=match dk=match ct=match secret=match decaps=match rejection=match
+ML-KEM-768: ek=match dk=match ct=match secret=match decaps=match rejection=match
+ML-KEM-1024: ek=match dk=match ct=match secret=match decaps=match rejection=match
+ML-KEM-512 cross-decapsulation: lab11-&gt;ref True, ref-&gt;lab11 True
+ML-KEM-768 cross-decapsulation: lab11-&gt;ref True, ref-&gt;lab11 True
+ML-KEM-1024 cross-decapsulation: lab11-&gt;ref True, ref-&gt;lab11 True
+All checks passed.</code></pre><h2>Code</h2><pre><code>import hashlib
+import sys
+
+import lab11_mlkem_internals as mine
+
+try:
+    from kyber_py.ml_kem import ML_KEM_512, ML_KEM_768, ML_KEM_1024
+except ImportError:  # pragma: no cover
+    ML_KEM_512 = ML_KEM_768 = ML_KEM_1024 = None
+
+REF = {&quot;ML-KEM-512&quot;: ML_KEM_512, &quot;ML-KEM-768&quot;: ML_KEM_768, &quot;ML-KEM-1024&quot;: ML_KEM_1024}
+
+
+def compare(name, d, z, m):
+    &quot;&quot;&quot;Return dict of booleans comparing lab 11 against kyber-py for fixed d, z, m.&quot;&quot;&quot;
+    ref = REF[name]
+    ek1, dk1 = mine.keygen_internal(d, z, name)
+    ek2, dk2 = ref._keygen_internal(d, z)
+    K1, c1 = mine.encaps_internal(ek1, m, name)
+    K2, c2 = ref._encaps_internal(ek2, m)
+    bad = bytearray(c1); bad[5] ^= 0x40
+    return dict(ek=ek1 == ek2, dk=dk1 == dk2, ct=c1 == c2, secret=K1 == K2,
+                decaps=mine.decaps_internal(dk1, c1, name) == ref.decaps(dk2, c2),
+                rejection=mine.decaps_internal(dk1, bytes(bad), name) == ref.decaps(dk2, bytes(bad)))
+
+
+def cross_check(name):
+    &quot;&quot;&quot;Random keys from the reference, used through lab 11 and the other way round.&quot;&quot;&quot;
+    ref = REF[name]
+    ek, dk = ref.keygen()
+    K, c = mine.encaps_internal(ek, bytes(range(32)), name)       # mine encapsulates, ref decapsulates
+    ok1 = ref.decaps(dk, c) == K
+    K2, c2 = ref.encaps(ek)                                      # ref encapsulates, mine decapsulates
+    ok2 = mine.decaps_internal(dk, c2, name) == K2
+    return ok1, ok2
+
+
+def main() -&gt; None:
+    if ML_KEM_768 is None:
+        print(&quot;kyber-py is not installed. Run: pip install kyber-py&quot;)
+        sys.exit(0)
+    d, z, m = bytes(range(32)), bytes(range(32, 64)), bytes(range(64, 96))
+    for name in REF:
+        res = compare(name, d, z, m)
+        print(f&quot;{name}: &quot; + &quot; &quot;.join(f&quot;{k}={&#x27;match&#x27; if v else &#x27;DIFFER&#x27;}&quot; for k, v in res.items()))
+    for name in REF:
+        a, b = cross_check(name)
+        print(f&quot;{name} cross-decapsulation: lab11-&gt;ref {a}, ref-&gt;lab11 {b}&quot;)
+    print(&quot;All checks passed.&quot; if all(all(compare(n, d, z, m).values()) for n in REF) else &quot;MISMATCH FOUND&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change one byte of d. Do both implementations still agree?</li>
+<li>Time both implementations with the public API. Which is faster, and why might a
+   real library be thousands of times faster than either?</li>
+<li>If OpenSSL 3.5 or later is installed, generate an ML-KEM-768 key with the
+   openssl command line and compare its encapsulation key size with 1,184 bytes.</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab12_compare_with_reference.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab11-mlkem-internals.html"><small>Previous</small>ML-KEM internals, written from FIPS 203</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

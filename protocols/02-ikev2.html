@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IKEv2 | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/" aria-current=page>Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/protocols/">Protocol integration</a><ol><li><a href="/protocols/01-tls13-hybrid.html"><span>1</span>TLS 1.3 and the hybrid X25519MLKEM768 group</a></li><li><a href="/protocols/02-ikev2.html" aria-current=page><span>2</span>IKEv2</a></li><li><a href="/protocols/03-ssh.html"><span>3</span>SSH</a></li><li><a href="/protocols/04-keys-forward-secrecy-authentication.html"><span>4</span>Key derivation, forward secrecy, and authentication versus key establishment</a></li></ol></aside><main class="prose"><p class="kicker">Protocol integration · 2 of 4</p><h1 id="ikev2">IKEv2</h1>
+<p>IKEv2 (RFC 7296) negotiates the keys for IPsec tunnels. ML-KEM is added with <strong>RFC 9370, Multiple Key Exchanges</strong>, which lets the peers run several key exchanges and mix every result into the keys. The ML-KEM profile is the IETF draft draft-ietf-ipsecme-ikev2-mlkem. Its transform IDs are 35, 36 and 37 for ML-KEM-512, 768 and 1024.</p>
+<h2 id="why-ikev2-is-different-from-tls">Why IKEv2 is different from TLS</h2>
+<p>An IKE_SA_INIT exchange is a single UDP request and response, and its messages are not IKE-fragmented (RFC 7383 fragmentation applies to later, encrypted messages). A 1,184-byte ML-KEM-768 key plus headers, nonces and proposals can exceed a typical path MTU, so the draft advises against putting ML-KEM-768 or ML-KEM-1024 in IKE_SA_INIT where the path MTU is unknown. The recommended pattern: <strong>classical key exchange in IKE_SA_INIT, ML-KEM in IKE_INTERMEDIATE</strong> (RFC 9242), which can be fragmented.</p>
+<h2 id="sequence">Sequence</h2>
+<div class="seqwrap"><svg class="seq" viewBox="0 0 580 824" role="img" xmlns="http://www.w3.org/2000/svg" font-family="inherit" font-size="13"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="75" y="8" width="160" height="28" rx="6" class="s-box"/><text x="155" y="27" text-anchor="middle" font-weight="600">Initiator</text><line x1="155" y1="36" x2="155" y2="816" class="s-life"/><rect x="345" y="8" width="160" height="28" rx="6" class="s-box"/><text x="425" y="27" text-anchor="middle" font-weight="600">Responder</text><line x1="425" y1="36" x2="425" y2="816" class="s-life"/><rect x="35" y="50" width="240" height="78" rx="6" class="s-note"/><text x="155" y="67" text-anchor="middle">Generate X25519 pair. SA proposal</text><text x="155" y="83" text-anchor="middle">lists X25519 plus an additional</text><text x="155" y="99" text-anchor="middle">key exchange, ML-KEM-768</text><text x="155" y="115" text-anchor="middle">(transform ID 36).</text><text x="290" y="148" text-anchor="middle">IKE_SA_INIT: SAi1, KEi (X25519 public), Ni</text><text x="290" y="164" text-anchor="middle">(nonce)</text><line x1="155" y1="172" x2="425" y2="172" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="305" y="190" width="240" height="46" rx="6" class="s-note"/><text x="425" y="207" text-anchor="middle">Choose proposal. Generate X25519</text><text x="425" y="223" text-anchor="middle">pair. ss_x = X25519 shared value.</text><text x="290" y="256" text-anchor="middle">IKE_SA_INIT response: SAr1, KEr (X25519</text><text x="290" y="272" text-anchor="middle">public), Nr (nonce)</text><line x1="425" y1="280" x2="155" y2="280" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="45" y="298" width="490" height="46" rx="6" class="s-note"/><text x="290" y="315" text-anchor="middle">Both derive SKEYSEED from the DH value and the nonces, then SK_d,</text><text x="290" y="331" text-anchor="middle">SK_ai, SK_ar, SK_ei, SK_er</text><line x1="20" y1="362" x2="560" y2="362" class="s-div"/><text x="290" y="366" text-anchor="middle" class="s-lab">IKE_INTERMEDIATE: encrypted and integrity protected, may be fragmented</text><rect x="35" y="386" width="240" height="46" rx="6" class="s-note"/><text x="155" y="403" text-anchor="middle">Generate ML-KEM-768 pair (ek 1,184</text><text x="155" y="419" text-anchor="middle">B, dk).</text><text x="290" y="452" text-anchor="middle">IKE_INTERMEDIATE: KEi(1) = ek (1,184 B)</text><line x1="155" y1="460" x2="425" y2="460" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="305" y="478" width="240" height="46" rx="6" class="s-note"/><text x="425" y="495" text-anchor="middle">Check ek. Encaps(ek) gives ss_pq</text><text x="425" y="511" text-anchor="middle">and ct (1,088 B).</text><text x="290" y="544" text-anchor="middle">IKE_INTERMEDIATE response: KEr(1) = ct</text><text x="290" y="560" text-anchor="middle">(1,088 B)</text><line x1="425" y1="568" x2="155" y2="568" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><rect x="35" y="586" width="240" height="30" rx="6" class="s-note"/><text x="155" y="603" text-anchor="middle">ss_pq = Decaps(dk, ct)</text><rect x="45" y="624" width="490" height="46" rx="6" class="s-note"/><text x="290" y="641" text-anchor="middle">Both mix ss_pq with the previous SK_d through the negotiated PRF and</text><text x="290" y="657" text-anchor="middle">re-derive the keys</text><line x1="20" y1="688" x2="560" y2="688" class="s-div"/><text x="290" y="692" text-anchor="middle" class="s-lab">authentication (unchanged by ML-KEM)</text><text x="290" y="724" text-anchor="middle">IKE_AUTH: identity, AUTH (signature or PSK),</text><text x="290" y="740" text-anchor="middle">child SA proposals</text><line x1="155" y1="748" x2="425" y2="748" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/><text x="290" y="778" text-anchor="middle">IKE_AUTH response: identity, AUTH, child SA</text><line x1="425" y1="786" x2="155" y2="786" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/></svg></div>
+<p>The key point is that <strong>each additional exchange updates the keys</strong>: an attacker must break every exchange that took place to recover the final keys. The first exchange (X25519) protects the IKE_INTERMEDIATE messages, and the final keys depend on both secrets.</p>
+<h2 id="who-generates-sends-and-computes-what">Who generates, sends and computes what</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Initiator</th>
+<th>Responder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Generates</strong></td>
+<td>X25519 pair; later an ML-KEM-768 pair</td>
+<td>X25519 pair; Encaps randomness</td>
+</tr>
+<tr>
+<td><strong>Sends</strong></td>
+<td>X25519 public in KEi; ek in KEi(1)</td>
+<td>X25519 public in KEr; ct in KEr(1)</td>
+</tr>
+<tr>
+<td><strong>Computes</strong></td>
+<td>DH value; ss_pq = Decaps(dk, ct)</td>
+<td>DH value; ss_pq from Encaps</td>
+</tr>
+<tr>
+<td><strong>Validates</strong></td>
+<td>ct length</td>
+<td>ek (FIPS 203 check); aborts the exchange on failure</td>
+</tr>
+</tbody>
+</table>
+<p>The draft also calls out implicit rejection: a bad ciphertext yields a different key rather than an error, and the authentication step later fails.</p>
+<h2 id="stopgap-that-already-works-post-quantum-preshared-keys">Stopgap that already works: post-quantum preshared keys</h2>
+<p>RFC 8784 mixes a high-entropy pre-shared key into the keys. That protects tunnels against a future quantum attacker today, if the PPK is distributed securely and rotated. It is not a substitute for key exchange everywhere, because of the key distribution problem.</p>
+<h2 id="operational-impact">Operational impact</h2>
+<p>IKE runs rarely and tunnels live for hours, so CPU is not the issue. The failures you will see are fragmentation and firewalls that drop large UDP messages. Test the path before turning ML-KEM on.</p>
+<p>Sources: <a href="https://www.rfc-editor.org/rfc/rfc9370">RFC 9370</a>, <a href="https://www.rfc-editor.org/rfc/rfc9242">RFC 9242</a>, <a href="https://www.rfc-editor.org/rfc/rfc8784">RFC 8784</a>, <a href="https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/">draft-ietf-ipsecme-ikev2-mlkem</a>.</p><div class="pnrow"><a class="pn" href="/protocols/01-tls13-hybrid.html"><small>Previous</small>TLS 1.3 and the hybrid X25519MLKEM768 group</a><a class="pn r" href="/protocols/03-ssh.html"><small>Next</small>SSH</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

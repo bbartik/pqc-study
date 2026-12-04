@@ -1,0 +1,32 @@
+<div class="wrap pg">
+<p class="kicker">Interactive · LWE</p>
+<h1>LWE playground</h1>
+<div class="warn"><b>Educational and insecure.</b> This is a toy Regev-style Learning With Errors encryption of a single bit, with tiny numbers. It is not ML-KEM and must never protect real data. Row-vector convention: b = sA + e, u = Ar, v = b&middot;r + m&middot;q/2, d = v &minus; s&middot;u. Nothing you type leaves your browser.</div>
+<section class="card inputs" aria-labelledby="h-in">
+<h2 id="h-in">Inputs</h2>
+<div class="ingrid">
+<label>A, the public matrix (one row per line, entries separated by commas)<textarea id="in-A" rows="3" spellcheck="false"></textarea></label>
+<label>s, secret (one entry per row of A)<input id="in-s" spellcheck="false"></label>
+<label>e, error (one entry per column of A)<input id="in-e" spellcheck="false"></label>
+<label>r, Bob's random vector (one entry per column of A)<input id="in-r" spellcheck="false"></label>
+<label>q, modulus (even, at least 4)<input id="in-q" type="number" step="2" min="4"></label>
+<label>m, message bit<select id="in-m"><option value="0">0</option><option value="1">1</option></select></label>
+</div>
+<div class="btnrow"><button type="button" id="reset" class="btn">Reset to the worked example</button>
+<button type="button" class="btn alt" data-preset="fail">Show a decryption failure</button>
+<button type="button" class="btn alt" data-preset="noerr">Remove the error</button></div>
+<div id="errs" class="errs" role="alert" hidden></div>
+</section>
+<div id="results">
+<div id="summary" class="summary"></div>
+<section class="card"><h2>Every calculation</h2><div id="calc"></div></section>
+<section class="card"><h2>Matrix multiplication</h2><p class="note">Pick a product, then click an output cell to see which row or column of A produced it.</p><div id="viz-matrix"></div></section>
+<section class="card"><h2>Modular arithmetic on a circle</h2><p class="note">All values live on a circle of q points. Shaded arcs show which values decode to 0 and which decode to 1.</p><div id="viz-circle"></div></section>
+<section class="card"><h2>Cancellation during decryption</h2><div id="viz-cancel"></div></section>
+<section class="card"><h2>Message encoding and decoding regions</h2><div id="viz-bar"></div></section>
+<section class="card"><h2>Residual noise and failure thresholds</h2><div id="viz-noise"></div></section>
+<section class="card"><h2>Secret recovery with and without errors</h2><div id="viz-recover"></div></section>
+</div>
+<p class="note">Read the explanation in the <a href="/lwe/">LWE tutorial</a>. The same arithmetic runs in Python in <a href="/labs/lab04-lwe-keygen.html">labs 4 to 8</a>, and the test suite checks both against each other.</p>
+</div>
+<script src="/assets/lwe-playground.js"></script>

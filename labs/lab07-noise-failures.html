@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 7: Noise budget and decryption failures | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html" aria-current=page><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li></ol></aside><main class="prose"><p class="kicker">Lab 7 of 12</p><h1>Noise budget and decryption failures</h1><div class="warn">EDUCATIONAL AND INSECURE (Regev-style toy, not ML-KEM). Standard library only.</div><h2>Learning objectives</h2><ul>
+<li>Compute the noise e.r for every r in {0,1}^3.</li>
+<li>Find the threshold: decryption is correct while |e.r| &lt; q/4.</li>
+<li>See why real schemes tune noise and compression to push failures below 2^-138.</li>
+</ul><h2>Mathematical background</h2><p>With q = 32 the two bit positions are 0 and 16. A value is decoded as 1 when it
+is nearer to 16 than to 0. A bit flips when the noise e.r reaches q/4 = 8 or
+more in absolute value (the boundary is a tie, treated as a failure here).
+Big errors in e make big e.r. Noise also adds up: more entries of r set to 1
+means more errors summed.</p><h2>Run it</h2><pre><code>cd labs
+python3 lab07_noise_failures.py</code></pre><h2>Expected output</h2><pre><code>q = 32, threshold q/4 = 8: need |e.r| &lt; 8
+e = [1, -1, 2]
+  r=[0, 0, 0]  e.r=  0  ok
+  r=[0, 0, 1]  e.r=  2  ok
+  r=[0, 1, 0]  e.r= -1  ok
+  r=[0, 1, 1]  e.r=  1  ok
+  r=[1, 0, 0]  e.r=  1  ok
+  r=[1, 0, 1]  e.r=  3  ok
+  r=[1, 1, 0]  e.r=  0  ok
+  r=[1, 1, 1]  e.r=  2  ok
+  failures: 0 of 8
+e = [3, 4, 5]
+  r=[0, 0, 0]  e.r=  0  ok
+  r=[0, 0, 1]  e.r=  5  ok
+  r=[0, 1, 0]  e.r=  4  ok
+  r=[0, 1, 1]  e.r=  9  FAIL
+  r=[1, 0, 0]  e.r=  3  ok
+  r=[1, 0, 1]  e.r=  8  FAIL
+  r=[1, 1, 0]  e.r=  7  ok
+  r=[1, 1, 1]  e.r= 12  FAIL
+  failures: 3 of 8</code></pre><h2>Code</h2><pre><code>from itertools import product
+
+from lwe_edu import (DEFAULT_A, DEFAULT_E, DEFAULT_Q, DEFAULT_S, decrypt, encrypt, keygen,
+                     residual_noise)
+
+
+def failures(A, s, e, q):
+    &quot;&quot;&quot;Return list of (r, noise, ok) over all r in {0,1}^m for message bit 1.&quot;&quot;&quot;
+    b = keygen(A, s, e, q)
+    out = []
+    for r in product((0, 1), repeat=len(A[0])):
+        u, v = encrypt(A, b, list(r), 1, q)
+        _, bit = decrypt(s, u, v, q)
+        out.append((r, residual_noise(e, list(r), q), bit == 1))
+    return out
+
+
+def main() -&gt; None:
+    A, s, q = DEFAULT_A, DEFAULT_S, DEFAULT_Q
+    print(f&quot;q = {q}, threshold q/4 = {q // 4}: need |e.r| &lt; {q // 4}&quot;)
+    for label, e in ((&quot;e = [1, -1, 2]&quot;, DEFAULT_E), (&quot;e = [3, 4, 5]&quot;, [3, 4, 5])):
+        res = failures(A, s, e, q)
+        print(label)
+        for r, noise, ok in res:
+            print(f&quot;  r={list(r)}  e.r={noise:&gt;3}  {&#x27;ok&#x27; if ok else &#x27;FAIL&#x27;}&quot;)
+        print(f&quot;  failures: {sum(not ok for _, _, ok in res)} of {len(res)}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Choose e so that exactly half of the r vectors fail.</li>
+<li>For q = 64, what is the largest safe |e.r|?</li>
+<li>Real ML-KEM-768 fails with probability about 2^-164.8. Why is "never" a fair summary?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab07_noise_failures.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab06-lwe-decrypt.html"><small>Previous</small>LWE decryption and the algebra of cancellation</a><a class="pn r" href="/labs/lab08-bruteforce-weak-lwe.html"><small>Next</small>Brute-force recovery of an intentionally weak LWE secret</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

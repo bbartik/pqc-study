@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup, notation and the worked example | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/" aria-current=page>LWE</a><a href="/kem/">ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/lwe/">Learning With Errors, step by step</a><ol><li><a href="/lwe/01-setup-and-notation.html" aria-current=page><span>1</span>Setup, notation and the worked example</a></li><li><a href="/lwe/02-key-generation.html"><span>2</span>Key generation</a></li><li><a href="/lwe/03-encryption.html"><span>3</span>Encryption</a></li><li><a href="/lwe/04-decryption.html"><span>4</span>Decryption and the algebra of cancellation</a></li><li><a href="/lwe/05-noise-and-failure.html"><span>5</span>Noise and decryption failure</a></li></ol></aside><main class="prose"><p class="kicker">Learning With Errors, step by step · 1 of 5</p><h1 id="setup-notation-and-the-worked-example">Setup, notation and the worked example</h1>
+<blockquote>
+<p><strong>Educational and insecure.</strong> This tutorial builds a toy Regev-style Learning With Errors encryption with tiny numbers so you can follow every step by hand. It is <strong>not</strong> ML-KEM. It is not secure, and nothing here may protect real data. The chapters "From LWE to ML-KEM" show what the real standard changes.</p>
+</blockquote>
+<h2 id="what-you-will-build">What you will build</h2>
+<p>A public-key encryption scheme for one bit. Alice makes a key pair. Bob encrypts a bit with her public key. Alice decrypts it. All arithmetic is mod q.</p>
+<h2 id="the-one-worked-example-used-everywhere">The one worked example used everywhere</h2>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q</td>
+<td>32</td>
+<td>The modulus (even, so q/2 = 16 exists)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>[[2, 1, 5], [4, 3, 2]]</td>
+<td>Public matrix, 2 rows × 3 columns</td>
+</tr>
+<tr>
+<td>s</td>
+<td>[3, 5]</td>
+<td>Alice's secret row vector</td>
+</tr>
+<tr>
+<td>e</td>
+<td>[1, −1, 2]</td>
+<td>Alice's small error row vector</td>
+</tr>
+<tr>
+<td>r</td>
+<td>[1, 0, 1], as a column</td>
+<td>Bob's random vector</td>
+</tr>
+<tr>
+<td>m</td>
+<td>1</td>
+<td>Bob's message bit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Convention.</strong> s, e and the public key b are <strong>row vectors</strong>, so the public key is written b = sA + e with no transposes. r is a <strong>column vector</strong> because A multiplies it from the left. See <a href="/math/03-transpose-and-orientation.html">transpose and orientation</a> for why this is only a convention.</p>
+<h2 id="the-scheme-at-a-glance">The scheme at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key generation</td>
+<td>Alice</td>
+<td>b = (sA + e) mod q</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Bob</td>
+<td>u = Ar mod q;  v = (b·r + m·q/2) mod q</td>
+</tr>
+<tr>
+<td>Decryption</td>
+<td>Alice</td>
+<td>d = (v − s·u) mod q, then round d to the nearer of 0 and q/2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="who-generates-knows-sends-and-keeps-what">Who generates, knows, sends and keeps what</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Alice</th>
+<th>Bob</th>
+<th>Eavesdropper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Generates</strong></td>
+<td>s, e</td>
+<td>r</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><strong>Publishes / sends</strong></td>
+<td>A, b</td>
+<td>u, v</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Knows</strong></td>
+<td>s, e, A, b, then u, v</td>
+<td>A, b, r, m</td>
+<td>A, b, u, v</td>
+</tr>
+<tr>
+<td><strong>Keeps secret</strong></td>
+<td>s (and e, which she can forget)</td>
+<td>r and m</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Learns at the end</strong></td>
+<td>m</td>
+<td>nothing new</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Notice: Alice never learns r. Bob never learns s or e. The eavesdropper sees everything marked "sends" and must recover m without s or r.</p>
+<p>The matrix A is public. In the real standard it is not sent as a big matrix but expanded from a short seed, which saves bytes.</p>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/lwe/02-key-generation.html">Key generation</a></li>
+<li><a href="/lwe/03-encryption.html">Encryption</a></li>
+<li><a href="/lwe/04-decryption.html">Decryption and cancellation</a></li>
+<li><a href="/lwe/05-noise-and-failure.html">Noise and decryption failure</a></li>
+<li><a href="/lwe/playground/">Interactive playground</a></li>
+</ol><div class="pnrow"><span></span><a class="pn r" href="/lwe/02-key-generation.html"><small>Next</small>Key generation</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

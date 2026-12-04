@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML-KEM parameter sets, noise and ciphertext compression | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/" aria-current=page>ML-KEM</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/kem/">From LWE to ML-KEM</a><ol><li><a href="/kem/01-standard-ring-module-lwe.html"><span>1</span>Standard LWE, Ring-LWE and Module-LWE</a></li><li><a href="/kem/02-polynomial-multiplication.html"><span>2</span>Polynomial multiplication and the ring x^256 + 1</a></li><li><a href="/kem/03-ntt.html"><span>3</span>The Number Theoretic Transform</a></li><li><a href="/kem/04-parameters-noise-compression.html" aria-current=page><span>4</span>ML-KEM parameter sets, noise and ciphertext compression</a></li><li><a href="/kem/05-hashing-fo-implicit-rejection.html"><span>5</span>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a></li><li><a href="/kem/06-notation-map.html"><span>6</span>Notation map: tutorial to FIPS 203</a></li></ol></aside><main class="prose"><p class="kicker">From LWE to ML-KEM · 4 of 6</p><h1 id="ml-kem-parameter-sets-noise-and-ciphertext-compression">ML-KEM parameter sets, noise and ciphertext compression</h1>
+<p><em>Related labs: <a href="/labs/lab07-noise-failures.html">Lab 7</a> (noise budget) and <a href="/labs/lab11-mlkem-internals.html">Lab 11</a>.</em></p>
+<h2 id="the-three-parameter-sets">The three parameter sets</h2>
+<p>From FIPS 203 (Tables 1 and 2). All sets use n = 256 and q = 3,329.</p>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>k</th>
+<th>η1</th>
+<th>η2</th>
+<th>du</th>
+<th>dv</th>
+<th>Failure probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ML-KEM-512</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>10</td>
+<td>4</td>
+<td>2^-138.8</td>
+</tr>
+<tr>
+<td>ML-KEM-768</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>10</td>
+<td>4</td>
+<td>2^-164.8</td>
+</tr>
+<tr>
+<td>ML-KEM-1024</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+<td>11</td>
+<td>5</td>
+<td>2^-174.8</td>
+</tr>
+</tbody>
+</table>
+<p>The sets differ in module rank <strong>and</strong> in noise (η1, η2) <strong>and</strong> in compression (du, dv).</p>
+<h2 id="noise-the-centered-binomial-distribution">Noise: the centered binomial distribution</h2>
+<p>Small secrets and errors are sampled from a <strong>centered binomial distribution</strong> with parameter η (<code>SamplePolyCBD</code>, Algorithm 8). To make one coefficient, draw 2η random bits, add the first η and subtract the sum of the second η. The result is an integer between −η and +η, with 0 most likely. With η = 2 the values are −2 to 2 with probabilities 1/16, 4/16, 6/16, 4/16, 1/16. The bits come from SHAKE256 with a seed, so the sampling is deterministic given the seed.</p>
+<p>Each noise coefficient is tiny compared with q = 3,329, but each decrypted coefficient sums hundreds of products of small numbers, so the total noise is analyzed statistically. The tutorial's noise was e·r; real encryption has <strong>three</strong> noise sources:</p>
+<ul>
+<li>the key-generation error e (inside t),</li>
+<li>the encryption error vector e1 (added to u),</li>
+<li>the encryption error e2 (added to v).</li>
+</ul>
+<h2 id="where-the-residual-noise-comes-from">Where the residual noise comes from</h2>
+<p>In decryption, FIPS 203 computes w = v' − NTT⁻¹(ŝ^T ∘ NTT(u')). If nothing were compressed, this would equal</p>
+<p>encode(m) + e^T r + e2 − s^T e1</p>
+<p>(the column-convention version of the tutorial's e·r, plus e2 and the s^T e1 term). Compression adds a further error: u' and v' are not exactly u and v. The decrypted value must stay within q/4 ≈ 832 of the right position for the rounded bit to be correct. <strong>The failure probabilities in the table above account for the sampled noise and the compression error together.</strong></p>
+<h2 id="compression-and-decompression">Compression and decompression</h2>
+<p>To save bytes, the ciphertext keeps only the top bits of every coefficient (FIPS 203, section 4.2.1):</p>
+<ul>
+<li><strong>Compress_d(x) = round(2^d · x / q) mod 2^d</strong></li>
+<li><strong>Decompress_d(y) = round(q · y / 2^d)</strong></li>
+</ul>
+<p>where rounding goes to the nearest integer, with halves rounded up.</p>
+<p>Examples with d = 10:</p>
+<table>
+<thead>
+<tr>
+<th>x</th>
+<th>Compress₁₀(x)</th>
+<th>Decompress₁₀ of that</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,665 (= round(q/2))</td>
+<td>512</td>
+<td>1,665</td>
+<td>0</td>
+</tr>
+<tr>
+<td>100</td>
+<td>31</td>
+<td>101</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3,000</td>
+<td>923</td>
+<td>3,001</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>The largest possible error from one compress–decompress round trip is about q / 2^(d+1): 2 for d = 10, 1 for d = 11, 104 for d = 4 and 52 for d = 5.</p>
+<h3 id="why-the-low-bit-loss-is-acceptable">Why the low-bit loss is acceptable</h3>
+<p>The error from compressing u is small (at most 2 for du = 10) but it is multiplied by the secret s and summed over many terms. The error from compressing v is larger (up to 104 for dv = 4 and 52 for dv = 5) but it is added just once. Both fit inside the q/4 ≈ 832 budget with very high probability, and the failure probabilities in the table were computed with them included.</p>
+<h3 id="message-encoding">Message encoding</h3>
+<p>The 32-byte message m is turned into a polynomial with <code>Decompress_1</code>: a 0 bit becomes 0 and a 1 bit becomes round(q/2) = <strong>1,665</strong>. Decoding uses <code>Compress_1</code>, which maps 0 to 0 and 1 to 1: any coefficient within about 832 of 0 decodes to 0 and the rest to 1. This is exactly the toy scheme's "closer to 0 or q/2" rule, applied to 256 bits at once.</p>
+<h3 id="ciphertext-size">Ciphertext size</h3>
+<p>The ciphertext is c1 || c2:</p>
+<ul>
+<li>c1: k polynomials of 256 coefficients at du bits each = 32·du·k bytes.</li>
+<li>c2: one polynomial at dv bits per coefficient = 32·dv bytes.</li>
+</ul>
+<p>Total 32·(du·k + dv): ML-KEM-512 gives 32·(10·2 + 4) = 768, ML-KEM-768 gives 32·(10·3 + 4) = 1,088 and ML-KEM-1024 gives 32·(11·4 + 5) = 1,568 bytes.</p>
+<p>Without compression every coefficient would need 12 bits, so compression saves about 8 to 17 percent for c1 (du = 11 or 10) and 58 to 67 percent for c2 (dv = 5 or 4).</p>
+<p>Next: <a href="/kem/05-hashing-fo-implicit-rejection.html">SHA-3, SHAKE, the FO transform and implicit rejection</a>.</p><div class="pnrow"><a class="pn" href="/kem/03-ntt.html"><small>Previous</small>The Number Theoretic Transform</a><a class="pn r" href="/kem/05-hashing-fo-implicit-rejection.html"><small>Next</small>SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
