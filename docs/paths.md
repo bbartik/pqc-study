@@ -22,23 +22,30 @@ Everything on this site fits one of two routes. Pick the one that matches your j
 
 ## Cryptographic Engineering
 
-**You want to:** understand the mathematics, the algorithms, how they are implemented and how they are attacked.
+**You want to:** understand the mathematics, the algorithms, how they are implemented and how they are attacked. This path is the [thirteen-module curriculum](/modules/), in order. Each module's page has objectives, prerequisites, labs and completion criteria.
 
-| Step | Read or do | Time |
-| --- | --- | --- |
-| 1 | [Math foundations](/math/): modular arithmetic, vectors and matrices, linear systems, polynomial rings, lattices | 3 hours |
-| 2 | Labs [1 to 3](/labs/): modular arithmetic, matrices, Gaussian elimination | 1 hour |
-| 3 | [LWE, step by step](/lwe/) and the [playground](/lwe/playground/): change e and r, watch decryption fail | 2 hours |
-| 4 | Labs [4 to 8](/labs/): LWE key generation, encryption, decryption, noise and failures, brute force | 2 hours |
-| 5 | [From LWE to ML-KEM](/kem/): rings, modules, NTT, noise and compression, hashing, FO and implicit rejection, notation map | 3 hours |
-| 6 | Labs [9 to 12](/labs/): polynomial arithmetic, Module-LWE, ML-KEM internals, comparison with an independent implementation | 4 hours |
-| 7 | [Signatures](/sigs/): SIS, Fiat-Shamir with aborts, ML-DSA, SLH-DSA, FN-DSA, HQC and the whole map | 4 hours |
-| 8 | Labs [13 to 15](/labs/): a toy SIS, a toy lattice signature with rejection sampling, hash-based signatures from scratch | 3 hours |
-| 9 | Read FIPS [203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf), [204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) and [205](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf) with the notation map open | 6 hours |
-| 10 | [Guide 4 to 8 and 16](/guide/): lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls and attacks | 3 hours |
-| 11 | [Quiz](/quiz/): the Math, LWE, ML-KEM internals and Signature math domains, then the rest | 1 hour |
+| Step | Module | Labs | Time |
+| --- | --- | --- | --- |
+| 1 | [Mathematical foundations](/modules/01-mathematical-foundations/): modular arithmetic, matrices, elimination, primes, inverses | [1 to 3, 26](/labs/) | 8 to 10 hours |
+| 2 | [Classical cryptography](/modules/02-classical-cryptography/): Diffie-Hellman, RSA, elliptic curves, why Shor breaks them | [19 to 22](/labs/) | 6 to 8 hours |
+| 3 | [Learning With Errors](/modules/03-learning-with-errors/), with the [playground](/lwe/playground/): change e and r, watch decryption fail; LPN and noise margins | [4 to 8, 27](/labs/) | 10 to 12 hours |
+| 4 | [Computer representation and arithmetic](/modules/04-computer-representation-and-arithmetic/): overflow, NumPy dtypes, limbs, Barrett, packing | [16 to 18](/labs/) | 5 to 6 hours |
+| 5 | [Lattice foundations](/modules/05-lattice-foundations/): good and bad bases, SVP and CVP | [28](/labs/) | 5 to 6 hours |
+| 6 | [Polynomial arithmetic](/modules/06-polynomial-arithmetic/): the ring x^256 + 1 | [9](/labs/) | 5 to 6 hours |
+| 7 | [Ring-LWE](/modules/07-ring-lwe/) | [29](/labs/) | 4 to 5 hours |
+| 8 | [Module-LWE](/modules/08-module-lwe/) | [10](/labs/) | 3 hours |
+| 9 | [Number Theoretic Transform](/modules/09-number-theoretic-transform/) | [30](/labs/) | 5 to 6 hours |
+| 10 | [ML-KEM](/modules/10-ml-kem/): parameters, compression, FO transform, implicit rejection, notation map | [11, 12](/labs/) | 8 to 10 hours |
+| 11 | [Post-quantum signatures](/modules/11-post-quantum-digital-signatures/): SIS, ML-DSA, SLH-DSA, FN-DSA, HQC | [13 to 15](/labs/) | 10 to 12 hours |
+| 12 | [Protocol integration](/modules/12-pqc-protocol-integration/): TLS 1.3, IKEv2, SSH, the RFC map | [demos](/labs/) | 6 to 8 hours |
+| 13 | [Security and implementation](/modules/13-cryptographic-security-and-implementation/): lattice reduction, side channels, NIST test vectors | [23 to 25](/labs/) | 8 to 10 hours |
+| 14 | Read FIPS [203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf), [204](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) and [205](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf) with the notation map open | | 6 hours |
+| 15 | [Guide 4 to 8 and 16](/guide/): lattices, ML-KEM, ML-DSA, hash-based signatures, pending algorithms, implementation pitfalls | | 3 hours |
+| 16 | [Quiz](/quiz/): the Classical, Computer arithmetic, Math, LWE, ML-KEM internals, Signature math and Attacks domains, then the rest | | 1.5 hours |
 
-**You should finish able to:** compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; describe each step of K-PKE and the FO wrapper; say why a library that matches a reference is still not a validated module; explain why ML-DSA rejects signing attempts; and name the hard problem under each of the five NIST algorithms.
+Short on time: modules 1, 3, 6, 8, 10 and 13 are the shortest route from nothing to ML-KEM and how it fails.
+
+**You should finish able to:** compute an LWE key pair, ciphertext and decryption by hand; explain why the noise must stay below q/4; choose a safe integer width from a bound; describe each step of K-PKE and the FO wrapper; say why a library that passes NIST test vectors is still not a validated module; explain why ML-DSA rejects signing attempts; and name the hard problem under each of the five NIST algorithms.
 
 ## Notation you will meet
 

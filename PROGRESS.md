@@ -20,4 +20,4 @@ Curriculum restructure to thirteen modules. Status as of 4 December 2026.
 
 Lab numbering: existing labs keep `lab01` to `lab15` so URLs stay stable. New labs continue the global numbering (`lab16` onward) so URLs, tooling and the labs sidebar stay uniform; each lab's module is shown on its page.
 
-Not yet done: the quiz is not yet tagged by module; references are limited to sources that were checked.
+Learning paths now follow the module order. The quiz has 218 questions; three domains map to modules 2, 4 and 13 and the rest map to the guide chapters and modules 1, 3, 5, 7 and 9 by topic. References are limited to sources that were checked.

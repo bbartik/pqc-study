@@ -10,9 +10,12 @@
 <div class="wrap"><main class="prose wide"><p class="kicker">Reference</p><h1>Glossary</h1>
 <p>Plain-language definitions for the terms used across the guide and quiz. Start with <b>KEM</b>, <b>Shor</b> and <b>hybrid</b>.</p>
 <input id="gq" type="search" placeholder="Filter terms" aria-label="Filter glossary terms" class="gq"><div id="gl"><ul>
+<li><strong>ACVP (Automated Cryptographic Validation Protocol)</strong>: The protocol NIST uses to submit and check test vectors for a cryptographic implementation. NIST publishes sample vectors for ML-KEM, ML-DSA and SLH-DSA in its ACVP-Server repository.</li>
 <li><strong>AEAD</strong>: Authenticated encryption with associated data. Encrypts and integrity-protects in one step (AES-GCM, ChaCha20-Poly1305). This is the symmetric layer that carries your actual traffic, and it is not what PQC replaces.</li>
 <li><strong>AES</strong>: Advanced Encryption Standard, the symmetric block cipher. AES-256 is considered safe against quantum attack because Grover's algorithm only halves its effective strength.</li>
 <li><strong>Asymmetric (public key) cryptography</strong>: Cryptography with a key pair, one public and one private. Used for key establishment and signatures. This is the family that quantum computers break.</li>
+<li><strong>Babai rounding</strong>: A closest-vector method: write the target in the lattice basis, round each coordinate to a whole number, and return that lattice point. It works well with a good basis and poorly with a bad one.</li>
+<li><strong>Barrett reduction</strong>: Reducing modulo q with a multiplication and a shift instead of a division, using a precomputed constant (20159 for q = 3329 with a shift of 26).</li>
 <li><strong>CBOM</strong>: Cryptographic bill of materials. An inventory of every algorithm, key and certificate your systems use. You cannot migrate what you have not found.</li>
 <li><strong>Centered representative</strong>: The version of a number mod q that lies in -q/2 &lt; x &lt;= q/2. It shows how big a value really is: 29 mod 32 is -3 in centered form.</li>
 <li><strong>Certificate</strong>: A signed statement binding a public key to an identity (X.509). The signature is what PQC signature algorithms replace.</li>
@@ -22,6 +25,7 @@
 <li><strong>Composite</strong>: A hybrid packaged as one algorithm with one key and one signature, rather than two separate ones side by side.</li>
 <li><strong>Compress / Decompress</strong>: ML-KEM drops low-order bits of ciphertext coefficients: Compress_d(x) = round(2^d x / q) mod 2^d and Decompress_d(y) = round(q y / 2^d). It shortens the ciphertext at the cost of a small rounding error.</li>
 <li><strong>Congruent</strong>: Two integers are congruent mod q if they differ by a multiple of q. They land on the same point of the circle.</li>
+<li><strong>Constant-time code</strong>: Code whose running time and memory-access pattern do not depend on secret values, so timing cannot leak them. A property of the compiled code on specific hardware.</li>
 <li><strong>CRQC</strong>: Cryptographically relevant quantum computer. One large and reliable enough to run Shor's algorithm against real keys. None exists today.</li>
 <li><strong>Crypto agility</strong>: The ability to change algorithms by configuration, without redesigning the system.</li>
 <li><strong>d and z (ML-KEM)</strong>: The two independent 32-byte random values drawn by ML-KEM.KeyGen. d is expanded into the matrix seed and noise seed. z is stored in the decapsulation key and used only for implicit rejection.</li>
@@ -29,9 +33,11 @@
 <li><strong>Decryption failure</strong>: The event where accumulated noise reaches about q/4 and the decoded bit is wrong. FIPS 203 gives probabilities of 2^-138.8, 2^-164.8 and 2^-174.8 for the three ML-KEM sets.</li>
 <li><strong>Diffie-Hellman (DH, ECDH, X25519)</strong>: A key exchange where both sides combine their own private key with the other's public key to reach the same secret. Broken by Shor's algorithm.</li>
 <li><strong>Digital signature</strong>: Proof that the holder of a private key produced a message, checkable by anyone with the public key. RSA, ECDSA and EdDSA are broken by Shor. ML-DSA and SLH-DSA replace them.</li>
+<li><strong>Discrete logarithm problem (DLP)</strong>: Given g and g^a mod p, find a. The hard problem under Diffie-Hellman, and under elliptic-curve cryptography in the curve version. Solved in polynomial time by Shor's algorithm.</li>
 <li><strong>Dot product</strong>: Multiply matching entries of two equal-length vectors and add them. A matrix product is many dot products.</li>
 <li><strong>ek, dk</strong>: Encapsulation key (public) and decapsulation key (private) in a KEM.</li>
 <li><strong>Encapsulation (Encaps)</strong>: The KEM step run by the sender. It takes the receiver's public key ek and produces a shared secret plus a ciphertext to send back.</li>
+<li><strong>Extended Euclidean algorithm</strong>: Computes gcd(a, b) together with x and y such that ax + by = gcd. It gives modular inverses.</li>
 <li><strong>Fiat-Shamir with aborts</strong>: The ML-DSA signing pattern: commit to a random mask, hash the commitment and message into a challenge, answer with mask plus challenge times secret, and retry whenever the answer would leak the secret.</li>
 <li><strong>FIPS 203 / 204 / 205</strong>: The final NIST standards for ML-KEM, ML-DSA and SLH-DSA. FN-DSA (FIPS 206) and HQC (FIPS 207) are still pending.</li>
 <li><strong>FN-DSA</strong>: The standardized form of Falcon, a compact lattice signature. Draft status as of this guide's date.</li>
@@ -40,6 +46,7 @@
 <li><strong>Forward secrecy</strong>: Recording a session and later stealing a long-term key does not decrypt it, because the session used ephemeral keys. It does not protect against a quantum attacker who recorded a classical key exchange.</li>
 <li><strong>Gaussian elimination</strong>: Solving a linear system with row operations. It recovers s from exact equations in seconds, which is why LWE adds error.</li>
 <li><strong>Grover's algorithm</strong>: A quantum search speedup. It cuts symmetric key strength roughly in half, so AES-128 drops to about 64 bits and AES-256 to about 128.</li>
+<li><strong>Hadamard ratio</strong>: A measure of basis quality: 1 for an orthogonal basis, near 0 for a skewed one.</li>
 <li><strong>Hamming weight</strong>: The number of ones in a bit string. HQC's secrets and noise are polynomials of low Hamming weight, meaning mostly zeros.</li>
 <li><strong>Harvest now, decrypt later (HNDL)</strong>: Recording encrypted traffic today to decrypt once a CRQC exists. The reason key exchange is migrating first.</li>
 <li><strong>Hash-and-sign</strong>: A signature pattern where the message is hashed to a point and the signer uses a trapdoor to find a short vector near it. FN-DSA (Falcon) works this way. ML-DSA does not.</li>
@@ -54,9 +61,13 @@
 <li><strong>Internet-Draft</strong>: A working document in the IETF process. It expires after about six months unless renewed, and its details, including code points, can change. Not a standard.</li>
 <li><strong>K-PKE</strong>: The public-key encryption scheme inside ML-KEM (FIPS 203 Algorithms 13 to 15). It is secure only against passive attackers until the FO transform wraps it.</li>
 <li><strong>KEM (key encapsulation mechanism)</strong>: A way for two parties to agree on a shared secret using public key cryptography, with unequal roles. The receiver publishes a public key. The sender uses it to create a random secret plus a ciphertext. The receiver uses the private key to recover the same secret from the ciphertext. Three functions: KeyGen, Encaps, Decaps. Replaces Diffie-Hellman for key establishment.</li>
+<li><strong>Known-answer test (KAT)</strong>: A test with fixed inputs, including the random seeds, and published expected outputs. It shows an implementation computes the same function as the standard on those inputs, not that it is safe.</li>
 <li><strong>Lattice</strong>: A grid of points in many dimensions. Finding the closest lattice point to a given point is believed hard even for quantum computers. The basis of ML-KEM and ML-DSA.</li>
+<li><strong>Lattice reduction (LLL, BKZ)</strong>: Algorithms that turn a lattice basis into a shorter, more orthogonal one. LLL runs in polynomial time with a weak guarantee; stronger algorithms cost more. They are the main attacks on LWE and SIS.</li>
 <li><strong>Learning With Errors (LWE)</strong>: Given A and b = sA + e mod q with a small error e, find s. Believed hard for classical and quantum computers.</li>
+<li><strong>Limb</strong>: One word-sized digit of a big integer, such as a base-2^32 digit of an RSA modulus. ML-KEM coefficients fit in one word and need no limbs.</li>
 <li><strong>LMS / XMSS</strong>: Stateful hash-based signatures for firmware and code signing. The signer must never reuse a one-time key, so state management is critical.</li>
+<li><strong>LPN (Learning Parity with Noise)</strong>: LWE over bits: parity samples with each bit flipped with some probability. Elimination solves it without flips and fails with them.</li>
 <li><strong>LWE, MLWE</strong>: Learning With Errors and Module-LWE. The hard problems behind ML-KEM and ML-DSA.</li>
 <li><strong>Matrix transpose</strong>: Flip a matrix across its diagonal so rows become columns. (sA)^T = A^T s^T.</li>
 <li><strong>Merkle tree</strong>: A binary tree of hashes. Many one-time public keys sit at the leaves and the root acts as one public key. A signature carries the sibling hashes on the path from its leaf to the root.</li>
@@ -65,6 +76,7 @@
 <li><strong>Modular arithmetic / modulus</strong>: Arithmetic where numbers wrap around at q, like a clock. Every result is reduced to 0 through q - 1.</li>
 <li><strong>Module-LWE</strong>: LWE where entries are polynomials arranged in a k x k matrix. ML-KEM and ML-DSA use it. The module rank k sets the security level while the ring stays the same.</li>
 <li><strong>Module-SIS</strong>: The Short Integer Solution problem over a matrix of polynomials in R_q. ML-DSA relies on it to stop forged signatures.</li>
+<li><strong>Montgomery reduction</strong>: Modular reduction that works on numbers kept scaled by R = 2^16 (or similar), so it needs only a multiplication, a mask and a shift.</li>
 <li><strong>Mosca inequality</strong>: X + Y &gt; Z. If how long your data must stay secret (X) plus how long migration takes (Y) exceeds the time until a CRQC (Z), you are already late.</li>
 <li><strong>MTC</strong>: Merkle Tree Certificate. A compact certificate form based on an inclusion proof, aimed at cutting the size of PQ certificates.</li>
 <li><strong>Negacyclic</strong>: Wraparound with a sign flip. In Z_q[x]/(x^n + 1), x^n = -1, so a term that passes the top returns at the bottom negated.</li>
@@ -90,11 +102,14 @@
 <li><strong>SHAKE128 / SHAKE256</strong>: SHA-3 extendable-output functions that give as many bytes as requested. ML-KEM uses SHAKE128 to expand the matrix seed and SHAKE256 for the noise PRF and the implicit-rejection key.</li>
 <li><strong>Shared secret (ML-KEM)</strong>: The 32-byte output K of Encaps and Decaps, for every parameter set. Protocols feed it into a KDF.</li>
 <li><strong>Shor's algorithm</strong>: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.</li>
+<li><strong>Side channel</strong>: Information leaked by how a computation runs (time, memory access, power, electromagnetic emission) rather than by its output.</li>
 <li><strong>SIS (Short Integer Solution)</strong>: Given a matrix A, find a short nonzero vector z with A z = 0 mod q. No secret and no noise. A collision in the hash x -&gt; A x mod q is such a vector.</li>
 <li><strong>SLH-DSA</strong>: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.</li>
 <li><strong>Standards Track / Informational</strong>: Two kinds of RFC. Standards Track documents (Proposed Standard, Internet Standard) specify protocols for interoperability. Informational RFCs, such as RFC 9954 and RFC 10042, are published for information and are not standards.</li>
 <li><strong>Symmetric cryptography</strong>: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.</li>
 <li><strong>TLS 1.3</strong>: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.</li>
+<li><strong>Two's complement</strong>: The usual signed integer representation: the same bit patterns as unsigned, with the top half read as negative. Overflow wraps around modulo 2^w.</li>
+<li><strong>Unimodular matrix</strong>: An integer matrix with determinant +1 or -1. Multiplying a lattice basis by one gives another basis of the same lattice.</li>
 <li><strong>WOTS+</strong>: Winternitz one-time signature. Signs by revealing positions along hash chains, with a checksum so that digits cannot be raised. Each key signs one message only. It is the building block of SLH-DSA.</li>
 <li><strong>X25519MLKEM768</strong>: The hybrid TLS group (0x11EC) combining X25519 with ML-KEM-768. The default in current browsers and OpenSSL 3.5+.</li>
 </ul></div>
