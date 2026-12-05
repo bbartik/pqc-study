@@ -36,6 +36,13 @@ def test_math_answers_are_computed_correctly():
     assert qs["What is -50 mod 32?"]["c"] == str((-50) % 32)
     assert qs["Compute the dot product [3, 5] . [2, 4]."]["c"] == str(3 * 2 + 5 * 4)
     assert qs["What is the inverse of 5 modulo 32?"]["c"] == str(pow(5, -1, 32))
+    assert qs["What does wrap_signed(200, 8) give, the value 200 stored in an 8-bit two's complement integer?"]["c"] == str(((200 + 128) % 256) - 128)
+    assert qs["Using the extended Euclidean algorithm, what is the inverse of 17 modulo 3329?"]["c"] == str(pow(17, -1, 3329))
+    assert qs["In the RSA example p = 61, q = 53, e = 17, what is the private exponent d?"]["c"] == str(pow(17, -1, 60 * 52))
+    assert qs["In the Diffie-Hellman example with p = 23, g = 5, Alice's secret 6 and Bob's secret 15, what shared value do both reach?"]["c"] == str(pow(pow(5, 6, 23), 15, 23))
+    assert qs["How many signed bits are needed for the worst-case 256-term sum of products of coefficients up to 3328?"]["c"] == str((256 * 3328 ** 2).bit_length() + 1)
+    assert qs["How many bytes does ByteEncode12 use for one 256-coefficient ML-KEM polynomial?"]["c"] == str(256 * 12 // 8)
+    assert (3329 - 1) % 256 == 0 and (3329 - 1) % 512 != 0
     lwe = [q for q in qs.values() if q["d"] == "lwe" and q["q"].startswith("In the worked example")][0]
     assert lwe["c"] == "[27, 17, 27]"
 
