@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
-<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Ring-LWE</a><ol><li><a href="/modules/07-ring-lwe/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/07-ring-lwe/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/07-ring-lwe/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/07-ring-lwe/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/07-ring-lwe/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 7 · Partial: comparison chapter written; standalone scheme planned</p><h1 id="module-7-ring-lwe">Module 7: Ring-LWE</h1>
-<p><strong>Status:</strong> Partial: comparison chapter written; standalone scheme planned<br />
-<strong>Estimated study time:</strong> 2 hours now, about 5 when complete</p>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Ring-LWE</a><ol><li><a href="/modules/07-ring-lwe/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/07-ring-lwe/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/07-ring-lwe/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/07-ring-lwe/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/07-ring-lwe/references.html"><span>5</span>References</a></li><li><a href="/modules/07-ring-lwe/ch-02-a-ring-lwe-scheme.html"><span>6</span>A Ring-LWE scheme in one polynomial</a></li></ol></aside><main class="prose"><p class="kicker">Module 7 · Complete</p><h1 id="module-7-ring-lwe">Module 7: Ring-LWE</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 4 to 5 hours</p>
 <h2 id="why-this-module">Why this module</h2>
 <p>Ring-LWE puts the LWE equations over a polynomial ring, shrinking keys and speeding up multiplication. Module-LWE, used by ML-KEM and ML-DSA, sits between plain LWE and Ring-LWE.</p>
 <h2 id="prerequisites">Prerequisites</h2>
@@ -19,20 +19,32 @@
 <h2 id="concepts">Concepts</h2>
 <ul>
 <li>Standard, Ring and Module LWE side by side</li>
+<li>A ring element as a negacyclic matrix</li>
+<li>A working Ring-LWE scheme</li>
 <li>Why structure shrinks keys</li>
 <li>The cost of structure (assumptions about ideal lattices)</li>
 </ul>
 <h2 id="reading-order">Reading order</h2>
 <ol>
 <li><a href="/kem/01-standard-ring-module-lwe.html">Standard LWE, Ring-LWE and Module-LWE</a></li>
+<li><a href="/modules/07-ring-lwe/ch-02-a-ring-lwe-scheme.html">A Ring-LWE scheme in one polynomial</a></li>
 </ol>
 <p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
 <h2 id="labs">Labs</h2>
-<p>No standalone labs in this module; see the labs in neighbouring modules and the exercises.</p>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/07-ring-lwe/labs
+python3 lab29_ring_lwe_toy.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab29-ring-lwe-toy.html">Lab 29: A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/07-ring-lwe/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
 <h2 id="completion-criteria">Completion criteria</h2>
 <ul>
 <li>[ ] You can compare the three variants by key size and structure.</li>
-<li>[ ] Planned: a standalone Ring-LWE toy scheme and lab.</li>
+<li>[ ] You can write the negacyclic matrix of a small polynomial and say why its entries wrap with a minus sign.</li>
+<li>[ ] You can encrypt and decrypt with the toy Ring-LWE scheme and say where the noise comes from.</li>
+<li>[ ] Lab 29 runs and its tests pass.</li>
 </ul>
 <h2 id="navigation">Navigation</h2>
 <p>Previous: <a href="/modules/06-polynomial-arithmetic/">Module 6: Polynomial Arithmetic</a><br />

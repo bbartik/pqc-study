@@ -39,11 +39,11 @@ REF = {
 
 META = {
  "01-mathematical-foundations": dict(
-    title="Module 1: Mathematical Foundations", status="Complete (core); expansion planned", hours="6 to 8 hours",
-    why="Every later module computes with integers modulo q, vectors and matrices. This module builds exactly those tools, with numbers small enough to check by hand.",
+    title="Module 1: Mathematical Foundations", status="Complete", hours="8 to 10 hours",
+    why="Every later module computes with integers modulo q, vectors and matrices. This module builds exactly those tools, with numbers small enough to check by hand, including the primes, inverses and fast exponentiation that reappear in the NTT and in classical cryptography.",
     prereq=["Arithmetic and basic algebra", "Reading simple Python"],
-    concepts=["Modular arithmetic and the clock picture", "Vectors, matrices, dot products", "Transpose and why orientation is a convention", "Linear systems and Gaussian elimination, with and without errors"],
-    done=["You can reduce, add and multiply modulo a small q by hand and say what a residue class is.", "You can multiply a matrix by a vector and explain what each entry is.", "You can solve a small linear system mod p and explain why a few small errors break the method.", "Labs 1 to 3 run and you can change their parameters and predict the result."],
+    concepts=["Modular arithmetic and the clock picture", "Vectors, matrices, dot products", "Transpose and why orientation is a convention", "Linear systems and Gaussian elimination, with and without errors", "Primes, the extended Euclidean algorithm and modular inverses", "Square-and-multiply and Fermat's little theorem"],
+    done=["You can reduce, add and multiply modulo a small q by hand and say what a residue class is.", "You can multiply a matrix by a vector and explain what each entry is.", "You can solve a small linear system mod p and explain why a few small errors break the method.", "You can compute 17 inverse modulo 3329 with the Euclidean steps and check it.", "You can say why exponentiation needs only about log2(e) multiplications.", "Labs 1 to 3 and 26 run and you can change their parameters and predict the result."],
     refs=["kl", "hps"]),
  "02-classical-cryptography": dict(
     title="Module 2: Classical Cryptography", status="Complete", hours="6 to 8 hours",
@@ -53,11 +53,11 @@ META = {
     done=["You can run a Diffie-Hellman exchange with p = 23 by hand and say what the eavesdropper must compute.", "You can generate a toy RSA key, encrypt and decrypt, and say why factoring n breaks it.", "You can add two points on a small elliptic curve and say how ECDH mirrors DH.", "You can turn a known order into a factor of N and say which step Shor's algorithm speeds up.", "You can say which primitives a quantum computer breaks and which it only weakens.", "Labs 19 to 22 run and their tests pass."],
     refs=["dh", "rsa", "shor", "kl", "hps"]),
  "03-learning-with-errors": dict(
-    title="Module 3: Learning With Errors", status="Complete (core); expansion planned", hours="8 to 10 hours",
-    why="LWE is the problem underneath ML-KEM and ML-DSA. The module builds a full working LWE encryption scheme with numbers small enough to follow, then shows exactly where the noise helps and where it hurts.",
+    title="Module 3: Learning With Errors", status="Complete", hours="10 to 12 hours",
+    why="LWE is the problem underneath ML-KEM and ML-DSA. The module builds a full working LWE encryption scheme with numbers small enough to follow, shows exactly where the noise helps and where it hurts, and explains why a small error turns an easy problem into a hard one, using LPN and a PAM4 signalling analogy.",
     prereq=["Module 1"],
-    concepts=["The LWE problem and its decision and search forms", "Key generation, encryption, decryption", "Why decryption works: the algebra of cancellation", "Noise budget and decryption failure", "A deliberately weak instance that brute force can break"],
-    done=["You can write down b = As + e and say which parts are public and which secret.", "You can derive the decryption residual and state the condition for correct decryption.", "You can explain why too little noise is insecure and too much noise breaks decryption.", "Labs 4 to 8 run, and you can force and explain a decryption failure."],
+    concepts=["The LWE problem and its decision and search forms", "Key generation, encryption, decryption", "Why decryption works: the algebra of cancellation", "Noise budget and decryption failure", "A deliberately weak instance that brute force can break", "LPN, the bit version, and why errors defeat elimination", "Noise margins: PAM2, PAM4 and the q/4 threshold"],
+    done=["You can write down b = As + e and say which parts are public and which secret.", "You can derive the decryption residual and state the condition for correct decryption.", "You can explain why too little noise is insecure and too much noise breaks decryption.", "You can explain why elimination on noisy equations is right only with probability (1 - tau)^n.", "You can compare the noise margins of PAM2 and PAM4 and relate LWE decryption to a PAM2 decision.", "Labs 4 to 8 and 27 run, and you can force and explain a decryption failure."],
     refs=["regev", "peikert", "bkw", "kl"]),
  "04-computer-representation-and-arithmetic": dict(
     title="Module 4: Computer Representation and Arithmetic", status="Complete", hours="5 to 6 hours",
@@ -67,10 +67,10 @@ META = {
     done=["You can say what wrap_signed(200, 8) is and why.", "You can compute the bit width needed for a 256-term sum of coefficients below q = 3329.", "You can show an int16 or int32 polynomial product going wrong and fix it by choosing the dtype from a bound.", "You can explain why 256 coefficients pack into 384 bytes and where 1184 bytes for an ML-KEM-768 public key comes from.", "Labs 16 to 18 run and their tests pass."],
     refs=["kl", "f203"]),
  "05-lattice-foundations": dict(
-    title="Module 5: Lattice Foundations", status="Partial: introduction written; geometry labs planned", hours="3 hours now, about 6 when complete",
+    title="Module 5: Lattice Foundations", status="Complete", hours="5 to 6 hours",
     why="Lattices are the geometry behind LWE and SIS. Seeing a lattice, and why a good basis makes problems easy while a bad basis hides them, explains what the security assumption really says.",
-    prereq=["Module 1"], concepts=["Lattices and bases", "Shortest and closest vector problems (SVP, CVP)", "Good and bad bases (planned)", "Why LWE is a lattice problem"],
-    done=["You can describe a lattice as integer combinations of basis vectors.", "You can state SVP and CVP and say which is hard in high dimension.", "Planned: geometric labs on good and bad bases."], refs=["ajtai", "peikert", "lll", "hps"]),
+    prereq=["Module 1"], concepts=["Lattices and bases", "Unimodular changes of basis", "Shortest and closest vector problems (SVP, CVP)", "Good and bad bases, the Hadamard ratio", "Babai rounding and Gauss reduction", "Why LWE is a lattice problem"],
+    done=["You can describe a lattice as integer combinations of basis vectors.", "You can state SVP and CVP and say which is hard in high dimension.", "You can build a bad basis of a lattice from a good one and explain why it is the same lattice.", "You can show Babai rounding succeed on a good basis and fail on a bad one.", "Lab 28 runs and its tests pass."], refs=["ajtai", "peikert", "lll", "hps"]),
  "06-polynomial-arithmetic": dict(
     title="Module 6: Polynomial Arithmetic", status="Complete", hours="5 to 6 hours",
     why="ML-KEM and ML-DSA do not compute with integer vectors but with polynomials modulo x^256 + 1. This module builds that arithmetic from scratch.",
@@ -79,10 +79,10 @@ META = {
     done=["You can multiply two small polynomials and reduce modulo x^4 + 1 by hand.", "You can explain why x^n = -1 makes the reduction a sign flip.", "Lab 9 runs and you can count the multiplications it uses."],
     refs=["lpr", "kyber"]),
  "07-ring-lwe": dict(
-    title="Module 7: Ring-LWE", status="Partial: comparison chapter written; standalone scheme planned", hours="2 hours now, about 5 when complete",
+    title="Module 7: Ring-LWE", status="Complete", hours="4 to 5 hours",
     why="Ring-LWE puts the LWE equations over a polynomial ring, shrinking keys and speeding up multiplication. Module-LWE, used by ML-KEM and ML-DSA, sits between plain LWE and Ring-LWE.",
-    prereq=["Modules 3 and 6"], concepts=["Standard, Ring and Module LWE side by side", "Why structure shrinks keys", "The cost of structure (assumptions about ideal lattices)"],
-    done=["You can compare the three variants by key size and structure.", "Planned: a standalone Ring-LWE toy scheme and lab."], refs=["lpr", "peikert"]),
+    prereq=["Modules 3 and 6"], concepts=["Standard, Ring and Module LWE side by side", "A ring element as a negacyclic matrix", "A working Ring-LWE scheme", "Why structure shrinks keys", "The cost of structure (assumptions about ideal lattices)"],
+    done=["You can compare the three variants by key size and structure.", "You can write the negacyclic matrix of a small polynomial and say why its entries wrap with a minus sign.", "You can encrypt and decrypt with the toy Ring-LWE scheme and say where the noise comes from.", "Lab 29 runs and its tests pass."], refs=["lpr", "peikert"]),
  "08-module-lwe": dict(
     title="Module 8: Module-LWE", status="Complete (toy scheme); expansion planned", hours="3 hours",
     why="Module-LWE is the exact structure of ML-KEM and ML-DSA. This module builds a small encryption scheme with it, using column vectors as FIPS 203 does.",
@@ -90,10 +90,10 @@ META = {
     done=["You can write the Module-LWE equations u = A^T r + e1 and v = b^T r + e2 + m'.", "You can explain the residual noise e^T r + e2 - s^T e1.", "Lab 10 runs and you can predict how sizes change with k."],
     refs=["ls", "kyber"]),
  "09-number-theoretic-transform": dict(
-    title="Module 9: Number Theoretic Transform", status="Partial: chapter written; standalone labs planned", hours="2 hours now, about 5 when complete",
-    why="The NTT turns the O(n^2) polynomial multiplication of Module 6 into O(n log n), and is the reason ML-KEM and ML-DSA are fast.",
-    prereq=["Module 6"], concepts=["Roots of unity mod q", "Evaluation and interpolation", "The ML-KEM incomplete NTT (zeta = 17)", "Pointwise multiplication in the transform domain"],
-    done=["You can explain evaluation, pointwise multiplication and interpolation as a multiplication method.", "Planned: an NTT lab with a speed comparison."], refs=["cooley", "f203"]),
+    title="Module 9: Number Theoretic Transform", status="Complete", hours="5 to 6 hours",
+    why="The NTT turns the O(n^2) polynomial multiplication of Module 6 into O(n log n), and is the reason ML-KEM and ML-DSA are fast. This module explains why it works and builds one from scratch.",
+    prereq=["Modules 1 and 6"], concepts=["Evaluation, pointwise multiplication and interpolation", "Roots of unity mod q", "The negacyclic transform and the twist", "Which primes allow a complete transform", "The ML-KEM incomplete NTT (zeta = 17)"],
+    done=["You can explain evaluation, pointwise multiplication and interpolation as a multiplication method.", "You can find a primitive 2n-th root of unity mod q and say when none exists.", "You can say why ML-KEM's NTT stops one layer early.", "Lab 30 runs, matches schoolbook multiplication, and its tests pass."], refs=["cooley", "f203"]),
  "10-ml-kem": dict(
     title="Module 10: ML-KEM", status="Complete", hours="8 to 10 hours",
     why="This module assembles everything into FIPS 203: parameters, compression, SHA-3, the Fujisaki-Okamoto transform and implicit rejection, with a from-scratch implementation checked against an independent one.",

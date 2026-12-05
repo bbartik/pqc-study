@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roots of unity, evaluation and interpolation (Number Theoretic Transform) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Number Theoretic Transform</a><ol><li><a href="/modules/09-number-theoretic-transform/index.html"><span>1</span>Overview</a></li><li><a href="/modules/09-number-theoretic-transform/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/09-number-theoretic-transform/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/09-number-theoretic-transform/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/09-number-theoretic-transform/references.html"><span>5</span>References</a></li><li><a href="/modules/09-number-theoretic-transform/ch-02-roots-of-unity-and-evaluation.html" aria-current=page><span>6</span>Roots of unity, evaluation and interpolation</a></li></ol></aside><main class="prose"><p class="kicker">Module 9 · Complete</p><h1 id="roots-of-unity-evaluation-and-interpolation">Roots of unity, evaluation and interpolation</h1>
+<p><strong>Why this chapter.</strong> The NTT chapter states the transform and its speed. This chapter explains <em>why it works</em>, starting from a way of multiplying polynomials you may already know: sample them at points, multiply the samples, and recover the product from its samples.</p>
+<h2 id="polynomials-are-determined-by-their-values">Polynomials are determined by their values</h2>
+<p>A polynomial of degree less than n is determined by its values at n distinct points. To multiply a(x) and b(x):</p>
+<ol>
+<li><strong>Evaluate</strong> both at enough points.</li>
+<li><strong>Multiply the values</strong> point by point: (a·b)(r) = a(r)·b(r).</li>
+<li><strong>Interpolate</strong> to get the coefficients of a·b back.</li>
+</ol>
+<p>Step 2 costs n multiplications instead of n². The expense moves into steps 1 and 3, and the NTT makes those fast by choosing the points cleverly.</p>
+<h2 id="roots-of-unity">Roots of unity</h2>
+<p>An element ψ modulo q is a <strong>primitive 2n-th root of unity</strong> if ψ²ⁿ = 1 and no smaller positive power is 1. For n a power of two this is equivalent to ψⁿ = −1. Example: modulo q = 17 with n = 8, ψ = 3. Its powers visit 3, 9, 10, 13, 5, 15, 11, 16, … and ψ⁸ = 16 = −1.</p>
+<p>The polynomial x⁸ + 1 has the eight roots ψ¹, ψ³, ψ⁵, …, ψ¹⁵, which modulo 17 are {3, 5, 6, 7, 10, 11, 12, 14}. Each satisfies r⁸ = −1, which <a href="/labs/lab30-ntt-from-scratch.html">lab 30</a> checks. Evaluating at these roots is the natural choice because multiplication in R_q = Z_q[x]/(xⁿ + 1) means "reduce modulo xⁿ + 1", and at a root of xⁿ + 1 the reduction vanishes: it makes no difference.</p>
+<h2 id="the-transform-and-its-speed">The transform and its speed</h2>
+<p>The <strong>negacyclic NTT</strong> of a is the list of values a(ψ^(2i+1)). Direct evaluation costs n² multiplications. The Cooley-Tukey idea (1965, for the complex Fourier transform) splits a into even and odd coefficients, evaluates each half at the squares of the points, and combines: about (n/2)·log₂ n multiplications per transform.</p>
+<p>For n = 256 the lab counts 4,352 multiplications for a whole polynomial product (two forward transforms, a pointwise product and an inverse transform) against 65,536 for schoolbook: about 15 times fewer. The exact ratio in time depends on the implementation.</p>
+<h2 id="which-primes-allow-a-full-transform">Which primes allow a full transform</h2>
+<p>A complete transform needs a 2n-th root of unity, so 2n must divide q − 1:</p>
+<table>
+<thead>
+<tr>
+<th>Scheme</th>
+<th>q</th>
+<th>q − 1</th>
+<th>512th root?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ML-KEM</td>
+<td>3329</td>
+<td>2⁸ · 13</td>
+<td>no (only 256th)</td>
+</tr>
+<tr>
+<td>Falcon (FN-DSA)</td>
+<td>12289</td>
+<td>2¹² · 3</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>ML-DSA</td>
+<td>8,380,417</td>
+<td>2¹³ · 1023</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>ML-KEM's modulus has a 256th root of unity (ζ = 17) but not a 512th. So x²⁵⁶ + 1 cannot be split into 256 linear factors; it splits into <strong>128 quadratic factors</strong> x² − ζ^k. ML-KEM's NTT stops one layer early, and its "pointwise" multiplication is a small multiplication of degree-1 polynomials in each of the 128 slots (module 10, lab 11).</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The lab's transform is a clear recursive version. Implementations use in-place loops, precomputed tables and constant-time modular arithmetic (module 4).</p><div class="pnrow"><a class="pn" href="/modules/09-number-theoretic-transform/references.html"><small>Previous</small>References</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

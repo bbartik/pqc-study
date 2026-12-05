@@ -10,6 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab01_modular_arithmetic as l1
 import lab02_matrix_vector as l2
 import lab03_gaussian_elimination as l3
+import lab26_primes_inverses_exponentiation as l26
 
 
 def sol_1_1():
@@ -56,6 +57,20 @@ def sol_3_1():
 def sol_3_2():
     """Columns 1 and 2 form [[2,1],[4,3]] with determinant 2. Even, so no inverse mod 32: elimination returns None."""
     return l3.solve_mod([[2, 1], [4, 3]], [26, 18], 32)
+
+def sol_26_1():
+    """Back-substitute the Euclid rows: 17 * 1175 - 6 * 3329 = 1, so the inverse is 1175."""
+    return l26.inverse(17, 3329)
+
+
+def sol_26_2():
+    """3^1000 mod 3329 takes 16 multiplications by square-and-multiply, against 999 naively."""
+    return l26.fast_pow(3, 1000, 3329)
+
+
+def sol_26_3():
+    """15 = 3 * 5 and 4^14 = 1 mod 15, so 4 is a Fermat liar for 15. Fermat's test alone can be fooled."""
+    return pow(4, 14, 15) == 1 and not l26.is_prime(15)
 
 
 if __name__ == "__main__":

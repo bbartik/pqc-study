@@ -7,11 +7,11 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
-<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Learning With Errors</a><ol><li><a href="/modules/03-learning-with-errors/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/03-learning-with-errors/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/03-learning-with-errors/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/03-learning-with-errors/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/03-learning-with-errors/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 3 · Complete (core); expansion planned</p><h1 id="module-3-learning-with-errors">Module 3: Learning With Errors</h1>
-<p><strong>Status:</strong> Complete (core); expansion planned<br />
-<strong>Estimated study time:</strong> 8 to 10 hours</p>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Learning With Errors</a><ol><li><a href="/modules/03-learning-with-errors/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/03-learning-with-errors/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/03-learning-with-errors/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/03-learning-with-errors/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/03-learning-with-errors/references.html"><span>5</span>References</a></li><li><a href="/modules/03-learning-with-errors/ch-06-lpn-and-noise-margins.html"><span>6</span>Why errors make solving hard: LPN and noise margins</a></li></ol></aside><main class="prose"><p class="kicker">Module 3 · Complete</p><h1 id="module-3-learning-with-errors">Module 3: Learning With Errors</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 10 to 12 hours</p>
 <h2 id="why-this-module">Why this module</h2>
-<p>LWE is the problem underneath ML-KEM and ML-DSA. The module builds a full working LWE encryption scheme with numbers small enough to follow, then shows exactly where the noise helps and where it hurts.</p>
+<p>LWE is the problem underneath ML-KEM and ML-DSA. The module builds a full working LWE encryption scheme with numbers small enough to follow, shows exactly where the noise helps and where it hurts, and explains why a small error turns an easy problem into a hard one, using LPN and a PAM4 signalling analogy.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li>Module 1</li>
@@ -23,6 +23,8 @@
 <li>Why decryption works: the algebra of cancellation</li>
 <li>Noise budget and decryption failure</li>
 <li>A deliberately weak instance that brute force can break</li>
+<li>LPN, the bit version, and why errors defeat elimination</li>
+<li>Noise margins: PAM2, PAM4 and the q/4 threshold</li>
 </ul>
 <h2 id="reading-order">Reading order</h2>
 <ol>
@@ -31,6 +33,7 @@
 <li><a href="/lwe/03-encryption.html">Encryption</a></li>
 <li><a href="/lwe/04-decryption.html">Decryption and the algebra of cancellation</a></li>
 <li><a href="/lwe/05-noise-and-failure.html">Noise and decryption failure</a></li>
+<li><a href="/modules/03-learning-with-errors/ch-06-lpn-and-noise-margins.html">Why errors make solving hard: LPN and noise margins</a></li>
 </ol>
 <p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
 <h2 id="labs">Labs</h2>
@@ -41,6 +44,7 @@ python3 lab05_lwe_encrypt.py
 python3 lab06_lwe_decrypt.py
 python3 lab07_noise_failures.py
 python3 lab08_bruteforce_weak_lwe.py
+python3 lab27_lpn_and_noise_margins.py
 </code></pre>
 <ul>
 <li><a href="/labs/lab04-lwe-keygen.html">Lab 4: LWE key generation</a></li>
@@ -48,6 +52,7 @@ python3 lab08_bruteforce_weak_lwe.py
 <li><a href="/labs/lab06-lwe-decrypt.html">Lab 6: LWE decryption and the algebra of cancellation</a></li>
 <li><a href="/labs/lab07-noise-failures.html">Lab 7: Noise budget and decryption failures</a></li>
 <li><a href="/labs/lab08-bruteforce-weak-lwe.html">Lab 8: Brute-force recovery of an intentionally weak LWE secret</a></li>
+<li><a href="/labs/lab27-lpn-and-noise-margins.html">Lab 27: Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></li>
 </ul>
 <p>Tests: <code>python3 -m pytest modules/03-learning-with-errors/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
 <h2 id="completion-criteria">Completion criteria</h2>
@@ -55,7 +60,9 @@ python3 lab08_bruteforce_weak_lwe.py
 <li>[ ] You can write down b = As + e and say which parts are public and which secret.</li>
 <li>[ ] You can derive the decryption residual and state the condition for correct decryption.</li>
 <li>[ ] You can explain why too little noise is insecure and too much noise breaks decryption.</li>
-<li>[ ] Labs 4 to 8 run, and you can force and explain a decryption failure.</li>
+<li>[ ] You can explain why elimination on noisy equations is right only with probability (1 - tau)^n.</li>
+<li>[ ] You can compare the noise margins of PAM2 and PAM4 and relate LWE decryption to a PAM2 decision.</li>
+<li>[ ] Labs 4 to 8 and 27 run, and you can force and explain a decryption failure.</li>
 </ul>
 <h2 id="navigation">Navigation</h2>
 <p>Previous: <a href="/modules/02-classical-cryptography/">Module 2: Classical Cryptography</a><br />

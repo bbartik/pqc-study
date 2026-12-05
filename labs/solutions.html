@@ -19,6 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab01_modular_arithmetic as l1
 import lab02_matrix_vector as l2
 import lab03_gaussian_elimination as l3
+import lab26_primes_inverses_exponentiation as l26
 
 
 def sol_1_1():
@@ -65,6 +66,20 @@ def sol_3_1():
 def sol_3_2():
     &quot;&quot;&quot;Columns 1 and 2 form [[2,1],[4,3]] with determinant 2. Even, so no inverse mod 32: elimination returns None.&quot;&quot;&quot;
     return l3.solve_mod([[2, 1], [4, 3]], [26, 18], 32)
+
+def sol_26_1():
+    &quot;&quot;&quot;Back-substitute the Euclid rows: 17 * 1175 - 6 * 3329 = 1, so the inverse is 1175.&quot;&quot;&quot;
+    return l26.inverse(17, 3329)
+
+
+def sol_26_2():
+    &quot;&quot;&quot;3^1000 mod 3329 takes 16 multiplications by square-and-multiply, against 999 naively.&quot;&quot;&quot;
+    return l26.fast_pow(3, 1000, 3329)
+
+
+def sol_26_3():
+    &quot;&quot;&quot;15 = 3 * 5 and 4^14 = 1 mod 15, so 4 is a Fermat liar for 15. Fermat&#x27;s test alone can be fooled.&quot;&quot;&quot;
+    return pow(4, 14, 15) == 1 and not l26.is_prime(15)
 
 
 if __name__ == &quot;__main__&quot;:
@@ -150,6 +165,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab07_noise_failures as l7
 import lab08_bruteforce_weak_lwe as l8
 from lwe_edu import DEFAULT_A, DEFAULT_E, DEFAULT_Q, DEFAULT_S, decrypt, dot, encrypt, keygen, max_safe_noise
+import lab27_lpn_and_noise_margins as l27
 
 
 def sol_5_3():
@@ -194,6 +210,25 @@ def sol_8_1():
 def sol_8_3():
     &quot;&quot;&quot;32**20 candidates, about 1.3e30: not feasible.&quot;&quot;&quot;
     return 32 ** 20
+
+def sol_27_1():
+    &quot;&quot;&quot;With tau = 0.25 and n = 8, (1 - tau)^8 = 0.1001, so elimination is right about one time in ten.&quot;&quot;&quot;
+    return round(0.75 ** 8, 4)
+
+
+def sol_27_2():
+    &quot;&quot;&quot;The expected number of subset guesses is 1 / ((1 - tau)^n * p_nonsingular). Doubling n roughly squares it.&quot;&quot;&quot;
+    return [round(1 / ((1 - 0.125) ** n * l27.p_nonsingular(n)), 1) for n in (8, 14)]
+
+
+def sol_27_3():
+    &quot;&quot;&quot;PAM2 at sigma = 1 has SER Qf(3). Find the PAM4 sigma with the same SER: 1.5 * Qf(1/sigma) = Qf(3).&quot;&quot;&quot;
+    target = l27.ser_pam2(1.0)
+    lo, hi = 0.01, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if l27.ser_pam4(mid) &lt; target else (lo, mid)
+    return round(lo, 3)
 
 
 if __name__ == &quot;__main__&quot;:
@@ -259,6 +294,39 @@ if __name__ == &quot;__main__&quot;:
     for name, fn in sorted(globals().items()):
         if name.startswith(&quot;sol_&quot;):
             print(name, fn())
+</code></pre><h2>05-lattice-foundations: solutions_m05.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m05.py
+&quot;&quot;&quot;
+import pathlib, random, sys
+from fractions import Fraction
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab28_good_and_bad_bases as l28
+
+
+def sol_28_1():
+    &quot;&quot;&quot;U = [[11, 7], [3, 2]] has determinant 22 - 21 = 1, so it is unimodular; the bad basis is even more skewed.&quot;&quot;&quot;
+    bad = l28.matmul([[11, 7], [3, 2]], l28.GOOD)
+    return l28.det2([[11, 7], [3, 2]]), round(l28.hadamard_ratio(bad), 3)
+
+
+def sol_28_2():
+    &quot;&quot;&quot;With noise up to 6 per coordinate Babai rounding on the good basis starts to fail.&quot;&quot;&quot;
+    rng = random.Random(28)
+    ok, trials = 0, 2000
+    for _ in range(trials):
+        a, b = rng.randint(-20, 20), rng.randint(-20, 20)
+        v = [a * 7 - b, a + 6 * b]
+        t = [v[0] + rng.uniform(-6, 6), v[1] + rng.uniform(-6, 6)]
+        ok += l28.babai_round(l28.GOOD, [Fraction(t[0]), Fraction(t[1])]) == v
+    return round(ok / trials, 2)
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
 </code></pre><h2>06-polynomial-arithmetic: solutions_m06.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
 
 Each function returns the answer so the tests can check it. Read the lab, try the exercise
@@ -290,6 +358,34 @@ def sol_9_2():
 def sol_9_3():
     &quot;&quot;&quot;256 * 256 = 65,536 coefficient multiplications (the NTT needs about 256 * 8 / 2).&quot;&quot;&quot;
     return 256 * 256
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>07-ring-lwe: solutions_m07.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m07.py
+&quot;&quot;&quot;
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab29_ring_lwe_toy as l29
+
+
+def sol_29_1():
+    &quot;&quot;&quot;Residual noise is about 4 B^2 / 3 in standard deviation; it reaches q/4 = 832 near B = 14 to 15, between the failing 16 and the safe 8.&quot;&quot;&quot;
+    return [round(4 * B * B / 3) for B in (2, 8, 16, 32)]
+
+
+def sol_29_2():
+    &quot;&quot;&quot;The matrix for a = 1 + 2x + 3x^2 + 4x^3 has first column (1,2,3,4); wrapped entries are negated.&quot;&quot;&quot;
+    return l29.negacyclic_matrix([1, 2, 3, 4], 3329)
+
+
+def sol_29_3():
+    return 256, 256 * 256
 
 
 if __name__ == &quot;__main__&quot;:
@@ -348,6 +444,49 @@ def sol_10_3():
     &quot;&quot;&quot;Small noise keeps the sum e^T r + e2 - s^T e1 below q/4, and a centered binomial is
     easy to sample from random bits and is what the standard specifies.&quot;&quot;&quot;
     return &quot;small, bounded noise&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>09-number-theoretic-transform: solutions_m09.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m09.py
+&quot;&quot;&quot;
+import pathlib, random, sys, time
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab30_ntt_from_scratch as l30
+from lab09_polynomial_arithmetic import poly_mul_ring
+
+
+def sol_30_1():
+    &quot;&quot;&quot;q = 97 has 96 = 2^5 * 3, so a 16th root of unity exists; find_psi returns the smallest one.&quot;&quot;&quot;
+    psi = l30.find_psi(97, 8)
+    a, b = [1, 2, 3, 4, 5, 6, 7, 8], [8, 7, 6, 5, 4, 3, 2, 1]
+    return psi, l30.poly_mul_ntt(a, b, 97, psi) == poly_mul_ring(a, b, 97)
+
+
+def sol_30_2():
+    &quot;&quot;&quot;Time both for n = 256. The ratio varies by machine, so only its direction is asserted in tests.&quot;&quot;&quot;
+    rng = random.Random(30)
+    q, n = 12289, 256
+    psi = l30.find_psi(q, n)
+    x = [rng.randrange(q) for _ in range(n)]
+    y = [rng.randrange(q) for _ in range(n)]
+    t0 = time.perf_counter(); r1 = l30.poly_mul_ntt(x, y, q, psi); t1 = time.perf_counter()
+    r2 = poly_mul_ring(x, y, q); t2 = time.perf_counter()
+    return r1 == r2, (t2 - t1) / (t1 - t0)
+
+
+def sol_30_3():
+    &quot;&quot;&quot;3328 = 2^8 * 13, so 512 does not divide q - 1: no 512th root exists. ML-KEM uses the 256th root 17 and 128 quadratic factors.&quot;&quot;&quot;
+    try:
+        l30.find_psi(3329, 256)
+    except ValueError:
+        return True
+    return False
 
 
 if __name__ == &quot;__main__&quot;:

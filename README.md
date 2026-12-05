@@ -10,21 +10,21 @@ The course is thirteen modules under [`modules/`](modules/). Each has a README (
 
 | # | Module | Status |
 | --- | --- | --- |
-| 01 | [Mathematical Foundations](modules/01-mathematical-foundations/) | Complete (core); expansion planned |
+| 01 | [Mathematical Foundations](modules/01-mathematical-foundations/) | Complete |
 | 02 | [Classical Cryptography](modules/02-classical-cryptography/) | Complete |
-| 03 | [Learning With Errors](modules/03-learning-with-errors/) | Complete (core); expansion planned |
+| 03 | [Learning With Errors](modules/03-learning-with-errors/) | Complete |
 | 04 | [Computer Representation and Arithmetic](modules/04-computer-representation-and-arithmetic/) | Complete |
-| 05 | [Lattice Foundations](modules/05-lattice-foundations/) | Partial: introduction written; geometry labs planned |
+| 05 | [Lattice Foundations](modules/05-lattice-foundations/) | Complete |
 | 06 | [Polynomial Arithmetic](modules/06-polynomial-arithmetic/) | Complete |
-| 07 | [Ring-LWE](modules/07-ring-lwe/) | Partial: comparison chapter written; standalone scheme planned |
+| 07 | [Ring-LWE](modules/07-ring-lwe/) | Complete |
 | 08 | [Module-LWE](modules/08-module-lwe/) | Complete (toy scheme); expansion planned |
-| 09 | [Number Theoretic Transform](modules/09-number-theoretic-transform/) | Partial: chapter written; standalone labs planned |
+| 09 | [Number Theoretic Transform](modules/09-number-theoretic-transform/) | Complete |
 | 10 | [ML-KEM](modules/10-ml-kem/) | Complete |
 | 11 | [Post-Quantum Digital Signatures](modules/11-post-quantum-digital-signatures/) | Complete |
 | 12 | [PQC Protocol Integration](modules/12-pqc-protocol-integration/) | Complete |
 | 13 | [Cryptographic Security and Implementation](modules/13-cryptographic-security-and-implementation/) | Complete |
 
-Suggested order: 1 to 13 as numbered. Modules 5, 7 and 9 are partial, with their standalone labs still to come. Short routes for network architects and engineers are on the [learning paths](https://pqc.bartiklabs.com/paths/) page.
+Suggested order: 1 to 13 as numbered. All thirteen modules are written. Short routes for network architects and engineers are on the [learning paths](https://pqc.bartiklabs.com/paths/) page.
 
 Teaching rules used throughout: why before how; intuition before notation; small numbers you can check by hand, with intermediate steps shown; one set of variable names; educational code clearly marked as not standardized and not for production.
 

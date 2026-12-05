@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 28: Good and bad bases of a lattice, Babai rounding, and Gauss reduction | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li><li><a href="/labs/lab23-lll-and-lwe-attack.html"><span>23</span>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li><li><a href="/labs/lab24-timing-side-channel.html"><span>24</span>A timing side channel, simulated, and the constant-time fix</a></li><li><a href="/labs/lab25-acvp-known-answer-tests.html"><span>25</span>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li><li><a href="/labs/lab26-primes-inverses-exponentiation.html"><span>26</span>Primes, the extended Euclidean algorithm, and fast modular exponentiation</a></li><li><a href="/labs/lab27-lpn-and-noise-margins.html"><span>27</span>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></li><li><a href="/labs/lab28-good-and-bad-bases.html" aria-current=page><span>28</span>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</a></li><li><a href="/labs/lab29-ring-lwe-toy.html"><span>29</span>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></li><li><a href="/labs/lab30-ntt-from-scratch.html"><span>30</span>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</a></li></ol></aside><main class="prose"><p class="kicker">Lab 28 of 30</p><h1>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. Two-dimensional toy lattices. Not for production. Run: python3 lab28_good_and_bad_bases.py</div><h2>Learning objectives</h2><ul>
+<li>See that one lattice has many bases, some short and nearly orthogonal, some long and skewed.</li>
+<li>Measure basis quality with the Hadamard ratio.</li>
+<li>Solve the closest-vector problem by Babai rounding, and watch it work with a good basis and fail with a bad one.</li>
+<li>Turn a bad basis into a good one with Gauss (Lagrange) reduction, and find the shortest vector.</li>
+</ul><h2>Mathematical background</h2><p>A lattice is all integer combinations of basis vectors b1, b2. Replacing the basis by U * B, where
+U is an integer matrix with determinant +1 or -1 (unimodular), gives the same lattice.
+The Hadamard ratio is sqrt(|det B| / (|b1| |b2|)) in two dimensions. It is 1 for an orthogonal
+basis and near 0 for a skewed one.
+Babai rounding: to find a lattice point near a target t, write t = c1 b1 + c2 b2 with real c,
+round each c to the nearest integer, and return that combination. It is correct when the
+error t - v lies inside the box spanned by the basis vectors scaled by 1/2, which a short,
+nearly orthogonal basis makes large and a skewed basis makes thin.
+Gauss reduction repeatedly subtracts the best integer multiple of the shorter vector from the longer, and swaps.
+In high dimension, finding a good basis from a bad one is the hard problem lattice cryptography relies on;
+in two dimensions it is easy, so this lab shows the idea and not the difficulty.</p><h2>Run it</h2><p>Part of <a href="/modules/05-lattice-foundations/">05-lattice-foundations</a>.</p><pre><code>cd modules/05-lattice-foundations/labs
+python3 lab28_good_and_bad_bases.py</code></pre><h2>Expected output</h2><pre><code>good basis: [[7, 1], [-1, 6]]  det = 43
+bad basis : [[32, 23], [45, 31]]  det = -43 (same lattice: |det| equal and U unimodular)
+Hadamard ratio good = 1.000, bad = 0.141
+closest vector with noise up to 2.5 per coordinate, 2000 trials:
+  Babai with the good basis finds the right point 100.0% of the time
+  Babai with the bad basis  finds the right point 19.7% of the time
+Gauss reduction of the bad basis: [[-1, 6], [-7, -1]] after 3 steps; Hadamard ratio 1.000
+shortest nonzero vector by brute force: [1, -6], length 6.083; first reduced vector: [-1, 6], length 6.083
+Babai with the Gauss-reduced basis: 100.0%</code></pre><h2>Code</h2><pre><code>import math
+import random
+from fractions import Fraction
+
+GOOD = [[7, 1], [-1, 6]]
+U = [[5, 3], [7, 4]]  # determinant 5*4 - 3*7 = -1, so unimodular
+
+
+def matmul(A, B):
+    return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+
+def det2(B):
+    return B[0][0] * B[1][1] - B[0][1] * B[1][0]
+
+
+def norm(v):
+    return math.hypot(*v)
+
+
+def hadamard_ratio(B):
+    return math.sqrt(abs(det2(B)) / (norm(B[0]) * norm(B[1])))
+
+
+def babai_round(B, t):
+    &quot;&quot;&quot;Return the lattice point found by rounding the coordinates of t in basis B (rows).&quot;&quot;&quot;
+    d = Fraction(det2(B))
+    # solve c1*b1 + c2*b2 = t by Cramer&#x27;s rule
+    c1 = Fraction(t[0] * B[1][1] - t[1] * B[1][0]) / d
+    c2 = Fraction(B[0][0] * t[1] - B[0][1] * t[0]) / d
+    r1, r2 = round(c1), round(c2)
+    return [r1 * B[0][0] + r2 * B[1][0], r1 * B[0][1] + r2 * B[1][1]]
+
+
+def gauss_reduce(B):
+    &quot;&quot;&quot;Return (reduced basis, number of steps).&quot;&quot;&quot;
+    u, v = list(B[0]), list(B[1])
+    steps = 0
+    while True:
+        if norm(u) &gt; norm(v):
+            u, v = v, u
+        m = round((u[0] * v[0] + u[1] * v[1]) / (u[0] ** 2 + u[1] ** 2))
+        if m == 0:
+            return [u, v], steps
+        v = [v[0] - m * u[0], v[1] - m * u[1]]
+        steps += 1
+
+
+def shortest_vector_bruteforce(B, bound=40):
+    best = None
+    for a in range(-bound, bound + 1):
+        for b in range(-bound, bound + 1):
+            if a == 0 and b == 0:
+                continue
+            v = [a * B[0][0] + b * B[1][0], a * B[0][1] + b * B[1][1]]
+            if best is None or norm(v) &lt; norm(best):
+                best = v
+    return best
+
+
+def main() -&gt; None:
+    bad = matmul(U, GOOD)
+    print(&quot;good basis:&quot;, GOOD, &quot; det =&quot;, det2(GOOD))
+    print(&quot;bad basis :&quot;, bad, &quot; det =&quot;, det2(bad), &quot;(same lattice: |det| equal and U unimodular)&quot;)
+    print(f&quot;Hadamard ratio good = {hadamard_ratio(GOOD):.3f}, bad = {hadamard_ratio(bad):.3f}&quot;)
+    rng = random.Random(28)
+    trials, ok_good, ok_bad = 2000, 0, 0
+    for _ in range(trials):
+        a, b = rng.randint(-20, 20), rng.randint(-20, 20)
+        v = [a * GOOD[0][0] + b * GOOD[1][0], a * GOOD[0][1] + b * GOOD[1][1]]
+        t = [v[0] + rng.uniform(-2.5, 2.5), v[1] + rng.uniform(-2.5, 2.5)]
+        ok_good += babai_round(GOOD, [Fraction(t[0]), Fraction(t[1])]) == v
+        ok_bad += babai_round(bad, [Fraction(t[0]), Fraction(t[1])]) == v
+    print(f&quot;closest vector with noise up to 2.5 per coordinate, {trials} trials:&quot;)
+    print(f&quot;  Babai with the good basis finds the right point {ok_good / trials:.1%} of the time&quot;)
+    print(f&quot;  Babai with the bad basis  finds the right point {ok_bad / trials:.1%} of the time&quot;)
+    red, steps = gauss_reduce(bad)
+    print(f&quot;Gauss reduction of the bad basis: {red} after {steps} steps; Hadamard ratio {hadamard_ratio(red):.3f}&quot;)
+    sv = shortest_vector_bruteforce(GOOD)
+    print(f&quot;shortest nonzero vector by brute force: {sv}, length {norm(sv):.3f}; first reduced vector: {red[0]}, length {norm(red[0]):.3f}&quot;)
+    ok_red = 0
+    rng = random.Random(28)
+    for _ in range(trials):
+        a, b = rng.randint(-20, 20), rng.randint(-20, 20)
+        v = [a * GOOD[0][0] + b * GOOD[1][0], a * GOOD[0][1] + b * GOOD[1][1]]
+        t = [v[0] + rng.uniform(-2.5, 2.5), v[1] + rng.uniform(-2.5, 2.5)]
+        ok_red += babai_round(red, [Fraction(t[0]), Fraction(t[1])]) == v
+    print(f&quot;Babai with the Gauss-reduced basis: {ok_red / trials:.1%}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change U to another unimodular matrix with larger entries. How does the Hadamard ratio of the bad basis change?</li>
+<li>Add noise of size 6 instead of 2.5 in main(). How often does Babai rounding succeed with the good basis?</li>
+<li>Why is knowing the good basis like holding a trapdoor, and what does an attacker with only the bad basis face?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/05-lattice-foundations/labs/lab28_good_and_bad_bases.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab27-lpn-and-noise-margins.html"><small>Previous</small>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a><a class="pn r" href="/labs/lab29-ring-lwe-toy.html"><small>Next</small>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
