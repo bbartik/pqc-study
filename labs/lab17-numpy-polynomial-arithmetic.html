@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 17: Polynomial arithmetic in NumPy, and the dtype trap | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html" aria-current=page><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li></ol></aside><main class="prose"><p class="kicker">Lab 17 of 18</p><h1>Polynomial arithmetic in NumPy, and the dtype trap</h1><div class="warn">EDUCATIONAL ONLY. Needs NumPy (pip install numpy). Not constant-time, not for production. Run: python3 lab17_numpy_polynomial_arithmetic.py</div><h2>Learning objectives</h2><ul>
+<li>Store polynomial coefficients as NumPy arrays and add them with one vector operation.</li>
+<li>Multiply in Z_q[x]/(x^n + 1) with NumPy and check it against the pure-Python schoolbook method.</li>
+<li>Watch an int16 array silently overflow, and fix it by choosing the dtype from a bound.</li>
+<li>Compare the two implementations on the same fixed-seed inputs.</li>
+</ul><h2>Mathematical background</h2><p>A polynomial a_0 + a_1 x + ... + a_(n-1) x^(n-1) is the array [a_0, ..., a_(n-1)].
+Ordinary multiplication is a convolution, with 2n - 1 coefficients. Reducing modulo
+x^n + 1 uses x^n = -1: coefficient k &gt;= n folds onto k - n with its sign flipped.
+NumPy arrays have a fixed dtype and do NOT raise on overflow for integer arrays; they wrap.
+So every intermediate must be wide enough: n * (q-1)^2 &lt; 2^63 holds for n = 256, q = 3329,
+but not for int16 or int32 when coefficients are plain residues.</p><h2>Run it</h2><p>Part of <a href="/modules/04-computer-representation-and-arithmetic/">04-computer-representation-and-arithmetic</a>.</p><pre><code>cd modules/04-computer-representation-and-arithmetic/labs
+python3 lab17_numpy_polynomial_arithmetic.py</code></pre><h2>Expected output</h2><pre><code>a = [1480, 1921, 1968, 1167, 1707, 928, 1829, 23]
+b = [1677, 2693, 2912, 1060, 974, 2600, 911, 41]
+schoolbook   : [1584, 538, 860, 1129, 739, 3167, 2317, 2821]
+numpy int64  : [1584, 538, 860, 1129, 739, 3167, 2317, 2821]
+agree        : True
+numpy int16  : [994, 2961, 1667, 163, 1703, 1432, 2197, 2977]
+agree        : False (int16 wrapped silently, no error was raised)
+a + b mod q  : [3157, 1285, 1551, 2227, 2681, 199, 2740, 64]
+n = 256 int64 matches schoolbook: True
+n = 256 int32 matches schoolbook: True
+worst case (all coefficients q-1), n = 256, int32 matches schoolbook: False
+worst case, int64 matches schoolbook: True
+largest possible convolution term, n = 256: 2835349504  int64 max: 9223372036854775807</code></pre><h2>Code</h2><pre><code>import random
+
+import numpy as np
+
+Q, N = 3329, 8
+DTYPE_BAD = np.int16
+
+
+def poly_mul_schoolbook(a, b, q=Q):
+    &quot;&quot;&quot;Pure Python reference: O(n^2) products, folding x^n = -1.&quot;&quot;&quot;
+    n = len(a)
+    out = [0] * n
+    for i in range(n):
+        for j in range(n):
+            k = i + j
+            if k &lt; n:
+                out[k] = (out[k] + a[i] * b[j]) % q
+            else:
+                out[k - n] = (out[k - n] - a[i] * b[j]) % q
+    return out
+
+
+def poly_mul_numpy(a, b, q=Q, dtype=np.int64):
+    &quot;&quot;&quot;Convolve, then fold the top half onto the bottom with a sign flip, then reduce mod q.&quot;&quot;&quot;
+    a = np.asarray(a, dtype=dtype)
+    b = np.asarray(b, dtype=dtype)
+    n = len(a)
+    full = np.convolve(a, b)  # 2n - 1 coefficients, in the same dtype
+    out = np.zeros(n, dtype=dtype)
+    out[:] = full[:n]
+    out[: n - 1] -= full[n:]
+    return np.mod(out, q).astype(np.int64)
+
+
+def main() -&gt; None:
+    rng = random.Random(16)
+    a = [rng.randrange(Q) for _ in range(N)]
+    b = [rng.randrange(Q) for _ in range(N)]
+    print(&quot;a =&quot;, a)
+    print(&quot;b =&quot;, b)
+    s = poly_mul_schoolbook(a, b)
+    print(&quot;schoolbook   :&quot;, s)
+    print(&quot;numpy int64  :&quot;, poly_mul_numpy(a, b).tolist())
+    print(&quot;agree        :&quot;, s == poly_mul_numpy(a, b).tolist())
+    bad = poly_mul_numpy(a, b, dtype=DTYPE_BAD)
+    print(&quot;numpy int16  :&quot;, bad.tolist())
+    print(&quot;agree        :&quot;, s == bad.tolist(), &quot;(int16 wrapped silently, no error was raised)&quot;)
+    add = np.mod(np.asarray(a) + np.asarray(b), Q)
+    print(&quot;a + b mod q  :&quot;, add.tolist())
+    big = 256
+    a2 = [rng.randrange(Q) for _ in range(big)]
+    b2 = [rng.randrange(Q) for _ in range(big)]
+    print(&quot;n = 256 int64 matches schoolbook:&quot;, poly_mul_numpy(a2, b2).tolist() == poly_mul_schoolbook(a2, b2))
+    print(&quot;n = 256 int32 matches schoolbook:&quot;, poly_mul_numpy(a2, b2, dtype=np.int32).tolist() == poly_mul_schoolbook(a2, b2))
+    worst = [Q - 1] * big
+    print(&quot;worst case (all coefficients q-1), n = 256, int32 matches schoolbook:&quot;,
+          poly_mul_numpy(worst, worst, dtype=np.int32).tolist() == poly_mul_schoolbook(worst, worst))
+    print(&quot;worst case, int64 matches schoolbook:&quot;, poly_mul_numpy(worst, worst).tolist() == poly_mul_schoolbook(worst, worst))
+    print(&quot;largest possible convolution term, n = 256:&quot;, 256 * (Q - 1) ** 2, &quot; int64 max:&quot;, np.iinfo(np.int64).max)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Random inputs with n = 256 usually fit int32, yet the all-(q-1) input does not. Why is a test on
+   random data not enough to prove an implementation safe? (Use the bound from lab 16.)</li>
+<li>Make the inputs centered (-q/2, q/2]. How much smaller is the largest intermediate value?</li>
+<li>Time poly_mul_numpy against poly_mul_schoolbook for n = 256. What is the speed ratio, and why?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/04-computer-representation-and-arithmetic/labs/lab17_numpy_polynomial_arithmetic.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab16-integer-overflow.html"><small>Previous</small>Fixed-width integers and overflow, with the numbers ML-KEM uses</a><a class="pn r" href="/labs/lab18-limbs-reduction-packing.html"><small>Next</small>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

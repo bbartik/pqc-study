@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big integers and limbs: RSA versus lattices (Computer Representation and Arithmetic) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Computer Representation and Arithmetic</a><ol><li><a href="/modules/04-computer-representation-and-arithmetic/index.html"><span>1</span>Overview</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/references.html"><span>5</span>References</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-01-integers-in-hardware.html"><span>6</span>Integers in hardware: words, overflow and two moduli</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-02-numpy-and-dtypes.html"><span>7</span>NumPy, dtypes and the silent overflow</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-03-big-integers-and-limbs.html" aria-current=page><span>8</span>Big integers and limbs: RSA versus lattices</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-04-reduction-and-packing.html"><span>9</span>Modular reduction without division, and packing coefficients into bytes</a></li></ol></aside><main class="prose"><p class="kicker">Module 4 · Complete</p><h1 id="big-integers-and-limbs-rsa-versus-lattices">Big integers and limbs: RSA versus lattices</h1>
+<p><strong>Why this chapter.</strong> Classical and post-quantum cryptography do arithmetic on very different shapes of number. Seeing the difference explains why ML-KEM is fast on small devices and why its performance problems are different from RSA's.</p>
+<h2 id="rsa-one-huge-number">RSA: one huge number</h2>
+<p>An RSA modulus is about 2048 bits. No machine word holds that, so software stores it as <strong>limbs</strong>: digits in base 2^32 (or 2^64), the way you write 1,234 as digits in base 10. Multiplication is the schoolbook method you learned, with limbs as digits and carries between them:</p>
+<ul>
+<li>two k-limb numbers need k² word products;</li>
+<li>every product can carry into the next limb;</li>
+<li>the cost grows with the square of the key length.</li>
+</ul>
+<p><a href="/labs/lab18-limbs-reduction-packing.html">Lab 18</a> multiplies two 2048-bit numbers as 64 limbs each (4,096 word products) and checks the answer against Python's own integers.</p>
+<h2 id="ml-kem-many-tiny-numbers">ML-KEM: many tiny numbers</h2>
+<p>An ML-KEM polynomial is 256 separate coefficients, each below 3329, each fitting a 16-bit word. Nothing carries between coefficients. Addition is an independent add per slot, which suits SIMD vector instructions: add 16 coefficients in one instruction.</p>
+<p>The cost moved. After each multiplication you must reduce modulo q (next chapter), and polynomial multiplication needs n² coefficient products unless you use the NTT (module 9).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RSA-2048</th>
+<th>ML-KEM-768</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic object</td>
+<td>one 2048-bit number</td>
+<td>3 × 256 coefficients, each ≤ 12 bits</td>
+</tr>
+<tr>
+<td>Carries between words</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Dominant operation</td>
+<td>big-number multiply and modular exponentiation</td>
+<td>polynomial multiply, reduction, hashing</td>
+</tr>
+<tr>
+<td>Natural parallelism</td>
+<td>limited</td>
+<td>across coefficients</td>
+</tr>
+</tbody>
+</table>
+<p>This is a conceptual contrast, not a benchmark: speed depends on the implementation and the hardware, and this repository does not claim a ratio.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The limb routine in the lab is the textbook method. It is not constant-time and not what a cryptographic library ships.</p><div class="pnrow"><a class="pn" href="/modules/04-computer-representation-and-arithmetic/ch-02-numpy-and-dtypes.html"><small>Previous</small>NumPy, dtypes and the silent overflow</a><a class="pn r" href="/modules/04-computer-representation-and-arithmetic/ch-04-reduction-and-packing.html"><small>Next</small>Modular reduction without division, and packing coefficients into bytes</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

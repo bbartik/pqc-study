@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modular reduction without division, and packing coefficients into bytes (Computer Representation and Arithmetic) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Computer Representation and Arithmetic</a><ol><li><a href="/modules/04-computer-representation-and-arithmetic/index.html"><span>1</span>Overview</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/references.html"><span>5</span>References</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-01-integers-in-hardware.html"><span>6</span>Integers in hardware: words, overflow and two moduli</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-02-numpy-and-dtypes.html"><span>7</span>NumPy, dtypes and the silent overflow</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-03-big-integers-and-limbs.html"><span>8</span>Big integers and limbs: RSA versus lattices</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-04-reduction-and-packing.html" aria-current=page><span>9</span>Modular reduction without division, and packing coefficients into bytes</a></li></ol></aside><main class="prose"><p class="kicker">Module 4 · Complete</p><h1 id="modular-reduction-without-division-and-packing-coefficients-into-bytes">Modular reduction without division, and packing coefficients into bytes</h1>
+<p><strong>Why this chapter.</strong> After every multiplication you must bring the result back below q. The obvious <code>x % q</code> uses a division instruction, which is slow and on some hardware takes a time that depends on the value. Two classic tricks avoid it. The second half shows how coefficients become the bytes you actually send.</p>
+<h2 id="idea-replace-division-by-multiplication-and-a-shift">Idea: replace division by multiplication and a shift</h2>
+<p>Dividing by q is the same as multiplying by 1/q. Pick a large power of two, 2^26, and a whole number v ≈ 2^26 / q. Then multiplying by v and shifting right by 26 estimates the quotient without dividing.</p>
+<p><strong>Barrett reduction</strong> for q = 3329 uses v = round(2^26 / 3329) = 20159:</p>
+<p>t = a − ((v · a + 2^25) &gt;&gt; 26) · q</p>
+<p>t is congruent to a modulo q and lands in a small centered range. <a href="/labs/lab18-limbs-reduction-packing.html">Lab 18</a> checks every 16-bit input and prints the range it returns (−1664 to 1664) and that no residue is wrong.</p>
+<p>Small hand example: a = 10,000. v · a = 201,590,000. Add 2^25 = 33,554,432 to get 235,144,432. Shift right 26 (divide by 67,108,864 and drop the fraction) gives 3. Then t = 10,000 − 3 · 3329 = 13, and 10,000 mod 3329 is 13.</p>
+<h2 id="montgomery-reduction">Montgomery reduction</h2>
+<p>Montgomery keeps numbers in a scaled form, x·R mod q with R = 2^16, so that reduction needs only a multiplication, a mask and a shift. With q′ = −q⁻¹ mod R (3327 here, computed in the lab):</p>
+<p>REDC(T) = (T + ((T · q′) mod R) · q) / R ≡ T · R⁻¹ (mod q)</p>
+<p>The division by R is exact and is a shift. The price is converting in and out of the scaled form. ML-KEM's NTT code uses these ideas; the lab verifies REDC against the definition.</p>
+<h2 id="packing-from-coefficients-to-bytes">Packing: from coefficients to bytes</h2>
+<p>An ML-KEM public key sends polynomial coefficients as bytes. Each coefficient is below 4096, so it needs 12 bits. Two coefficients make 24 bits, which is exactly 3 bytes. <strong>ByteEncode₁₂</strong> packs them little-endian:</p>
+<p>256 coefficients × 12 bits ÷ 8 = <strong>384 bytes</strong> per polynomial.</p>
+<p>ML-KEM-768 has k = 3, so the encoded vector t is 3 × 384 = 1152 bytes, plus the 32-byte seed ρ: <strong>1184 bytes</strong>, which is the public-key size in FIPS 203 (check it against the standard). The lab packs, unpacks and round-trips 256 random coefficients.</p>
+<h2 id="compression-is-a-different-step">Compression is a different step</h2>
+<p>Ciphertext compression (module 10) <em>rounds</em> coefficients to fewer bits (du and dv bits) and loses information on purpose. Packing is lossless. Do not confuse them.</p>
+<h2 id="decoding-must-reject-bad-input">Decoding must reject bad input</h2>
+<p>A decoder receives untrusted bytes. The lab's <code>unpack12</code> rejects a length that is not a multiple of 3, and <code>pack12</code> rejects a value of 4096 or more. FIPS 203 also requires checking that decoded public-key coefficients are below q (the "modulus check"); see module 10 and the standard for the exact test.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>These routines show the idea. Reference implementations choose constants and ranges carefully and are checked against known-answer tests (module 13, planned).</p><div class="pnrow"><a class="pn" href="/modules/04-computer-representation-and-arithmetic/ch-03-big-integers-and-limbs.html"><small>Previous</small>Big integers and limbs: RSA versus lattices</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
