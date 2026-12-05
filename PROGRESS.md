@@ -5,7 +5,7 @@ Curriculum restructure to thirteen modules. Status as of 4 December 2026.
 | Module | README | Chapters | Labs | Exercises | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 01 Mathematical Foundations | done | 4 | 1 to 3 | from labs | Planned additions: primes, modular inverses, modular exponentiation |
-| 02 Classical Cryptography | planned | none | none | none | RSA, DH, ECC, Shor |
+| 02 Classical Cryptography | done | 4 | 19 to 22 | from labs | DH, RSA, toy elliptic curve, order finding (classical simulation only) |
 | 03 Learning With Errors | done | 5 | 4 to 8 | from labs | Planned additions: LPN, PAM4 and quantization analogies |
 | 04 Computer Representation and Arithmetic | done | 4 | 16 to 18 | from labs | NumPy added; `requirements.txt` |
 | 05 Lattice Foundations | done | 1 | none | none | Planned: good and bad bases, SVP/CVP labs |

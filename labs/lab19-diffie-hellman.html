@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 19: Diffie-Hellman key exchange and the discrete logarithm, on toy numbers | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html" aria-current=page><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li></ol></aside><main class="prose"><p class="kicker">Lab 19 of 22</p><h1>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</h1><div class="warn">EDUCATIONAL AND INSECURE. Standard library only. Tiny parameters, no authentication. Not for production. Run: python3 lab19_diffie_hellman.py</div><h2>Learning objectives</h2><ul>
+<li>Run a complete Diffie-Hellman exchange by hand-sized numbers and see both sides agree.</li>
+<li>Name what an eavesdropper sees and what she must compute (the discrete logarithm).</li>
+<li>Solve a small discrete log by brute force and by baby-step giant-step, and compare the work.</li>
+<li>See why key size, not cleverness, is what protects real parameters.</li>
+</ul><h2>Mathematical background</h2><p>Pick a prime p and a generator g. Alice picks a secret a and sends A = g^a mod p.
+Bob picks b and sends B = g^b mod p. Each computes the same value:
+B^a = g^(ab) = A^b (mod p). An eavesdropper sees p, g, A, B. Recovering a from A is the
+discrete logarithm problem (DLP). Brute force tries a = 1, 2, 3, ... and costs about p steps.
+Baby-step giant-step (BSGS) trades memory for time and needs about sqrt(p) steps.
+Neither helps once p has thousands of bits. Shor's algorithm (module 2, chapter 4) solves
+the DLP in polynomial time on a large quantum computer, which is why DH is replaced.
+This exchange is unauthenticated: a man in the middle can substitute both values.</p><h2>Run it</h2><p>Part of <a href="/modules/02-classical-cryptography/">02-classical-cryptography</a>.</p><pre><code>cd modules/02-classical-cryptography/labs
+python3 lab19_diffie_hellman.py</code></pre><h2>Expected output</h2><pre><code>p = 23, g = 5, generator check: True
+Alice secret a = 6  sends A = g^a = 8
+Bob   secret b = 15  sends B = g^b = 19
+Alice computes B^a = 2;  Bob computes A^b = 2
+eavesdropper must solve g^x = A: (6, 7)
+p = 1000003, g = 2, hidden exponent 765431
+brute force found 765431 in 765432 steps; BSGS found 765431 in 1766 steps
+both correct: True
+a 2048-bit p would need about 2^2048 brute-force steps or 2^1024 BSGS steps on a classical machine
+man in the middle: Alice&#x27;s key = 9 = Mallory-Alice key 9; Bob&#x27;s key = 10 = Mallory-Bob key 10</code></pre><h2>Code</h2><pre><code>import math
+
+
+def find_generator(p: int) -&gt; int:
+    &quot;&quot;&quot;Smallest g whose powers hit every nonzero residue mod prime p.&quot;&quot;&quot;
+    factors = [f for f in range(2, p) if (p - 1) % f == 0 and all(f % d for d in range(2, int(f ** 0.5) + 1))]
+    for g in range(2, p):
+        if all(pow(g, (p - 1) // f, p) != 1 for f in factors):
+            return g
+    raise ValueError(&quot;no generator&quot;)
+
+
+def brute_force_dlog(g: int, A: int, p: int):
+    &quot;&quot;&quot;Return (exponent, steps).&quot;&quot;&quot;
+    x, steps = 1, 0
+    for a in range(p):
+        steps += 1
+        if x == A:
+            return a, steps
+        x = x * g % p
+    raise ValueError(&quot;no solution&quot;)
+
+
+def bsgs(g: int, A: int, p: int):
+    &quot;&quot;&quot;Baby-step giant-step. Return (exponent, table_size + giant_steps).&quot;&quot;&quot;
+    m = math.isqrt(p - 1) + 1
+    table, x = {}, 1
+    for j in range(m):
+        table.setdefault(x, j)
+        x = x * g % p
+    factor = pow(g, -m, p)
+    y, steps = A, m
+    for i in range(m):
+        steps += 1
+        if y in table:
+            return i * m + table[y], steps
+        y = y * factor % p
+    raise ValueError(&quot;no solution&quot;)
+
+
+def main() -&gt; None:
+    p, g, a, b = 23, 5, 6, 15
+    A, B = pow(g, a, p), pow(g, b, p)
+    print(f&quot;p = {p}, g = {g}, generator check: {find_generator(p) == 5}&quot;)
+    print(f&quot;Alice secret a = {a}  sends A = g^a = {A}&quot;)
+    print(f&quot;Bob   secret b = {b}  sends B = g^b = {B}&quot;)
+    print(f&quot;Alice computes B^a = {pow(B, a, p)};  Bob computes A^b = {pow(A, b, p)}&quot;)
+    print(&quot;eavesdropper must solve g^x = A:&quot;, brute_force_dlog(g, A, p))
+    p2 = 1000003
+    g2 = find_generator(p2)
+    a2 = 765431
+    A2 = pow(g2, a2, p2)
+    e1, s1 = brute_force_dlog(g2, A2, p2)
+    e2, s2 = bsgs(g2, A2, p2)
+    print(f&quot;p = {p2}, g = {g2}, hidden exponent {a2}&quot;)
+    print(f&quot;brute force found {e1} in {s1} steps; BSGS found {e2} in {s2} steps&quot;)
+    print(f&quot;both correct: {pow(g2, e1, p2) == A2 and pow(g2, e2, p2) == A2}&quot;)
+    print(&quot;a 2048-bit p would need about 2^2048 brute-force steps or 2^1024 BSGS steps on a classical machine&quot;)
+    # man in the middle
+    m = 9  # attacker secret
+    M = pow(g, m, p)
+    print(f&quot;man in the middle: Alice&#x27;s key = {pow(M, a, p)} = Mallory-Alice key {pow(A, m, p)}; Bob&#x27;s key = {pow(M, b, p)} = Mallory-Bob key {pow(B, m, p)}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change a and b. Check that both sides still agree.</li>
+<li>Use p = 1009 and a generator found by find_generator. How many steps does brute force take on average?</li>
+<li>Run the exchange with an active attacker who replaces A and B with her own values. Who shares a key with whom?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/02-classical-cryptography/labs/lab19_diffie_hellman.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab18-limbs-reduction-packing.html"><small>Previous</small>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a><a class="pn r" href="/labs/lab20-textbook-rsa.html"><small>Next</small>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSA (Classical Cryptography) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html"><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html" aria-current=page><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="rsa">RSA</h1>
+<p><strong>Why this chapter.</strong> RSA is the other classical building block: it gives encryption and signatures from one idea, and it is the first thing Shor's algorithm breaks. Seeing the full mechanism with small numbers shows exactly which step quantum computers attack.</p>
+<h2 id="intuition-a-lock-anyone-can-close">Intuition: a lock anyone can close</h2>
+<p>Multiplying two primes is easy. Un-multiplying their product, <strong>factoring</strong>, is believed hard for large numbers. RSA builds a padlock anyone can snap shut (the public key) but only the person who knows the factors can open (the private key).</p>
+<h2 id="the-algorithm-with-small-numbers">The algorithm, with small numbers</h2>
+<ol>
+<li>Choose primes p = 61 and q = 53. Then <strong>n = pq = 3233</strong>.</li>
+<li>Compute φ = (p − 1)(q − 1) = 60 · 52 = <strong>3120</strong>.</li>
+<li>Choose e coprime to φ: <strong>e = 17</strong>.</li>
+<li>Compute d with e·d ≡ 1 (mod φ): <strong>d = 2753</strong> (17 · 2753 = 46,801 = 15 · 3120 + 1).</li>
+</ol>
+<p>Public key (3233, 17). Private key 2753.</p>
+<p>Encrypt m = 65: c = 65¹⁷ mod 3233 = <strong>2790</strong>. Decrypt: 2790²⁷⁵³ mod 3233 = <strong>65</strong>.</p>
+<p><strong>Why it works.</strong> e·d = 1 + kφ, and Euler's theorem says m^φ ≡ 1 modulo n for m coprime to n, so m^(ed) = m · (m^φ)^k ≡ m.</p>
+<p><strong>Why factoring breaks it.</strong> Anyone who knows p and q computes φ and then d = e⁻¹ mod φ. <a href="/labs/lab20-textbook-rsa.html">Lab 20</a> does this from the factor 53. It also factors two larger toy moduli: trial division needs about √n steps, Pollard's rho about n^(1/4). Both are hopeless against a 2048-bit modulus; the best known classical algorithms are sub-exponential, not polynomial.</p>
+<h2 id="textbook-rsa-is-not-rsa-as-used">Textbook RSA is not RSA as used</h2>
+<p>The lab uses unpadded RSA to show two defects:</p>
+<ul>
+<li><strong>Deterministic.</strong> Encrypting 65 twice gives 2790 twice, so an observer can see repeated messages.</li>
+<li><strong>Malleable.</strong> Multiply a ciphertext by 2¹⁷ and it decrypts to 2m. An attacker can change a message without knowing it.</li>
+</ul>
+<p>Deployed RSA uses randomized padding schemes (OAEP for encryption, PSS for signatures) and large keys. The point of this chapter is the number theory, not a recipe.</p>
+<h2 id="signatures">Signatures</h2>
+<p>Signing runs the same exponentiation the other way: signature = hash^d mod n, verified by raising to e. Module 11 covers the post-quantum signature designs that replace this.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>Tiny keys, no padding, not constant-time. Never use code like this to protect data.</p><div class="pnrow"><a class="pn" href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><small>Previous</small>The key-exchange problem and Diffie-Hellman</a><a class="pn r" href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><small>Next</small>Elliptic curves, at a conceptual level</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

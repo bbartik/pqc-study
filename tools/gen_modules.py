@@ -45,10 +45,12 @@ META = {
     done=["You can reduce, add and multiply modulo a small q by hand and say what a residue class is.", "You can multiply a matrix by a vector and explain what each entry is.", "You can solve a small linear system mod p and explain why a few small errors break the method.", "Labs 1 to 3 run and you can change their parameters and predict the result."],
     refs=["kl", "hps"]),
  "02-classical-cryptography": dict(
-    title="Module 2: Classical Cryptography", status="Planned", hours="6 to 8 hours (planned)",
-    why="Post-quantum cryptography replaces specific classical mechanisms. You need to know what RSA, Diffie-Hellman and elliptic curves do, and why Shor's algorithm breaks them, to see what must be replaced and what need not be.",
-    prereq=["Module 1"], concepts=["RSA", "Diffie-Hellman and the discrete logarithm problem", "Elliptic curves at a conceptual level", "Perfect forward secrecy", "Hardness assumptions", "What Shor's algorithm does and does not break"],
-    done=["Planned: to be written."], refs=["dh", "rsa", "shor", "rfc7748", "rfc8017", "kl"]),
+    title="Module 2: Classical Cryptography", status="Complete", hours="6 to 8 hours",
+    why="Post-quantum cryptography replaces specific classical mechanisms. You need to know what Diffie-Hellman, RSA and elliptic curves do, what they assume, and why Shor's algorithm breaks them, to see what must be replaced and what need not be.",
+    prereq=["Module 1 (modular arithmetic, modular inverses)"],
+    concepts=["The key-exchange problem and Diffie-Hellman", "The discrete logarithm problem", "RSA and factoring", "Elliptic curves as another group with the same shape", "Forward secrecy and harvest now, decrypt later", "Period finding: what Shor's algorithm does and does not break"],
+    done=["You can run a Diffie-Hellman exchange with p = 23 by hand and say what the eavesdropper must compute.", "You can generate a toy RSA key, encrypt and decrypt, and say why factoring n breaks it.", "You can add two points on a small elliptic curve and say how ECDH mirrors DH.", "You can turn a known order into a factor of N and say which step Shor's algorithm speeds up.", "You can say which primitives a quantum computer breaks and which it only weakens.", "Labs 19 to 22 run and their tests pass."],
+    refs=["dh", "rsa", "shor", "kl", "hps"]),
  "03-learning-with-errors": dict(
     title="Module 3: Learning With Errors", status="Complete (core); expansion planned", hours="8 to 10 hours",
     why="LWE is the problem underneath ML-KEM and ML-DSA. The module builds a full working LWE encryption scheme with numbers small enough to follow, then shows exactly where the noise helps and where it hurts.",

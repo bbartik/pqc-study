@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 20: Textbook RSA on toy numbers, and why it is not RSA as deployed | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html" aria-current=page><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li></ol></aside><main class="prose"><p class="kicker">Lab 20 of 22</p><h1>Textbook RSA on toy numbers, and why it is not RSA as deployed</h1><div class="warn">EDUCATIONAL AND INSECURE. Standard library only. Tiny keys, no padding. Not for production. Run: python3 lab20_textbook_rsa.py</div><h2>Learning objectives</h2><ul>
+<li>Generate an RSA key pair from two small primes and encrypt and decrypt a number.</li>
+<li>See that the private key follows from the factors of n, so factoring breaks RSA.</li>
+<li>Break a toy modulus by trial division and by Pollard's rho, and see the cost grow with size.</li>
+<li>Show two failures of unpadded RSA: determinism and malleability.</li>
+</ul><h2>Mathematical background</h2><p>Choose primes p, q. n = p<em>q and phi = (p-1)(q-1). Pick e coprime to phi and d = e^(-1) mod phi.
+Public key (n, e), private key d. Encrypt c = m^e mod n. Decrypt m = c^d mod n, because
+e</em>d = 1 + k<em>phi and Euler's theorem gives m^(e</em>d) = m mod n.
+Anyone who factors n gets phi and then d. The best classical factoring methods are
+sub-exponential, not polynomial, so 2048-bit moduli are out of reach; Shor's algorithm
+factors in polynomial time on a large quantum computer.
+Textbook RSA has no randomness, so equal messages give equal ciphertexts, and it is
+malleable: c * s^e mod n decrypts to m * s. Real RSA uses padding such as OAEP (RFC 8017).</p><h2>Run it</h2><p>Part of <a href="/modules/02-classical-cryptography/">02-classical-cryptography</a>.</p><pre><code>cd modules/02-classical-cryptography/labs
+python3 lab20_textbook_rsa.py</code></pre><h2>Expected output</h2><pre><code>p = 61, q = 53, n = 3233, phi = 3120, e = 17, d = 2753
+message 65 -&gt; ciphertext 2790 -&gt; decrypted 65
+same message again -&gt; 2790 (deterministic, so repeats are visible)
+malleability: c * 2^e decrypts to 130 = 65 * 2 mod n = 130
+n = 100160063: trial division found 10007 after 5004 tries; Pollard rho found 10007 after 40 iterations
+n = 1000036000099: trial division found 1000003 after 500002 tries; Pollard rho found 1000033 after 478 iterations
+from the factor 53 we recover phi = 3120 and d = 2753
+rejected: message must be in 0..n-1</code></pre><h2>Code</h2><pre><code>import math
+
+
+def keygen(p: int, q: int, e: int):
+    phi = (p - 1) * (q - 1)
+    if math.gcd(e, phi) != 1:
+        raise ValueError(&quot;e must be coprime to phi&quot;)
+    return (p * q, e), pow(e, -1, phi)
+
+
+def encrypt(m: int, pub) -&gt; int:
+    n, e = pub
+    if not 0 &lt;= m &lt; n:
+        raise ValueError(&quot;message must be in 0..n-1&quot;)
+    return pow(m, e, n)
+
+
+def decrypt(c: int, d: int, n: int) -&gt; int:
+    return pow(c, d, n)
+
+
+def trial_division(n: int):
+    &quot;&quot;&quot;Return (factor, divisions tried).&quot;&quot;&quot;
+    tries = 0
+    f = 2
+    while f * f &lt;= n:
+        tries += 1
+        if n % f == 0:
+            return f, tries
+        f += 1 if f == 2 else 2
+    return n, tries
+
+
+def pollard_rho(n: int):
+    &quot;&quot;&quot;Return (factor, iterations).&quot;&quot;&quot;
+    if n % 2 == 0:
+        return 2, 0
+    for c in range(1, 20):
+        x = y = 2
+        d, it = 1, 0
+        while d == 1:
+            x = (x * x + c) % n
+            y = (y * y + c) % n
+            y = (y * y + c) % n
+            d = math.gcd(abs(x - y), n)
+            it += 1
+        if d != n:
+            return d, it
+    raise ValueError(&quot;no factor found&quot;)
+
+
+def main() -&gt; None:
+    pub, d = keygen(61, 53, 17)
+    n, e = pub
+    print(f&quot;p = 61, q = 53, n = {n}, phi = {60 * 52}, e = {e}, d = {d}&quot;)
+    m = 65
+    c = encrypt(m, pub)
+    print(f&quot;message {m} -&gt; ciphertext {c} -&gt; decrypted {decrypt(c, d, n)}&quot;)
+    print(f&quot;same message again -&gt; {encrypt(m, pub)} (deterministic, so repeats are visible)&quot;)
+    s = 2
+    c2 = c * pow(s, e, n) % n
+    print(f&quot;malleability: c * {s}^e decrypts to {decrypt(c2, d, n)} = {m} * {s} mod n = {m * s % n}&quot;)
+    for p, q in ((10007, 10009), (1000003, 1000033)):
+        N = p * q
+        f1, t1 = trial_division(N)
+        f2, t2 = pollard_rho(N)
+        print(f&quot;n = {N}: trial division found {f1} after {t1} tries; Pollard rho found {f2} after {t2} iterations&quot;)
+    pf, _ = trial_division(n)
+    phi_rec = (pf - 1) * (n // pf - 1)
+    print(f&quot;from the factor {pf} we recover phi = {phi_rec} and d = {pow(e, -1, phi_rec)}&quot;)
+    try:
+        encrypt(n, pub)
+    except ValueError as err:
+        print(&quot;rejected:&quot;, err)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Pick p = 101, q = 113 and e = 3 (check gcd(e, phi) = 1). Compute d, encrypt 42 and decrypt it.</li>
+<li>Use trial_division on a product of two 7-digit primes. How many divisions does it take?</li>
+<li>Why does malleability matter for a protocol that decrypts a session key sent by a client?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/02-classical-cryptography/labs/lab20_textbook_rsa.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab19-diffie-hellman.html"><small>Previous</small>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a><a class="pn r" href="/labs/lab21-elliptic-curve-toy.html"><small>Next</small>A toy elliptic curve group, ECDH and its discrete logarithm</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

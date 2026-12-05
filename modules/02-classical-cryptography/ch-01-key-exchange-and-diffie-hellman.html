@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The key-exchange problem and Diffie-Hellman (Classical Cryptography) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html"><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html" aria-current=page><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html"><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="the-key-exchange-problem-and-diffie-hellman">The key-exchange problem and Diffie-Hellman</h1>
+<p><strong>Why this chapter.</strong> Everything post-quantum cryptography replaces was built to solve one problem: two parties who have never met must agree on a secret over a channel that anyone can read. Knowing exactly what the old solution relied on tells you what the new one must supply.</p>
+<h2 id="the-problem">The problem</h2>
+<p>Alice and Bob want to encrypt with a fast symmetric cipher such as AES. That needs a shared key. If they send the key in the clear, an eavesdropper copies it. Before 1976 the only answer was to meet in person or use a trusted courier.</p>
+<h2 id="intuition-mixing-paint">Intuition: mixing paint</h2>
+<p>Paint is easy to mix and very hard to un-mix. Alice and Bob agree on a public yellow. Each adds a private colour, mixes, and sends the result across the open room. Each then adds their own private colour to what they received. Both end with yellow + Alice's colour + Bob's colour, in the same final shade. The eavesdropper saw only the two mixtures. To get the final shade she would have to un-mix one of them.</p>
+<p>In numbers, "mixing" is raising a number to a power modulo a prime, which is easy, and "un-mixing" is the <strong>discrete logarithm</strong>, which is believed hard.</p>
+<h2 id="the-exchange-with-small-numbers">The exchange, with small numbers</h2>
+<p>Public: prime p = 23 and base g = 5.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Alice</th>
+<th>Bob</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>secret</td>
+<td>a = 6</td>
+<td>b = 15</td>
+</tr>
+<tr>
+<td>send</td>
+<td>A = 5⁶ mod 23 = <strong>8</strong></td>
+<td>B = 5¹⁵ mod 23 = <strong>19</strong></td>
+</tr>
+<tr>
+<td>compute</td>
+<td>B⁶ mod 23 = <strong>2</strong></td>
+<td>A¹⁵ mod 23 = <strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Both reach 2 because (g^b)^a = g^(ab) = (g^a)^b. The eavesdropper sees p, g, 8 and 19. To find 2 she needs a (from 8 = 5^a) or b.</p>
+<h2 id="the-discrete-logarithm-problem">The discrete logarithm problem</h2>
+<p>Given p, g and A = g^a mod p, find a. Raising to a power is fast (square and multiply). Going backwards has no known fast classical method for well-chosen large p. For tiny p you just try every a. <a href="/labs/lab19-diffie-hellman.html">Lab 19</a> does this, and also baby-step giant-step, which needs about √p steps instead of p. For p = 1,000,003 that is 1,766 steps versus 765,432, from the same hidden exponent. Neither approach is useful for real sizes, which is the point of choosing large parameters.</p>
+<h2 id="what-dh-does-not-give-you">What DH does not give you</h2>
+<p>Unauthenticated Diffie-Hellman has no idea who it is talking to. A man in the middle runs one exchange with Alice and another with Bob, and relays. <a href="/labs/lab19-diffie-hellman.html">Lab 19</a> shows both keys. Real protocols add authentication with signatures or certificates, which is why the signature algorithms of module 11 matter as much as the key exchange.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The lab uses tiny numbers and no authentication. Deployed key exchange uses standardized groups or curves, validated libraries and authenticated handshakes.</p><div class="pnrow"><a class="pn" href="/modules/02-classical-cryptography/references.html"><small>Previous</small>References</a><a class="pn r" href="/modules/02-classical-cryptography/ch-02-rsa.html"><small>Next</small>RSA</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

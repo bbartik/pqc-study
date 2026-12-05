@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercises (Classical Cryptography) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html"><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html" aria-current=page><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html"><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="exercises-classical-cryptography">Exercises: Classical Cryptography</h1>
+<p>Taken from the lab docstrings, so each exercise names the lab and code you change. Attempt each before reading the chapters' answers.</p>
+<h2 id="lab-19-diffie-hellman-key-exchange-and-the-discrete-logarithm-on-toy-numbers">Lab 19: Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</h2>
+<ol>
+<li>Change a and b. Check that both sides still agree.</li>
+<li>Use p = 1009 and a generator found by find_generator. How many steps does brute force take on average?</li>
+<li>Run the exchange with an active attacker who replaces A and B with her own values. Who shares a key with whom?</li>
+</ol>
+<h2 id="lab-20-textbook-rsa-on-toy-numbers-and-why-it-is-not-rsa-as-deployed">Lab 20: Textbook RSA on toy numbers, and why it is not RSA as deployed</h2>
+<ol>
+<li>Pick p = 101, q = 113 and e = 3 (check gcd(e, phi) = 1). Compute d, encrypt 42 and decrypt it.</li>
+<li>Use trial_division on a product of two 7-digit primes. How many divisions does it take?</li>
+<li>Why does malleability matter for a protocol that decrypts a session key sent by a client?</li>
+</ol>
+<h2 id="lab-21-a-toy-elliptic-curve-group-ecdh-and-its-discrete-logarithm">Lab 21: A toy elliptic curve group, ECDH and its discrete logarithm</h2>
+<ol>
+<li>Compute 7*G by hand with the chord and tangent rules and check it against scalar_mult.</li>
+<li>Change a to 3. Is the curve still non-singular? (Check 4a^3 + 27b^2 != 0 mod p.)</li>
+<li>What goes wrong if you add a point to its own negative, and how does the code handle it?</li>
+</ol>
+<h2 id="lab-22-order-finding-the-part-of-shors-algorithm-a-quantum-computer-speeds-up">Lab 22: Order finding, the part of Shor's algorithm a quantum computer speeds up</h2>
+<ol>
+<li>Factor N = 21 with a = 2. What is the order? Does the method work for every a?</li>
+<li>For N = 21 find an a whose order is odd, and say why the method fails there.</li>
+<li>How many steps does order() take as N grows? Time N = 10007 * 10009.</li>
+</ol><div class="pnrow"><a class="pn" href="/modules/02-classical-cryptography/worked-examples.html"><small>Previous</small>Worked examples</a><a class="pn r" href="/modules/02-classical-cryptography/references.html"><small>Next</small>References</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

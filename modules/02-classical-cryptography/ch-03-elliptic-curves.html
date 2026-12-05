@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elliptic curves, at a conceptual level (Classical Cryptography) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html"><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html"><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html" aria-current=page><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="elliptic-curves-at-a-conceptual-level">Elliptic curves, at a conceptual level</h1>
+<p><strong>Why this chapter.</strong> Most real key exchange and signatures today use elliptic curves because their keys are short. They rest on the same kind of hard problem as Diffie-Hellman, in a different group, and they fall to the same quantum attack. Seeing a tiny curve makes "same shape as DH" concrete.</p>
+<h2 id="intuition-a-different-way-to-combine-two-things">Intuition: a different way to combine two things</h2>
+<p>Diffie-Hellman needs a set where you can combine two elements, repeat a combination many times quickly, and not run it backwards. Integers modulo p with multiplication are one such set. Points on an elliptic curve with a geometric "addition" are another.</p>
+<h2 id="the-curve-and-the-addition-rule">The curve and the addition rule</h2>
+<p>An elliptic curve over a prime field is the set of points (x, y) with y² = x³ + ax + b (mod p), plus a point at infinity O that acts as zero.</p>
+<p>To add two points P and Q: draw the line through them, find the third point where it meets the curve, and reflect it across the x-axis. Doubling a point uses the tangent. Over a finite field there is no picture, but the formulas are the same, with slopes computed using a modular inverse.</p>
+<h2 id="a-curve-you-can-check-by-hand">A curve you can check by hand</h2>
+<p>Take y² = x³ + 2x + 2 over p = 17 and the point G = (5, 1).</p>
+<ul>
+<li>2G = (6, 3); 3G = (10, 6); 4G = (3, 1); 5G = (9, 16); 6G = (16, 13); 7G = (0, 6).</li>
+<li>G has order <strong>19</strong>: 19G = O.</li>
+</ul>
+<p>Scalar multiplication kG is fast by double-and-add. Given G and kG, finding k is the <strong>elliptic-curve discrete logarithm problem</strong>.</p>
+<h2 id="ecdh-has-the-shape-of-dh">ECDH has the shape of DH</h2>
+<p>With a = 3 and b = 11: A = 3G = (10, 6), B = 11G = (13, 10), shared point 3B = 11A = (9, 1). <a href="/labs/lab21-elliptic-curve-toy.html">Lab 21</a> runs it and brute-forces the logarithm, which works only because the group has 19 elements.</p>
+<h2 id="why-curves-are-popular-and-what-protects-them">Why curves are popular and what protects them</h2>
+<p>A real curve such as the one used by X25519 has a prime-order subgroup of about 2²⁵² points, so brute force is impossible, and the best known classical attacks cost about the square root of the group size. That is why a 256-bit curve key is roughly as strong classically as a much larger RSA or finite-field DH key. Shor's algorithm (chapter 4) removes that advantage: it breaks the elliptic-curve discrete logarithm in polynomial time.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The tiny curve is for learning. Deployed curves are standardized, and implementations are constant-time and check that received points are valid.</p><div class="pnrow"><a class="pn" href="/modules/02-classical-cryptography/ch-02-rsa.html"><small>Previous</small>RSA</a><a class="pn r" href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><small>Next</small>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
