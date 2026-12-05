@@ -1,6 +1,6 @@
 # SSH
 
-OpenSSH 10.0 (April 2025) made the hybrid **mlkem768x25519-sha256** its default key exchange. The method is specified in the IETF draft draft-ietf-sshm-mlkem-hybrid-kex. The sizes and formulas on this page follow revision -10 of that draft (February 2026).
+OpenSSH 10.0 (April 2025) made the hybrid **mlkem768x25519-sha256** its default key exchange. The method is specified in RFC 10042 (August 2026, Informational), the published form of draft-ietf-sshm-mlkem-hybrid-kex. The sizes and formulas on this page were taken from revision -10 of that draft (February 2026), and I did not compare them line by line with the final RFC text, so check field-level details against the RFC.
 
 ## What the method does
 
@@ -48,4 +48,4 @@ A failed encapsulation key check on the server, or a wrong-length S_REPLY on the
 
 Host keys and user keys are still classical signatures (Ed25519, RSA, ECDSA). SSH sessions are therefore protected against harvest now, decrypt later, because the key exchange is hybrid, but a future quantum attacker could forge a host key signature and impersonate a server in a live connection. Post-quantum host-key signatures are not part of OpenSSH's defaults today.
 
-Sources: [draft-ietf-sshm-mlkem-hybrid-kex-10](https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html), [RFC 4253](https://www.rfc-editor.org/rfc/rfc4253), [RFC 8731](https://www.rfc-editor.org/rfc/rfc8731).
+Sources: [RFC 10042](https://www.rfc-editor.org/info/rfc10042), [draft-ietf-sshm-mlkem-hybrid-kex-10](https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html), [RFC 4253](https://www.rfc-editor.org/rfc/rfc4253), [RFC 8731](https://www.rfc-editor.org/rfc/rfc8731).

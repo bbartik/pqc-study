@@ -29,17 +29,18 @@ Standards status moves quickly. Treat this table as a dated snapshot and re-chec
 | FIPS 206 (FN-DSA) | Still draft in the sources checked | Falcon-based, compact signatures. Final was expected late 2026 or early 2027. |
 | FIPS 207 (HQC-KEM) | Not yet published as a draft, per an October 2026 IETF draft | Code-based backup KEM. Final targeted for 2027. |
 | NIST IR 8547 | Final, 27 October 2026 | Quantum-vulnerable public-key crypto deprecated after 2030, disallowed after 2035. |
-| Hybrid TLS 1.3 groups | Deployed | X25519MLKEM768 (0x11EC) is the common default. |
+| Hybrid TLS 1.3 groups | RFC 10024 (August 2026, Standards Track), and deployed | X25519MLKEM768 (0x11EC) is the common default and the only group IANA marks Recommended. Framework: RFC 9954 (July 2026, Informational). |
+| Pure ML-KEM in TLS 1.3 | IETF draft (-11, September 2026), intended Informational | Groups 0x0200 to 0x0202, all marked not Recommended. |
 | ML-DSA in X.509 | RFC 9881, October 2025 | Certificate and CRL algorithm identifiers. |
-| ML-DSA in TLS 1.3 | IETF draft (-05, July 2026) | SignatureScheme values 0x0904 to 0x0906. |
+| ML-DSA in TLS 1.3 | IETF draft (-06, September 2026), in the RFC Editor queue | SignatureScheme values 0x0904 to 0x0906. |
 | ML-KEM in IKEv2 | IETF draft (-09, July 2026) | Builds on RFC 9370 multiple key exchanges. |
-| OpenSSH | Hybrid default since 10.0 (April 2025) | mlkem768x25519-sha256. |
+| OpenSSH | Hybrid default since 10.0 (April 2025) | mlkem768x25519-sha256, specified in RFC 10042 (August 2026, Informational). |
 | OpenSSL | 3.5 added ML-KEM, ML-DSA, SLH-DSA | Hybrid groups preferred by default. |
 | Web traffic | About 52% of human traffic on Cloudflare used PQ key exchange in 2025 | Mostly browser-driven. |
 
 **Three labels used throughout**
 
-- **Final**: a published standard you can cite in a requirement.
+- **Final**: a published standard you can cite in a requirement. An RFC is not automatically a standard: Informational RFCs are guidance. The [RFC and standards map](/protocols/05-rfc-map.html) lists the status of each one.
 - **Draft**: a working document that can still change code points or details.
 - **Deployed**: shipping in products, which is not the same as standardized.
 
@@ -225,7 +226,7 @@ For scale, an X25519 public key is 32 bytes. These sizes drive the network effec
 | Ciphertext type check (7.3) | Receiver, before Decaps | Verifies the length matches the parameter set |
 | Decapsulation key check (7.3) | Receiver, when loading a stored key | Verifies the key hash and structure |
 
-The TLS hybrid draft requires the server to run the encapsulation key check on the client's key share and abort with an illegal\_parameter alert on failure. IKEv2 requires responders to do the same.
+RFC 10024 requires the server to run the encapsulation key check on the client's key share and abort with an illegal\_parameter alert on failure. IKEv2 requires responders to do the same.
 
 **Where the 32-byte secret goes**
 
@@ -394,11 +395,11 @@ The TLS hybrid framework (RFC 9954) treats the pair as one key exchange. Shares 
 | SecP256r1MLKEM768 | 0x11EB (4587) | 1,249 = 65 + 1,184 | 1,153 = 65 + 1,088 | ECDHE first, then ML-KEM (64 bytes) |
 | SecP384r1MLKEM1024 | 0x11ED (4589, verify in the IANA registry) | 1,665 = 97 + 1,568 | 1,665 = 97 + 1,568 | ECDHE first, then ML-KEM (80 bytes) |
 
-The X25519MLKEM768 name lists X25519 first but puts the ML-KEM part first on the wire and in the secret. The draft says this reversal is for historical reasons. The NIST-curve groups use the ECDHE share first so that the FIPS-approved ECDH component comes first, which matters for key derivation guidance in SP 800-56C. Do not rely on a name to tell you the order, and test against a reference implementation.
+The X25519MLKEM768 name lists X25519 first but puts the ML-KEM part first on the wire and in the secret. The specification says this reversal is for historical reasons. The NIST-curve groups use the ECDHE share first so that the FIPS-approved ECDH component comes first, which matters for key derivation guidance in SP 800-56C. Do not rely on a name to tell you the order, and test against a reference implementation.
 
 **FIPS considerations**
 
-- For the NIST-curve hybrids, the ECDH implementation must be validated, while the ML-KEM implementation need not be, per the draft's regulatory notes.
+- For the NIST-curve hybrids, the ECDH implementation must be validated, while the ML-KEM implementation need not be, per the specification's regulatory notes.
 - For X25519MLKEM768, the ML-KEM implementation must be validated, because X25519 is not an approved algorithm. OpenSSL's documentation says this combination is still allowed under FIPS 140-3 because ML-KEM is approved.
 - OpenSSL 3.5 offers X25519MLKEM768, X448MLKEM1024, SecP256r1MLKEM768 and SecP384r1MLKEM1024 in the default provider. X448MLKEM1024 is flagged as not FIPS-approved.
 
@@ -448,7 +449,7 @@ If a client offers a group in supported\_groups but sends no key share for it, a
 | Item | Value |
 | --- | --- |
 | SignatureScheme code points | mldsa44 = 0x0904, mldsa65 = 0x0905, mldsa87 = 0x0906 |
-| Status | IETF draft (-05, July 2026), intended Informational |
+| Status | IETF draft (-06, September 2026), in the RFC Editor queue, intended Informational |
 | Certificates | RFC 9881 algorithm identifiers |
 | Where it ships | Private PKI, internal service meshes, test deployments |
 | Public WebPKI | Not via classic PQ X.509 chains in Chrome (section 12) |
@@ -762,7 +763,7 @@ The math has held up so far; the realistic failures are in implementations and o
 | Floating-point signing | FN-DSA signing uses floating-point Gaussian sampling; hard to make constant-time | Keep signing in an HSM or a reviewed library |
 | Fault injection | Induced faults during signing can leak key material | Hedged signing; hardware countermeasures |
 | Missing input validation | Skipping the ML-KEM encapsulation key check or ciphertext length check | Follow FIPS 203 section 7 checks; require them in code review |
-| Pre-standard code points | Peers using the old Kyber draft groups X25519Kyber768Draft00 (25497) and SecP256r1Kyber768Draft00 (25498) | Upgrade to the final ML-KEM groups; the IETF draft obsoletes the old registry entries |
+| Pre-standard code points | Peers using the old Kyber draft groups X25519Kyber768Draft00 (25497) and SecP256r1Kyber768Draft00 (25498) | Upgrade to the final ML-KEM groups; RFC 10024 obsoletes the old registry entries |
 | Wrong combiner order or encoding | Concatenating hybrid secrets in the wrong order (a mistake an early draft of the demo script in this project made) | Test against reference vectors and interoperate with a second implementation |
 | Weak randomness | VM clones, low-entropy embedded devices | Use the OS CSPRNG, validated DRBG, and reseed after clone |
 | Stateful key reuse | LMS or XMSS leaf used twice after a restore or clone | State in an HSM; no snapshots; strict single-signer control |
@@ -771,13 +772,13 @@ The math has held up so far; the realistic failures are in implementations and o
 | Downgrade | An attacker removing PQ groups from the ClientHello | TLS 1.3 transcript protection catches it at Finished, but make sure clients and servers do not silently retry without PQ on failure |
 | Error handling that leaks | Distinguishing decapsulation failures | Rely on ML-KEM's implicit rejection and fail later at the key-confirmation step |
 
-**Hybrid-specific rules from the TLS draft**
+**Hybrid-specific rules from RFC 10024**
 
 - The server MUST validate the client's encapsulation key and abort with illegal\_parameter on failure.
 - The client MUST check that the ciphertext length matches the group and abort with illegal\_parameter otherwise.
 - If decapsulation fails for any other reason, abort with internal\_error.
 - Both sides MUST perform the ECDH validity checks, including the all-zero shared secret check for X25519.
-- The TLS draft warns that its security analysis relies on the TLS 1.3 transcript, so one cannot assume a similar hybridization is secure in other protocols.
+- The TLS specification warns that its security analysis relies on the TLS 1.3 transcript, so one cannot assume a similar hybridization is secure in other protocols.
 
 **Cryptanalysis risk to keep in view**
 
@@ -931,15 +932,15 @@ For ML-KEM-768 in IKEv2, the initiator KE payload is 1,192 bytes and the respond
 
 - [NIST FIPS 203, ML-KEM](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf) and [NIST FIPS 204, ML-DSA](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf): parameter tables, algorithm numbers, randomness inputs and failure probabilities were read from these texts
 - [Regev, On lattices, learning with errors, random linear codes, and cryptography](https://cims.nyu.edu/~regev/papers/qcrypto.pdf)
-- [IETF draft-ietf-sshm-mlkem-hybrid-kex-10](https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html)
+- [RFC 10042, hybrid ML-KEM key exchange for SSH](https://www.rfc-editor.org/info/rfc10042) and its predecessor [draft-ietf-sshm-mlkem-hybrid-kex-10](https://www.ietf.org/archive/id/draft-ietf-sshm-mlkem-hybrid-kex-10.html)
 - [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446), [RFC 9370, multiple key exchanges in IKEv2](https://www.rfc-editor.org/rfc/rfc9370) and [RFC 8784, post-quantum preshared keys for IKEv2](https://www.rfc-editor.org/rfc/rfc8784)
 - [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf)
 - [NIST announcement selecting HQC](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)
 - [NIST FIPS 206 status presentation (September 2025)](https://csrc.nist.gov/presentations/2025/fips-206-fn-dsa-falcon)
-- [IETF draft-ietf-tls-ecdhe-mlkem-05](https://datatracker.ietf.org/doc/html/draft-ietf-tls-ecdhe-mlkem-05)
+- [RFC 10024, PQ/T hybrid key agreement for TLS 1.3](https://www.rfc-editor.org/rfc/rfc10024.html) and [RFC 9954, hybrid key exchange in TLS 1.3](https://www.rfc-editor.org/rfc/rfc9954.html)
 - [IETF draft-preussmattsson-tls-hqckem-03](https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/)
 - [IETF draft-ietf-ipsecme-ikev2-mlkem-09](https://datatracker.ietf.org/doc/html/draft-ietf-ipsecme-ikev2-mlkem-09)
-- [IETF draft-ietf-tls-mldsa-05](https://www.ietf.org/archive/id/draft-ietf-tls-mldsa-05.html)
+- [IETF draft-ietf-tls-mldsa-06](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/) and [draft-ietf-tls-mlkem-11](https://www.ietf.org/archive/id/draft-ietf-tls-mlkem-11.html)
 - [RFC 9881, ML-DSA in X.509](https://www.rfc-editor.org/info/rfc9881)
 - [OpenSSH post-quantum page](https://www.openssh.com/pq.html) and [OpenSSH 10.0 release notes](https://www.openssh.com/txt/release-10.0)
 - [OpenSSL EVP\_PKEY-MLX-KEM documentation](https://docs.openssl.org/master/man7/EVP_PKEY-MLX-KEM)

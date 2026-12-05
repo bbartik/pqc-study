@@ -49,7 +49,9 @@
 <li><strong>HQC</strong>: Hamming Quasi-Cyclic, a code-based KEM chosen by NIST as a backup to ML-KEM.</li>
 <li><strong>Hybrid (PQ/T)</strong>: A post-quantum and a traditional algorithm used together. An attacker must break both. Example: X25519MLKEM768.</li>
 <li><strong>Hypertree</strong>: The stack of Merkle trees in SLH-DSA. Each tree's root is signed by a one-time key in the tree above, and the top root is the public key.</li>
+<li><strong>IANA registry</strong>: The authoritative list of protocol code points, such as TLS Supported Groups or IKEv2 transform IDs. Its Recommended column uses Y or N, where N means the IETF has made no statement, not that the value is discouraged.</li>
 <li><strong>Implicit rejection</strong>: When Decaps gets a bad ciphertext it returns a pseudorandom secret instead of an error. The handshake then fails later, which denies an attacker an oracle.</li>
+<li><strong>Internet-Draft</strong>: A working document in the IETF process. It expires after about six months unless renewed, and its details, including code points, can change. Not a standard.</li>
 <li><strong>K-PKE</strong>: The public-key encryption scheme inside ML-KEM (FIPS 203 Algorithms 13 to 15). It is secure only against passive attackers until the FO transform wraps it.</li>
 <li><strong>KEM (key encapsulation mechanism)</strong>: A way for two parties to agree on a shared secret using public key cryptography, with unequal roles. The receiver publishes a public key. The sender uses it to create a random secret plus a ciphertext. The receiver uses the private key to recover the same secret from the ciphertext. Three functions: KeyGen, Encaps, Decaps. Replaces Diffie-Hellman for key establishment.</li>
 <li><strong>Lattice</strong>: A grid of points in many dimensions. Finding the closest lattice point to a given point is believed hard even for quantum computers. The basis of ML-KEM and ML-DSA.</li>
@@ -81,6 +83,7 @@
 <li><strong>Regev encryption</strong>: The original LWE-based public-key encryption scheme (Regev, 2005). The tutorial's toy is Regev-style and insecure.</li>
 <li><strong>Rejection sampling</strong>: Discarding candidate values until one lies in a safe range. In ML-DSA it makes the accepted response independent of the secret key, at the cost of about 4 to 5 attempts on average.</li>
 <li><strong>Residual error</strong>: What is left after the secret terms cancel in decryption: e.r in the toy scheme. It must stay below q/4.</li>
+<li><strong>RFC</strong>: Request for Comments. The numbered documents the IETF and RFC Editor publish. Some are Standards Track (Proposed Standard, Internet Standard); others are Informational, which is guidance rather than a standard.</li>
 <li><strong>Ring-LWE</strong>: LWE where each entry is a single polynomial, so a ring element stands in for a whole matrix block. Smaller keys, more structure.</li>
 <li><strong>RSA</strong>: Public key system based on factoring. Broken by Shor.</li>
 <li><strong>SamplePolyCBD</strong>: FIPS 203's centered binomial sampler: add eta random bits, subtract eta more, giving a small integer between -eta and eta.</li>
@@ -89,6 +92,7 @@
 <li><strong>Shor's algorithm</strong>: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.</li>
 <li><strong>SIS (Short Integer Solution)</strong>: Given a matrix A, find a short nonzero vector z with A z = 0 mod q. No secret and no noise. A collision in the hash x -&gt; A x mod q is such a vector.</li>
 <li><strong>SLH-DSA</strong>: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.</li>
+<li><strong>Standards Track / Informational</strong>: Two kinds of RFC. Standards Track documents (Proposed Standard, Internet Standard) specify protocols for interoperability. Informational RFCs, such as RFC 9954 and RFC 10042, are published for information and are not standards.</li>
 <li><strong>Symmetric cryptography</strong>: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.</li>
 <li><strong>TLS 1.3</strong>: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.</li>
 <li><strong>WOTS+</strong>: Winternitz one-time signature. Signs by revealing positions along hash chains, with a checksum so that digits cannot be raised. Each key signs one message only. It is the building block of SLH-DSA.</li>

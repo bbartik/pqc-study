@@ -11,7 +11,7 @@ Everything on this site fits one of two routes. Pick the one that matches your j
 | Step | Read or do | Time |
 | --- | --- | --- |
 | 1 | [Guide 1 to 3](/guide/): status, the quantum threat, KEMs versus signatures | 45 min |
-| 2 | [Protocol integration](/protocols/): TLS 1.3 and hybrid X25519MLKEM768, IKEv2, SSH, keys and forward secrecy | 1 hour |
+| 2 | [Protocol integration](/protocols/): TLS 1.3 and hybrid X25519MLKEM768, IKEv2, SSH, keys and forward secrecy, and the [RFC and standards map](/protocols/05-rfc-map.html) | 1.5 hours |
 | 3 | [Guide 9 to 13](/guide/): hybrids, TLS, IPsec and SSH, PKI, network impact (MTU, middleboxes, fragmentation) | 2 hours |
 | 4 | [Guide 14 and 15](/guide/): policy deadlines and the migration playbook | 1 hour |
 | 5 | Labs: [hybrid TLS demo](/labs/) and [ML-KEM sizes](/labs/) (protocol demos at the bottom of the labs page) | 30 min |
