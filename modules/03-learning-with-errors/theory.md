@@ -21,3 +21,7 @@ Alice receives (u, v) = ([7, 6], 6). She knows s = [3, 5].
 ## [Noise and decryption failure](/lwe/05-noise-and-failure.html)
 
 With q = 32, a bit-0 value sits at 0 and a bit-1 value sits at 16. The decoder splits the circle at the midpoints:
+
+## [Why errors make solving hard: LPN and noise margins](/modules/03-learning-with-errors/ch-06-lpn-and-noise-margins.html)
+
+Module 1 solved a linear system by Gaussian elimination. With no noise, n independent equations give the secret every time, however large n is. The cost is polynomial.

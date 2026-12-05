@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 30: The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li><li><a href="/labs/lab23-lll-and-lwe-attack.html"><span>23</span>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li><li><a href="/labs/lab24-timing-side-channel.html"><span>24</span>A timing side channel, simulated, and the constant-time fix</a></li><li><a href="/labs/lab25-acvp-known-answer-tests.html"><span>25</span>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li><li><a href="/labs/lab26-primes-inverses-exponentiation.html"><span>26</span>Primes, the extended Euclidean algorithm, and fast modular exponentiation</a></li><li><a href="/labs/lab27-lpn-and-noise-margins.html"><span>27</span>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></li><li><a href="/labs/lab28-good-and-bad-bases.html"><span>28</span>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</a></li><li><a href="/labs/lab29-ring-lwe-toy.html"><span>29</span>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></li><li><a href="/labs/lab30-ntt-from-scratch.html" aria-current=page><span>30</span>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</a></li></ol></aside><main class="prose"><p class="kicker">Lab 30 of 30</p><h1>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. Not constant-time, not the ML-KEM NTT of lab 11 (which stops one layer early). Not for production. Run: python3 lab30_ntt_from_scratch.py</div><h2>Learning objectives</h2><ul>
+<li>Multiply polynomials by evaluating, multiplying pointwise and interpolating.</li>
+<li>Find a primitive 2n-th root of unity psi modulo q and use it to build the negacyclic NTT.</li>
+<li>Check the fast NTT multiplication against schoolbook multiplication in R_q = Z_q[x]/(x^n + 1).</li>
+<li>Count multiplications for n = 256, and see which primes q allow a complete NTT.</li>
+</ul><h2>Mathematical background</h2><p>x^n + 1 has the n roots psi^(2i+1) for i = 0..n-1 when psi has order 2n. A polynomial is determined
+by its n values at those points, and multiplication of values is pointwise: (a<em>b)(r) = a(r) * b(r).
+So a</em>b mod (x^n + 1) is: evaluate a and b at all roots (the NTT), multiply the values, interpolate (the inverse NTT).
+Direct evaluation costs n^2 multiplications. The Cooley-Tukey idea splits a into even and odd
+coefficients and reuses half-size transforms, giving about (n/2) log2(n) multiplications per transform.
+The negacyclic transform is a cyclic NTT (root w = psi^2) applied after multiplying coefficient j by psi^j ("twist").
+A complete transform needs a 2n-th root of unity, so 2n must divide q - 1.
+  q = 3329 (ML-KEM):   q - 1 = 2^8 * 13, so only a 256th root exists, not a 512th. ML-KEM stops one layer early.
+  q = 12289 (Falcon):  q - 1 = 2^12 * 3, so a 512th root exists.
+  q = 8380417 (ML-DSA): q - 1 = 2^13 * 1023, so a 512th root exists.</p><h2>Run it</h2><p>Part of <a href="/modules/09-number-theoretic-transform/">09-number-theoretic-transform</a>.</p><pre><code>cd modules/09-number-theoretic-transform/labs
+python3 lab30_ntt_from_scratch.py</code></pre><h2>Expected output</h2><pre><code>q = 17, n = 8: psi = 3 has order 2n = 16; psi^n = 16 = -1 mod q
+roots of x^8 + 1 mod 17: [3, 5, 6, 7, 10, 11, 12, 14]  each satisfies r^8 = -1: True
+a      : [1, 2, 3, 4, 5, 6, 7, 8]
+b      : [8, 7, 6, 5, 4, 3, 2, 1]
+NTT(a) : [5, 9, 13, 5, 0, 11, 8, 8]
+direct evaluation of a at the roots agrees (order differs): True
+a*b by NTT       : [10, 9, 12, 0, 5, 8, 7, 0]
+a*b schoolbook   : [10, 9, 12, 0, 5, 8, 7, 0]
+agree: True  inverse recovers a: True
+q = 12289, n = 256: psi = 3400, NTT product matches schoolbook: True; NTT multiplications = 4352, schoolbook = 65536
+q = 7681, n = 256: psi = 4055, NTT product matches schoolbook: True; NTT multiplications = 4352, schoolbook = 65536
+ML-KEM  q = 3329: 2-adic part of q - 1 is 2^8; 512th root of unity exists: False
+Falcon  q = 12289: 2-adic part of q - 1 is 2^12; 512th root of unity exists: True
+ML-DSA  q = 8380417: 2-adic part of q - 1 is 2^13; 512th root of unity exists: True
+rejected: no 2n-th root of unity: 2n = 512 does not divide q - 1 = 3328
+ML-KEM instead has a 256th root of unity (zeta = 17): x^256 + 1 splits into 128 factors x^2 - zeta^k, not 256 linear ones
+check: 17^128 mod 3329 = 3328 = -1, so 17 has order 256: True</code></pre><h2>Code</h2><pre><code>import pathlib
+import random
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / &quot;06-polynomial-arithmetic&quot; / &quot;labs&quot;))
+from lab09_polynomial_arithmetic import poly_mul_ring  # noqa: E402
+
+
+class Counter:
+    mults = 0
+
+
+def find_psi(q: int, n: int) -&gt; int:
+    &quot;&quot;&quot;Smallest primitive 2n-th root of unity mod prime q (n a power of two).&quot;&quot;&quot;
+    if (q - 1) % (2 * n):
+        raise ValueError(f&quot;no 2n-th root of unity: 2n = {2 * n} does not divide q - 1 = {q - 1}&quot;)
+    for g in range(2, q):
+        psi = pow(g, (q - 1) // (2 * n), q)
+        if pow(psi, n, q) == q - 1:
+            return psi
+    raise ValueError(&quot;no root found&quot;)
+
+
+def ntt_cyclic(a, w, q, counter=Counter):
+    &quot;&quot;&quot;Recursive radix-2 cyclic NTT: a_hat[k] = sum a[j] w^(jk). len(a) is a power of two.&quot;&quot;&quot;
+    n = len(a)
+    if n == 1:
+        return a[:]
+    even = ntt_cyclic(a[0::2], w * w % q, q, counter)
+    odd = ntt_cyclic(a[1::2], w * w % q, q, counter)
+    out = [0] * n
+    t = 1
+    for k in range(n // 2):
+        x, y = even[k], odd[k] * t % q
+        counter.mults += 1
+        out[k], out[k + n // 2] = (x + y) % q, (x - y) % q
+        t = t * w % q
+    return out
+
+
+def ntt(a, q, psi, counter=Counter):
+    n = len(a)
+    twisted = [a[j] * pow(psi, j, q) % q for j in range(n)]
+    counter.mults += n
+    return ntt_cyclic(twisted, psi * psi % q, q, counter)
+
+
+def intt(A, q, psi, counter=Counter):
+    n = len(A)
+    w_inv = pow(psi * psi % q, -1, q)
+    a = ntt_cyclic(A, w_inv, q, counter)
+    n_inv, psi_inv = pow(n, -1, q), pow(psi, -1, q)
+    counter.mults += 2 * n
+    return [a[j] * n_inv % q * pow(psi_inv, j, q) % q for j in range(n)]
+
+
+def poly_mul_ntt(a, b, q, psi, counter=Counter):
+    A, B = ntt(a, q, psi, counter), ntt(b, q, psi, counter)
+    counter.mults += len(a)
+    return intt([x * y % q for x, y in zip(A, B)], q, psi, counter)
+
+
+def poly_mul_schoolbook_count(n):
+    return n * n
+
+
+def two_adic(q):
+    &quot;&quot;&quot;Largest power of two dividing q - 1, as an exponent.&quot;&quot;&quot;
+    e, m = 0, q - 1
+    while m % 2 == 0:
+        m //= 2
+        e += 1
+    return e
+
+
+def main() -&gt; None:
+    q, n = 17, 8
+    psi = find_psi(q, n)
+    roots = [pow(psi, 2 * i + 1, q) for i in range(n)]
+    print(f&quot;q = {q}, n = {n}: psi = {psi} has order 2n = {2 * n}; psi^n = {pow(psi, n, q)} = -1 mod q&quot;)
+    print(&quot;roots of x^8 + 1 mod 17:&quot;, sorted(roots), &quot; each satisfies r^8 = -1:&quot;, all(pow(r, n, q) == q - 1 for r in roots))
+    a = [1, 2, 3, 4, 5, 6, 7, 8]
+    b = [8, 7, 6, 5, 4, 3, 2, 1]
+    print(&quot;a      :&quot;, a)
+    print(&quot;b      :&quot;, b)
+    A = ntt(a, q, psi)
+    print(&quot;NTT(a) :&quot;, A)
+    print(&quot;direct evaluation of a at the roots agrees (order differs):&quot;, sorted(A) == sorted(sum(c * pow(r, j, q) for j, c in enumerate(a)) % q for r in roots))
+    prod = poly_mul_ntt(a, b, q, psi)
+    print(&quot;a*b by NTT       :&quot;, prod)
+    print(&quot;a*b schoolbook   :&quot;, poly_mul_ring(a, b, q))
+    print(&quot;agree:&quot;, prod == poly_mul_ring(a, b, q), &quot; inverse recovers a:&quot;, intt(A, q, psi) == a)
+    for qq, nn in ((12289, 256), (7681, 256)):
+        pp = find_psi(qq, nn)
+        Counter.mults = 0
+        rng = random.Random(30)
+        x = [rng.randrange(qq) for _ in range(nn)]
+        y = [rng.randrange(qq) for _ in range(nn)]
+        ok = poly_mul_ntt(x, y, qq, pp) == poly_mul_ring(x, y, qq)
+        print(f&quot;q = {qq}, n = {nn}: psi = {pp}, NTT product matches schoolbook: {ok}; NTT multiplications = {Counter.mults}, schoolbook = {nn * nn}&quot;)
+    for name, qq in ((&quot;ML-KEM&quot;, 3329), (&quot;Falcon&quot;, 12289), (&quot;ML-DSA&quot;, 8380417)):
+        e = two_adic(qq)
+        print(f&quot;{name:&lt;7} q = {qq}: 2-adic part of q - 1 is 2^{e}; 512th root of unity exists: {e &gt;= 9}&quot;)
+    try:
+        find_psi(3329, 256)
+    except ValueError as err:
+        print(&quot;rejected:&quot;, err)
+    print(&quot;ML-KEM instead has a 256th root of unity (zeta = 17): x^256 + 1 splits into 128 factors x^2 - zeta^k, not 256 linear ones&quot;)
+    print(f&quot;check: 17^128 mod 3329 = {pow(17, 128, 3329)} = -1, so 17 has order 256: {pow(17, 256, 3329) == 1}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Replace q = 17, n = 8 by q = 97, n = 8. Which psi does find_psi return, and does the multiplication still match?</li>
+<li>Time poly_mul_ntt against poly_mul_schoolbook for n = 256, q = 12289 with time.perf_counter. What is the ratio, and does it match the multiplication counts?</li>
+<li>Why can ML-KEM, with q = 3329, not use find_psi(3329, 256)? What does it do instead?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/09-number-theoretic-transform/labs/lab30_ntt_from_scratch.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab29-ring-lwe-toy.html"><small>Previous</small>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 29: A toy Ring-LWE encryption, and the matrix hidden inside a ring element | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li><li><a href="/labs/lab23-lll-and-lwe-attack.html"><span>23</span>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li><li><a href="/labs/lab24-timing-side-channel.html"><span>24</span>A timing side channel, simulated, and the constant-time fix</a></li><li><a href="/labs/lab25-acvp-known-answer-tests.html"><span>25</span>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li><li><a href="/labs/lab26-primes-inverses-exponentiation.html"><span>26</span>Primes, the extended Euclidean algorithm, and fast modular exponentiation</a></li><li><a href="/labs/lab27-lpn-and-noise-margins.html"><span>27</span>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></li><li><a href="/labs/lab28-good-and-bad-bases.html"><span>28</span>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</a></li><li><a href="/labs/lab29-ring-lwe-toy.html" aria-current=page><span>29</span>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></li><li><a href="/labs/lab30-ntt-from-scratch.html"><span>30</span>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</a></li></ol></aside><main class="prose"><p class="kicker">Lab 29 of 30</p><h1>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</h1><div class="warn">EDUCATIONAL AND INSECURE. Standard library only. Tiny ring (n = 8), fixed seed, no NTT, no compression, no Fujisaki-Okamoto transform. Not ML-KEM. Not for production. Run: python3 lab29_ring_lwe_toy.py</div><h2>Learning objectives</h2><ul>
+<li>Write the LWE equations with ONE polynomial in place of a whole matrix: b = a*s + e in R_q.</li>
+<li>See that multiplying by a ring element is multiplication by a structured (negacyclic) matrix.</li>
+<li>Encrypt and decrypt a byte, and measure the residual noise against the q/4 threshold.</li>
+<li>Count the public-key saving over unstructured LWE, and trigger a decryption failure with too much noise.</li>
+</ul><h2>Mathematical background</h2><p>R_q = Z_q[x]/(x^n + 1). Public key (a, b) with a uniform in R_q, secret s and noise e small, b = a<em>s + e.
+Encrypt a message polynomial m (bit i stored as 0 or round(q/2) in coefficient i):
+  u = a</em>r + e1,   v = b<em>r + e2 + m          with r, e1, e2 small.
+Decrypt: v - s</em>u = (e<em>r + e2 - s</em>e1) + m. The first three terms are small residual noise.
+Multiplying by a in R_q is linear in the coefficients of the other factor, so it equals a
+matrix: row i holds the coefficients of a * x^i, with the sign flip x^n = -1 when they wrap.
+That is a negacyclic matrix. Ring-LWE is LWE where the matrix has this structure, so n numbers describe
+an n x n matrix. Plain LWE with an unstructured n x n matrix stores n^2 numbers.
+The price: the extra structure is an assumption. Ring-LWE security relies on ideal lattices
+(Lyubashevsky, Peikert, Regev 2010), and ML-KEM uses the module version as a middle ground.</p><h2>Run it</h2><p>Part of <a href="/modules/07-ring-lwe/">07-ring-lwe</a>.</p><pre><code>cd modules/07-ring-lwe/labs
+python3 lab29_ring_lwe_toy.py</code></pre><h2>Expected output</h2><pre><code>ring R_q = Z_3329[x]/(x^8 + 1)
+a (first row of M): [2245, 311, 1416, 2451, 2481, 1182, 355, 2090]
+matrix M for a has 64 entries but is determined by 8 numbers; row 1: [311, 2245, 1239, 2974, 2147, 848, 878, 1913]
+a*s via ring product equals M*s: True
+message   : [1, 0, 1, 1, 0, 0, 1, 0]
+decrypted : [1, 0, 1, 1, 0, 0, 1, 0] OK
+noise     : [2, 3, -2, -2, 4, -2, -2, -2]  max 4  threshold q/4 = 832
+public key: 16 coefficients (a and b); unstructured LWE with an 8 x 8 matrix needs 72
+n = 256: Ring-LWE a is 256 coefficients, an unstructured 256 x 256 matrix is 65536
+decryption failures when ALL noise is uniform in [-B, B] (200 random messages each):
+  B =  2: 0/200 messages decrypt wrongly
+  B =  8: 0/200 messages decrypt wrongly
+  B = 16: 23/200 messages decrypt wrongly
+  B = 32: 197/200 messages decrypt wrongly</code></pre><h2>Code</h2><pre><code>import pathlib
+import random
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / &quot;06-polynomial-arithmetic&quot; / &quot;labs&quot;))
+from lab09_polynomial_arithmetic import poly_add, poly_mul_ring  # noqa: E402
+
+Q, N, ETA = 3329, 8, 2
+
+
+def small_poly(rng, eta=None):
+    eta = ETA if eta is None else eta
+    return [(sum(rng.randint(0, 1) for _ in range(eta)) - sum(rng.randint(0, 1) for _ in range(eta))) % Q for _ in range(N)]
+
+
+def rand_poly(rng):
+    return [rng.randrange(Q) for _ in range(N)]
+
+
+def centered(x):
+    x %= Q
+    return x - Q if x &gt; Q // 2 else x
+
+
+def negacyclic_matrix(a, q=Q):
+    &quot;&quot;&quot;Matrix M with M applied to the coefficient vector of s equal to the coefficients of a*s in R_q.&quot;&quot;&quot;
+    n = len(a)
+    M = [[0] * n for _ in range(n)]
+    for j in range(n):          # column j is a * x^j
+        for i in range(n):
+            k = i - j
+            M[i][j] = a[k] % q if k &gt;= 0 else (-a[k + n]) % q
+    return M
+
+
+def matvec(M, v, q=Q):
+    return [sum(x * y for x, y in zip(row, v)) % q for row in M]
+
+
+def uniform_poly(rng, bound):
+    return [rng.randint(-bound, bound) % Q for _ in range(N)]
+
+
+def keygen(rng, noise=small_poly):
+    a, s, e = rand_poly(rng), noise(rng), noise(rng)
+    b = poly_add(poly_mul_ring(a, s, Q), e, Q)
+    return (a, b), s
+
+
+def encode(bits):
+    return [(Q // 2 + 1) * bit % Q for bit in bits]
+
+
+def encrypt(pk, bits, rng, noise=small_poly):
+    a, b = pk
+    r, e1, e2 = noise(rng), noise(rng), noise(rng)
+    u = poly_add(poly_mul_ring(a, r, Q), e1, Q)
+    v = poly_add(poly_add(poly_mul_ring(b, r, Q), e2, Q), encode(bits), Q)
+    return u, v
+
+
+def decrypt(s, u, v):
+    d = [(x - y) % Q for x, y in zip(v, poly_mul_ring(s, u, Q))]
+    bits = [1 if abs(centered(c - (Q // 2 + 1))) &lt; abs(centered(c)) else 0 for c in d]
+    return bits, d
+
+
+def main() -&gt; None:
+    rng = random.Random(29)
+    pk, s = keygen(rng)
+    a, b = pk
+    M = negacyclic_matrix(a)
+    print(f&quot;ring R_q = Z_{Q}[x]/(x^{N} + 1)&quot;)
+    print(&quot;a (first row of M):&quot;, a)
+    print(&quot;matrix M for a has&quot;, N * N, &quot;entries but is determined by&quot;, N, &quot;numbers; row 1:&quot;, M[1])
+    print(&quot;a*s via ring product equals M*s:&quot;, poly_mul_ring(a, s, Q) == matvec(M, s))
+    msg = [1, 0, 1, 1, 0, 0, 1, 0]
+    u, v = encrypt(pk, msg, rng)
+    bits, d = decrypt(s, u, v)
+    noise = [centered(x - y) for x, y in zip(d, encode(msg))]
+    print(&quot;message   :&quot;, msg)
+    print(&quot;decrypted :&quot;, bits, &quot;OK&quot; if bits == msg else &quot;FAILED&quot;)
+    print(&quot;noise     :&quot;, noise, &quot; max&quot;, max(map(abs, noise)), &quot; threshold q/4 =&quot;, Q // 4)
+    print(f&quot;public key: {2 * N} coefficients (a and b); unstructured LWE with an {N} x {N} matrix needs {N * N + N}&quot;)
+    print(f&quot;n = 256: Ring-LWE a is 256 coefficients, an unstructured 256 x 256 matrix is {256 * 256}&quot;)
+    print(&quot;decryption failures when ALL noise is uniform in [-B, B] (200 random messages each):&quot;)
+    for B in (2, 8, 16, 32):
+        rr = random.Random(5)
+        fails = 0
+        for _ in range(200):
+            noise = lambda r, B=B: uniform_poly(r, B)
+            pk2, s2 = keygen(rr, noise)
+            m2 = [rr.randint(0, 1) for _ in range(N)]
+            u2, v2 = encrypt(pk2, m2, rr, noise)
+            fails += decrypt(s2, u2, v2)[0] != m2
+        print(f&quot;  B = {B:&gt;2}: {fails}/200 messages decrypt wrongly&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>The residual noise grows like B^2 (it is a sum of products of noise terms). Predict the B at which it reaches q/4 = 832
+   and compare with the failure table.</li>
+<li>Recompute the negacyclic matrix for n = 4 by hand for a = 1 + 2x + 3x^2 + 4x^3 and check it against negacyclic_matrix.</li>
+<li>How many coefficients does a Ring-LWE public key have for n = 256 compared with unstructured LWE of the same dimension?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/07-ring-lwe/labs/lab29_ring_lwe_toy.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab28-good-and-bad-bases.html"><small>Previous</small>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</a><a class="pn r" href="/labs/lab30-ntt-from-scratch.html"><small>Next</small>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

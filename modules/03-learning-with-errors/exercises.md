@@ -32,3 +32,9 @@ Taken from the lab docstrings, so each exercise names the lab and code you chang
 1. Lower the bound to 1. What happens to the number of candidates?
 2. Add a fourth column to A. How does the number of survivors change?
 3. Estimate the work for n = 20 at q = 32. Is it feasible?
+
+## Lab 27: Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling
+
+1. Set TAU to 0.25. Predict (1 - tau)^n for n = 8 and check it against the lab's measurement.
+2. Raise N to 14. How does the number of subset guesses grow, and what does that say about parameter size?
+3. At what sigma does PAM4 reach the symbol error rate PAM2 has at sigma = 1? (Use ser_pam4.)

@@ -62,3 +62,54 @@ def test_bruteforce_finds_secret():
     hits = l8.brute_force(L.DEFAULT_A, b, L.DEFAULT_Q, 2)
     assert L.DEFAULT_S in hits
     assert l8.brute_force(L.DEFAULT_A, b, L.DEFAULT_Q, 0) == []
+
+
+# ---- lab 27: LPN and noise margins ----
+import random as _random  # noqa: E402
+import math as _math  # noqa: E402
+import lab27_lpn_and_noise_margins as l27  # noqa: E402
+
+
+def test_gf2_solver_and_singular_matrix():
+    s = [1, 0, 1, 1]
+    rows = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 1, 1, 1]]
+    rhs = [sum(a * b for a, b in zip(r, s)) % 2 for r in rows]
+    assert l27.solve_gf2(rows, rhs) == s
+    assert l27.solve_gf2([[1, 1], [1, 1]], [0, 0]) is None
+
+
+def test_noiseless_lpn_always_solvable_and_noisy_fails_often():
+    rng = _random.Random(1)
+    s = [rng.randint(0, 1) for _ in range(8)]
+    good = bad = 0
+    for _ in range(3000):
+        for tau in (0.0, 0.125):
+            f = l27.lpn_samples(s, 8, tau, rng)
+            c = l27.solve_gf2([a for a, _ in f], [b for _, b in f])
+            if c is None:
+                continue
+            if tau == 0.0:
+                assert c == s
+            else:
+                good += c == s
+                bad += c != s
+    assert 0.30 < good / (good + bad) < 0.40  # about (1 - tau)^8 = 0.344
+
+
+def test_p_nonsingular_known_values():
+    assert abs(l27.p_nonsingular(1) - 0.5) < 1e-12
+    assert abs(l27.p_nonsingular(2) - 0.375) < 1e-12
+    assert 0.288 < l27.p_nonsingular(30) < 0.289
+
+
+def test_pam_formulas_match_simulation_and_order():
+    rng = _random.Random(2)
+    assert abs(l27.Qf(0) - 0.5) < 1e-12
+    for sigma in (0.5, 1.0):
+        assert abs(l27.simulate_ser([-3, 3], sigma, rng, 40000) - l27.ser_pam2(sigma)) < 0.01
+        assert abs(l27.simulate_ser([-3, -1, 1, 3], sigma, rng, 40000) - l27.ser_pam4(sigma)) < 0.01
+    assert l27.ser_pam4(1.0) > l27.ser_pam2(1.0)
+
+
+def test_lab27_solutions():
+    assert S.sol_27_1() == 0.1001 and S.sol_27_2()[1] > S.sol_27_2()[0] and 0.2 < S.sol_27_3() < 0.5

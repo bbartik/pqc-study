@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 26: Primes, the extended Euclidean algorithm, and fast modular exponentiation | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li><li><a href="/labs/lab23-lll-and-lwe-attack.html"><span>23</span>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li><li><a href="/labs/lab24-timing-side-channel.html"><span>24</span>A timing side channel, simulated, and the constant-time fix</a></li><li><a href="/labs/lab25-acvp-known-answer-tests.html"><span>25</span>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li><li><a href="/labs/lab26-primes-inverses-exponentiation.html" aria-current=page><span>26</span>Primes, the extended Euclidean algorithm, and fast modular exponentiation</a></li><li><a href="/labs/lab27-lpn-and-noise-margins.html"><span>27</span>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></li><li><a href="/labs/lab28-good-and-bad-bases.html"><span>28</span>Good and bad bases of a lattice, Babai rounding, and Gauss reduction</a></li><li><a href="/labs/lab29-ring-lwe-toy.html"><span>29</span>A toy Ring-LWE encryption, and the matrix hidden inside a ring element</a></li><li><a href="/labs/lab30-ntt-from-scratch.html"><span>30</span>The Number Theoretic Transform from scratch, and why ML-KEM&#x27;s is incomplete</a></li></ol></aside><main class="prose"><p class="kicker">Lab 26 of 30</p><h1>Primes, the extended Euclidean algorithm, and fast modular exponentiation</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. Not constant-time, not for production. Run: python3 lab26_primes_inverses_exponentiation.py</div><h2>Learning objectives</h2><ul>
+<li>Find primes with a sieve and test primality by trial division.</li>
+<li>Compute gcd and a modular inverse with the extended Euclidean algorithm, by hand-sized steps.</li>
+<li>Compute a^e mod q with square-and-multiply and count the multiplications.</li>
+<li>See Fermat's little theorem (a^(q-1) = 1 mod q) and why q = 3329 is a prime that suits ML-KEM.</li>
+</ul><h2>Mathematical background</h2><p>The extended Euclidean algorithm finds x, y with a<em>x + b</em>y = gcd(a, b). When gcd(a, q) = 1,
+reducing mod q gives a*x = 1 (mod q), so x is the inverse of a. It works for any modulus, prime or not.
+Square-and-multiply writes e in binary and squares repeatedly: about log2(e) squarings plus one
+multiplication per 1 bit, instead of e - 1 multiplications.
+If q is prime and q does not divide a, a^(q-1) = 1 (mod q) (Fermat). So a^(q-2) is the inverse of a.
+q = 3329 is prime, and 3329 - 1 = 3328 = 2^8 * 13, which is why a 256th root of unity exists
+(module 9). A prime modulus also makes every nonzero element invertible, so division is always possible.</p><h2>Run it</h2><p>Part of <a href="/modules/01-mathematical-foundations/">01-mathematical-foundations</a>.</p><pre><code>cd modules/01-mathematical-foundations/labs
+python3 lab26_primes_inverses_exponentiation.py</code></pre><h2>Expected output</h2><pre><code>primes below 60: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]
+3329 prime: True   3328 = 2^8 * 13 -&gt; True
+Euclid on (3329, 17):
+  3329 = 195 * 17 + 14
+  17 = 1 * 14 + 3
+  14 = 4 * 3 + 2
+  3 = 1 * 2 + 1
+  2 = 2 * 1 + 0
+17 * 1175 + 3329 * -6 = 1  -&gt;  17^-1 mod 3329 = 1175  check: 1
+rejected: 6 has no inverse mod 9 (gcd = 3)
+inverse of 6 mod 35: 6
+3^1000 mod 3329 = 391 using 16 multiplications (naive: 999); matches pow: True
+Fermat: 7^3328 mod 3329 = 1 ; inverse of 7 as 7^3327: 2378 = 2378
+Fermat liar: 4^(15-1) mod 15 = 1 although 15 is not prime</code></pre><h2>Code</h2><pre><code>def sieve(limit: int):
+    flags = [True] * (limit + 1)
+    flags[0:2] = [False, False]
+    for i in range(2, int(limit ** 0.5) + 1):
+        if flags[i]:
+            for j in range(i * i, limit + 1, i):
+                flags[j] = False
+    return [i for i, f in enumerate(flags) if f]
+
+
+def is_prime(n: int) -&gt; bool:
+    if n &lt; 2:
+        return False
+    f = 2
+    while f * f &lt;= n:
+        if n % f == 0:
+            return False
+        f += 1
+    return True
+
+
+def ext_gcd(a: int, b: int):
+    &quot;&quot;&quot;Return (g, x, y) with a*x + b*y = g = gcd(a, b).&quot;&quot;&quot;
+    if b == 0:
+        return a, 1, 0
+    g, x, y = ext_gcd(b, a % b)
+    return g, y, x - (a // b) * y
+
+
+def ext_gcd_steps(a: int, b: int):
+    &quot;&quot;&quot;Return the list of (a, b, quotient, remainder) rows of the Euclidean algorithm.&quot;&quot;&quot;
+    rows = []
+    while b:
+        rows.append((a, b, a // b, a % b))
+        a, b = b, a % b
+    return rows
+
+
+def inverse(a: int, q: int) -&gt; int:
+    g, x, _ = ext_gcd(a % q, q)
+    if g != 1:
+        raise ValueError(f&quot;{a} has no inverse mod {q} (gcd = {g})&quot;)
+    return x % q
+
+
+def fast_pow(a: int, e: int, q: int):
+    &quot;&quot;&quot;Return (a^e mod q, multiplications used).&quot;&quot;&quot;
+    if e &lt; 0:
+        raise ValueError(&quot;e must be non-negative&quot;)
+    result, base, mults = 1, a % q, 0
+    while e:
+        if e &amp; 1:
+            result = result * base % q
+            mults += 1
+        base = base * base % q
+        mults += 1
+        e &gt;&gt;= 1
+    return result, mults
+
+
+def main() -&gt; None:
+    ps = sieve(60)
+    print(&quot;primes below 60:&quot;, ps)
+    print(&quot;3329 prime:&quot;, is_prime(3329), &quot;  3328 =&quot;, &quot;2^8 * 13&quot;, &quot;-&gt;&quot;, 2 ** 8 * 13 == 3328)
+    print(&quot;Euclid on (3329, 17):&quot;)
+    for a, b, q_, r in ext_gcd_steps(3329, 17):
+        print(f&quot;  {a} = {q_} * {b} + {r}&quot;)
+    g, x, y = ext_gcd(17, 3329)
+    print(f&quot;17 * {x} + 3329 * {y} = {g}  -&gt;  17^-1 mod 3329 = {inverse(17, 3329)}  check: {17 * inverse(17, 3329) % 3329}&quot;)
+    try:
+        inverse(6, 9)
+    except ValueError as e:
+        print(&quot;rejected:&quot;, e)
+    print(&quot;inverse of 6 mod 35:&quot;, inverse(6, 35))
+    v, m = fast_pow(3, 1000, 3329)
+    print(f&quot;3^1000 mod 3329 = {v} using {m} multiplications (naive: 999); matches pow: {v == pow(3, 1000, 3329)}&quot;)
+    print(&quot;Fermat: 7^3328 mod 3329 =&quot;, fast_pow(7, 3328, 3329)[0], &quot;; inverse of 7 as 7^3327:&quot;, fast_pow(7, 3327, 3329)[0], &quot;=&quot;, inverse(7, 3329))
+    print(&quot;Fermat liar: 4^(15-1) mod 15 =&quot;, pow(4, 14, 15), &quot;although 15 is not prime&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Find the inverse of 17 modulo 3329 by hand with the extended Euclidean steps printed by ext_gcd_steps.</li>
+<li>Compute 3^1000 mod 3329 with fast_pow and count the multiplications. Compare with 999.</li>
+<li>Find a composite number n and an a coprime to n with a^(n-1) = 1 mod n (a Fermat liar). Why does this make Fermat a poor primality proof?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/01-mathematical-foundations/labs/lab26_primes_inverses_exponentiation.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab25-acvp-known-answer-tests.html"><small>Previous</small>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a><a class="pn r" href="/labs/lab27-lpn-and-noise-margins.html"><small>Next</small>Learning Parity with Noise (LPN), and noise margins as in PAM4 signalling</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

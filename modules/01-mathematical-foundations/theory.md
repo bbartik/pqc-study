@@ -17,3 +17,7 @@ The **transpose** of a matrix flips it across its diagonal: rows become columns.
 ## [Linear systems and Gaussian elimination](/math/04-linear-systems.html)
 
 Suppose we know the first two entries of sA for an unknown s = [s₁, s₂], using columns 2 and 3 of A:
+
+## [Primes, inverses and fast exponentiation](/modules/01-mathematical-foundations/ch-05-primes-inverses-and-exponentiation.html)
+
+A prime is a whole number greater than 1 whose only divisors are 1 and itself. Modulo a prime q, every nonzero number has a multiplicative inverse, so you can divide. Modulo a composite number such as 9, 6 has no inverse (6 and 9 share the factor 3), and [lab 26](/labs/lab26-primes-inverses-exponentiation.html) shows t

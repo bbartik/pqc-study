@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why errors make solving hard: LPN and noise margins (Learning With Errors) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Learning With Errors</a><ol><li><a href="/modules/03-learning-with-errors/index.html"><span>1</span>Overview</a></li><li><a href="/modules/03-learning-with-errors/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/03-learning-with-errors/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/03-learning-with-errors/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/03-learning-with-errors/references.html"><span>5</span>References</a></li><li><a href="/modules/03-learning-with-errors/ch-06-lpn-and-noise-margins.html" aria-current=page><span>6</span>Why errors make solving hard: LPN and noise margins</a></li></ol></aside><main class="prose"><p class="kicker">Module 3 · Complete</p><h1 id="why-errors-make-solving-hard-lpn-and-noise-margins">Why errors make solving hard: LPN and noise margins</h1>
+<p><strong>Why this chapter.</strong> Chapters 1 to 5 built LWE and showed it works. This chapter answers the question underneath: why does adding a <em>small</em> error turn an easy problem into a hard one? It uses the simplest version of the idea (over bits), and an analogy from signalling that network engineers already know.</p>
+<h2 id="without-errors-linear-algebra-wins">Without errors, linear algebra wins</h2>
+<p>Module 1 solved a linear system by Gaussian elimination. With no noise, n independent equations give the secret every time, however large n is. The cost is polynomial.</p>
+<h2 id="learning-parity-with-noise-lpn">Learning Parity with Noise (LPN)</h2>
+<p>LPN is LWE with modulus 2. The secret s is a string of n bits. Each sample is a random bit string a and the bit b = ⟨a, s⟩ mod 2, <strong>flipped with probability τ</strong>. Without flips, elimination over GF(2) (arithmetic where 1 + 1 = 0) returns s. With τ = 1/8:</p>
+<ul>
+<li>Take n = 8 samples and solve. The answer is correct only if none of the 8 samples was flipped. That has probability (1 − τ)⁸ = 0.344; in <a href="/labs/lab27-lpn-and-noise-margins.html">lab 27</a> elimination was right about 35 percent of the time.</li>
+<li>You cannot tell a good solution from a bad one by looking at it, only by testing it against many more samples.</li>
+<li>Guessing an error-free subset costs about 1/(1 − τ)ⁿ attempts, <strong>exponential in n</strong>. For n = 8 this is trivial; for n in the hundreds it is not.</li>
+</ul>
+<p>Row operations are what hurt: adding two noisy equations adds their errors, so errors accumulate instead of cancelling. Elimination, which is perfect for exact data, is the wrong tool for noisy data.</p>
+<h2 id="the-same-idea-with-big-numbers-lwe">The same idea with big numbers: LWE</h2>
+<p>LWE replaces bits by integers mod q and flips by small integer errors (module 3). The two problems are close relatives. Blum, Kalai and Wasserman (2003) gave the best-known sub-exponential algorithm for LPN, still far from polynomial.</p>
+<h2 id="a-signalling-analogy-pam2-and-pam4">A signalling analogy: PAM2 and PAM4</h2>
+<p>A receiver reading a symbol sees the level plus noise and picks the nearest level. A decision is wrong when the noise exceeds <strong>half the gap</strong> between neighbouring levels, the noise margin.</p>
+<ul>
+<li>PAM2 with levels −3 and +3: margin 3.</li>
+<li>PAM4 with levels −3, −1, +1, +3 at the same peak amplitude: margin 1.</li>
+</ul>
+<p>At noise standard deviation σ = 1 the lab computes symbol error rate 0.0013 for PAM2 and 0.2380 for PAM4. More levels per symbol means more bits per symbol and a much smaller margin. A simulation with 200,000 symbols agrees with the formula.</p>
+<p><strong>LWE decryption is a PAM2 decision on a circle.</strong> Each message bit is stored at 0 or ⌊q/2⌋ ≈ 1664, and the decryptor picks the nearer of the two. The gap is about q/2, so the margin is q/4 = 832 (module 3, chapter 5). Decryption succeeds while the accumulated noise stays below 832. This is exactly the noise budget of the earlier chapters.</p>
+<p>The security tension is now visible in one picture: <strong>more noise</strong> makes the attacker's job harder (errors defeat elimination) and <strong>less noise</strong> keeps the receiver inside the margin. Parameter sets are chosen between the two, with a decryption-failure probability small enough to ignore.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>LPN is shown for intuition; ML-KEM does not use it. The analogy is conceptual: it is not a claim that ML-KEM's noise is Gaussian (it is a centered binomial distribution).</p><div class="pnrow"><a class="pn" href="/modules/03-learning-with-errors/references.html"><small>Previous</small>References</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

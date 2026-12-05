@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Ring-LWE scheme in one polynomial (Ring-LWE) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Ring-LWE</a><ol><li><a href="/modules/07-ring-lwe/index.html"><span>1</span>Overview</a></li><li><a href="/modules/07-ring-lwe/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/07-ring-lwe/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/07-ring-lwe/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/07-ring-lwe/references.html"><span>5</span>References</a></li><li><a href="/modules/07-ring-lwe/ch-02-a-ring-lwe-scheme.html" aria-current=page><span>6</span>A Ring-LWE scheme in one polynomial</a></li></ol></aside><main class="prose"><p class="kicker">Module 7 · Complete</p><h1 id="a-ring-lwe-scheme-in-one-polynomial">A Ring-LWE scheme in one polynomial</h1>
+<p><strong>Why this chapter.</strong> The earlier chapter compared standard, Ring and Module LWE in a table. Here is Ring-LWE as a working scheme you can run, so you can see exactly what "replace a matrix by one polynomial" means and what it saves.</p>
+<h2 id="the-idea">The idea</h2>
+<p>In plain LWE the public key contains an n × n matrix A, which is n² numbers. In Ring-LWE the matrix is replaced by a single polynomial a in R_q = Z_q[x]/(xⁿ + 1), which is n numbers. The equation keeps its shape:</p>
+<p>b = a·s + e</p>
+<p>where s and e are polynomials with small coefficients.</p>
+<h2 id="the-matrix-hiding-inside-a-polynomial">The matrix hiding inside a polynomial</h2>
+<p>Multiplying by a fixed polynomial a is a linear operation on the coefficients of the other factor, so it equals a matrix. Column j of that matrix is a·xʲ, and because xⁿ = −1 the coefficients that wrap past degree n − 1 return with a <strong>minus sign</strong>. The result is a <strong>negacyclic matrix</strong>: each row is the previous one shifted, with the wrapped entry negated.</p>
+<p>With n = 4 and a = 1 + 2x + 3x² + 4x³ the matrix is</p>
+<table>
+<thead>
+<tr>
+<th>1</th>
+<th>−4</th>
+<th>−3</th>
+<th>−2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>−4</td>
+<td>−3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>−4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>(take every entry mod q). <a href="/labs/lab29-ring-lwe-toy.html">Lab 29</a> builds this matrix for n = 8 and verifies that a·s equals M·s.</p>
+<p>So Ring-LWE is LWE with a <strong>structured</strong> matrix: n numbers describe n² entries.</p>
+<h2 id="the-scheme">The scheme</h2>
+<p>Key generation: pick a uniform, s and e small; public key (a, b = a·s + e), secret key s.</p>
+<p>Encrypt a message m (one bit per coefficient, stored at 0 or ⌊q/2⌋): pick small r, e₁, e₂ and send</p>
+<p>u = a·r + e₁, v = b·r + e₂ + m.</p>
+<p>Decrypt: v − s·u = (e·r + e₂ − s·e₁) + m. The bracket is small, so rounding recovers m. This is the same algebra as chapter 4 of module 3, with polynomials in place of integers.</p>
+<h2 id="what-it-saves-and-what-it-costs">What it saves, and what it costs</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Plain LWE (n = 256)</th>
+<th>Ring-LWE (n = 256)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public matrix</td>
+<td>256 × 256 = 65,536 numbers</td>
+<td>256 numbers</td>
+</tr>
+<tr>
+<td>Multiplication</td>
+<td>matrix times vector, n²</td>
+<td>polynomial product, O(n log n) with the NTT</td>
+</tr>
+</tbody>
+</table>
+<p>The cost is an assumption. The hardness of Ring-LWE is tied to <em>ideal lattices</em> (Lyubashevsky, Peikert and Regev, 2010), which have extra algebraic structure that plain lattices lack. No attack is known that uses that structure to beat the generic attacks at standardised parameters, but it is a stronger assumption in principle. <strong>Module-LWE</strong> (module 8), used by ML-KEM and ML-DSA, takes small matrices of polynomials as a compromise.</p>
+<h2 id="noise-behaves-as-before">Noise behaves as before</h2>
+<p>The residual noise is a sum of products of small polynomials, so it grows quadratically with the noise width. The lab shows decryption working with small noise and failing as the uniform noise bound goes from 8 to 16 to 32, matching a hand estimate.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>n = 8, no NTT, no compression, no Fujisaki-Okamoto transform. Not ML-KEM, and not secure.</p><div class="pnrow"><a class="pn" href="/modules/07-ring-lwe/references.html"><small>Previous</small>References</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

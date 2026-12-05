@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Good and bad bases (Lattice Foundations) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Lattice Foundations</a><ol><li><a href="/modules/05-lattice-foundations/index.html"><span>1</span>Overview</a></li><li><a href="/modules/05-lattice-foundations/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/05-lattice-foundations/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/05-lattice-foundations/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/05-lattice-foundations/references.html"><span>5</span>References</a></li><li><a href="/modules/05-lattice-foundations/ch-08-good-and-bad-bases.html" aria-current=page><span>6</span>Good and bad bases</a></li></ol></aside><main class="prose"><p class="kicker">Module 5 · Complete</p><h1 id="good-and-bad-bases">Good and bad bases</h1>
+<p><strong>Why this chapter.</strong> The previous chapter introduced lattices. Their cryptographic value comes from one fact: the same lattice can be described by a basis that makes hard problems easy, or by one that hides them. Seeing this in two dimensions, where you can check everything by hand, makes the high-dimensional claim believable.</p>
+<h2 id="one-lattice-many-bases">One lattice, many bases</h2>
+<p>The vectors (7, 1) and (−1, 6) generate a lattice: all integer combinations a(7, 1) + b(−1, 6). Replace them by two other combinations, say 5 times the first plus 3 times the second and 7 times the first plus 4 times the second. Because the matrix [[5, 3], [7, 4]] has determinant 5 · 4 − 3 · 7 = −1, it is <strong>unimodular</strong> and the new basis (32, 23), (45, 31) generates exactly the same lattice. <a href="/labs/lab28-good-and-bad-bases.html">Lab 28</a> builds it.</p>
+<p>The first basis is short and its vectors are nearly perpendicular: <strong>good</strong>. The second is long and nearly parallel: <strong>bad</strong>. A measure is the Hadamard ratio, 1 for an orthogonal basis and near 0 for a skewed one. The lab prints 1.000 for the good basis and 0.141 for the bad one.</p>
+<h2 id="why-the-good-basis-solves-closest-vector-problems">Why the good basis solves closest-vector problems</h2>
+<p>The closest-vector problem (CVP): given a point t not on the lattice, find the nearest lattice point. <strong>Babai rounding</strong> writes t as real multiples of the basis vectors, rounds each multiple to a whole number, and returns that lattice point. It is correct when the gap between t and its nearest lattice point is small compared with the basis vectors' <em>shape</em>.</p>
+<p>With 2,000 targets, each within 2.5 of a lattice point in both coordinates:</p>
+<table>
+<thead>
+<tr>
+<th>Basis used</th>
+<th>Right answer found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>good (7, 1), (−1, 6)</td>
+<td>100.0%</td>
+</tr>
+<tr>
+<td>bad (32, 23), (45, 31)</td>
+<td>19.7%</td>
+</tr>
+</tbody>
+</table>
+<p>The same lattice, the same targets; only the description changed. Applying <strong>Gauss reduction</strong> to the bad basis gives (−1, 6), (−7, −1) in three steps: a good basis again, and Babai on it is back to 100 percent.</p>
+<h2 id="the-shortest-vector">The shortest vector</h2>
+<p>The shortest-vector problem (SVP) asks for the shortest nonzero lattice vector. A reduced basis gives it directly in two dimensions: the first reduced vector has length 6.083, the same as the brute-force minimum.</p>
+<h2 id="the-crypto-picture">The crypto picture</h2>
+<p>Imagine a system whose public key is a bad basis and whose private key is a good one. Anyone can describe the lattice and hide a message as a point near it, but only the holder of the good basis can round back to the exact lattice point. This is the trapdoor idea in early lattice encryption. Falcon (FN-DSA) uses a version of it with a short basis as the secret (module 11).</p>
+<h2 id="the-catch-dimension">The catch: dimension</h2>
+<p>In two dimensions reduction is easy. In dimension in the hundreds, finding a good basis from a bad one is the hard problem lattice cryptography leans on (module 13 runs LLL on a 15-dimensional toy). LWE, used by ML-KEM, does not need a trapdoor basis; its hardness is stated as a closest-vector problem in a random lattice.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>Two dimensions, no security. The lab shows geometry, not parameters.</p><div class="pnrow"><a class="pn" href="/modules/05-lattice-foundations/references.html"><small>Previous</small>References</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

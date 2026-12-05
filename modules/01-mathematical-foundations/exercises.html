@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
-<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Mathematical Foundations</a><ol><li><a href="/modules/01-mathematical-foundations/index.html"><span>1</span>Overview</a></li><li><a href="/modules/01-mathematical-foundations/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/01-mathematical-foundations/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/01-mathematical-foundations/exercises.html" aria-current=page><span>4</span>Exercises</a></li><li><a href="/modules/01-mathematical-foundations/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 1 · Complete (core); expansion planned</p><h1 id="exercises-mathematical-foundations">Exercises: Mathematical Foundations</h1>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Mathematical Foundations</a><ol><li><a href="/modules/01-mathematical-foundations/index.html"><span>1</span>Overview</a></li><li><a href="/modules/01-mathematical-foundations/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/01-mathematical-foundations/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/01-mathematical-foundations/exercises.html" aria-current=page><span>4</span>Exercises</a></li><li><a href="/modules/01-mathematical-foundations/references.html"><span>5</span>References</a></li><li><a href="/modules/01-mathematical-foundations/ch-05-primes-inverses-and-exponentiation.html"><span>6</span>Primes, inverses and fast exponentiation</a></li></ol></aside><main class="prose"><p class="kicker">Module 1 · Complete</p><h1 id="exercises-mathematical-foundations">Exercises: Mathematical Foundations</h1>
 <p>Taken from the lab docstrings, so each exercise names the lab and code you change. Attempt each before reading the chapters' answers.</p>
 <h2 id="lab-1-modular-arithmetic">Lab 1: Modular arithmetic</h2>
 <ol>
@@ -26,6 +26,12 @@
 <li>Change q to 31 (prime). Does every nonzero pivot work now?</li>
 <li>Pick columns 1 and 2 of A. Why does elimination fail mod 32?</li>
 <li>With 3 noisy equations and 2 unknowns, how could you notice the noise?</li>
+</ol>
+<h2 id="lab-26-primes-the-extended-euclidean-algorithm-and-fast-modular-exponentiation">Lab 26: Primes, the extended Euclidean algorithm, and fast modular exponentiation</h2>
+<ol>
+<li>Find the inverse of 17 modulo 3329 by hand with the extended Euclidean steps printed by ext_gcd_steps.</li>
+<li>Compute 3^1000 mod 3329 with fast_pow and count the multiplications. Compare with 999.</li>
+<li>Find a composite number n and an a coprime to n with a^(n-1) = 1 mod n (a Fermat liar). Why does this make Fermat a poor primality proof?</li>
 </ol><div class="pnrow"><a class="pn" href="/modules/01-mathematical-foundations/worked-examples.html"><small>Previous</small>Worked examples</a><a class="pn r" href="/modules/01-mathematical-foundations/references.html"><small>Next</small>References</a></div></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>
