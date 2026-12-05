@@ -7,34 +7,58 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
-<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Cryptographic Security and Implementation</a><ol><li><a href="/modules/13-cryptographic-security-and-implementation/index.html" aria-current=page><span>1</span>Overview</a></li></ol></aside><main class="prose"><p class="kicker">Module 13 · Planned</p><h1 id="module-13-cryptographic-security-and-implementation">Module 13: Cryptographic Security and Implementation</h1>
-<p><strong>Status:</strong> Planned<br />
-<strong>Estimated study time:</strong> 8 to 10 hours (planned)</p>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Cryptographic Security and Implementation</a><ol><li><a href="/modules/13-cryptographic-security-and-implementation/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/references.html"><span>5</span>References</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-01-lattice-reduction-and-attacks.html"><span>6</span>Lattice reduction and attacks on LWE</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-02-side-channels-and-constant-time.html"><span>7</span>Side channels and constant-time code</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-03-randomness-and-misuse.html"><span>8</span>Randomness, reuse and misuse</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-04-known-answer-tests-and-validation.html"><span>9</span>Known-answer tests and validation</a></li></ol></aside><main class="prose"><p class="kicker">Module 13 · Complete</p><h1 id="module-13-cryptographic-security-and-implementation">Module 13: Cryptographic Security and Implementation</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 8 to 10 hours</p>
 <h2 id="why-this-module">Why this module</h2>
-<p>A correct algorithm can still be broken by its implementation. This module covers attacks on the lattice problem (lattice reduction), side channels, known-answer tests and validation.</p>
+<p>A correct algorithm can still be broken by its implementation. This module covers attacks on the lattice problem (lattice reduction), timing side channels, randomness failures, known-answer tests against NIST vectors, and what validation does and does not mean.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>Modules 5 and 10</li>
+<li>Module 5 (lattices)</li>
+<li>Module 10 (ML-KEM)</li>
 </ul>
 <h2 id="concepts">Concepts</h2>
 <ul>
-<li>Lattice reduction (LLL) and BKZ at a conceptual level</li>
-<li>Timing and other side channels</li>
-<li>Randomness failures</li>
-<li>Known-answer tests and NIST ACVP</li>
-<li>CAVP/CMVP validation</li>
+<li>Lattice reduction (LLL) and why noise defeats it</li>
+<li>Timing side channels and constant-time code</li>
+<li>Randomness: where it is consumed and what repeats break</li>
+<li>Known-answer tests and NIST ACVP vectors</li>
+<li>Key checks and implicit rejection as input validation</li>
+<li>CAVP, CMVP and what validation covers</li>
 </ul>
 <h2 id="reading-order">Reading order</h2>
-<p>Not yet written. See <a href="https://github.com/bbartik/pqc-study/blob/main/PROGRESS.md">PROGRESS.md</a> for the plan.</p>
+<ol>
+<li><a href="/modules/13-cryptographic-security-and-implementation/ch-01-lattice-reduction-and-attacks.html">Lattice reduction and attacks on LWE</a></li>
+<li><a href="/modules/13-cryptographic-security-and-implementation/ch-02-side-channels-and-constant-time.html">Side channels and constant-time code</a></li>
+<li><a href="/modules/13-cryptographic-security-and-implementation/ch-03-randomness-and-misuse.html">Randomness, reuse and misuse</a></li>
+<li><a href="/modules/13-cryptographic-security-and-implementation/ch-04-known-answer-tests-and-validation.html">Known-answer tests and validation</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
 <h2 id="labs">Labs</h2>
-<p>No labs yet.</p>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/13-cryptographic-security-and-implementation/labs
+python3 lab23_lll_and_lwe_attack.py
+python3 lab24_timing_side_channel.py
+python3 lab25_acvp_known_answer_tests.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab23-lll-and-lwe-attack.html">Lab 23: Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li>
+<li><a href="/labs/lab24-timing-side-channel.html">Lab 24: A timing side channel, simulated, and the constant-time fix</a></li>
+<li><a href="/labs/lab25-acvp-known-answer-tests.html">Lab 25: Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/13-cryptographic-security-and-implementation/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
 <h2 id="completion-criteria">Completion criteria</h2>
 <ul>
-<li>[ ] Planned: to be written.</li>
+<li>[ ] You can explain why LLL breaks the toy LWE instance and why enough noise defeats it.</li>
+<li>[ ] You can recover a secret from a naive comparison's step count and fix the leak.</li>
+<li>[ ] You can say which random inputs ML-KEM and ML-DSA consume and what a repeat does.</li>
+<li>[ ] You can run the NIST ML-KEM vectors against the lab 11 code and explain the modified-ciphertext cases.</li>
+<li>[ ] You can say what passing known-answer tests does not prove.</li>
+<li>[ ] Labs 23 to 25 run and their tests pass.</li>
 </ul>
 <h2 id="navigation">Navigation</h2>
 <p>Previous: <a href="/modules/12-pqc-protocol-integration/">Module 12: PQC Protocol Integration</a><br />
 Next: End of the curriculum<br />
-<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/13-cryptographic-security-and-implementation/theory.html"><small>Next</small>Theory</a></div></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>

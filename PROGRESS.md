@@ -16,7 +16,7 @@ Curriculum restructure to thirteen modules. Status as of 4 December 2026.
 | 10 ML-KEM | done | 3 | 11, 12 | from labs | Checked against kyber-py. NIST ACVP vectors planned for module 13 |
 | 11 Post-Quantum Digital Signatures | done | 7 | 13 to 15 | from labs | FIPS 206 and 207 not final |
 | 12 PQC Protocol Integration | done | 5 | demo script | none | |
-| 13 Cryptographic Security and Implementation | planned | none | none | none | LLL, side channels, known-answer tests, validation |
+| 13 Cryptographic Security and Implementation | done | 4 | 23 to 25 | from labs | LLL attack on toy LWE, timing leak, 120 NIST ACVP ML-KEM vectors pass against lab 11 |
 
 Lab numbering: existing labs keep `lab01` to `lab15` so URLs stay stable. New labs continue the global numbering (`lab16` onward) so URLs, tooling and the labs sidebar stay uniform; each lab's module is shown on its page.
 

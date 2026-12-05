@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Side channels and constant-time code (Cryptographic Security and Implementation) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Cryptographic Security and Implementation</a><ol><li><a href="/modules/13-cryptographic-security-and-implementation/index.html"><span>1</span>Overview</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/references.html"><span>5</span>References</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-01-lattice-reduction-and-attacks.html"><span>6</span>Lattice reduction and attacks on LWE</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-02-side-channels-and-constant-time.html" aria-current=page><span>7</span>Side channels and constant-time code</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-03-randomness-and-misuse.html"><span>8</span>Randomness, reuse and misuse</a></li><li><a href="/modules/13-cryptographic-security-and-implementation/ch-04-known-answer-tests-and-validation.html"><span>9</span>Known-answer tests and validation</a></li></ol></aside><main class="prose"><p class="kicker">Module 13 · Complete</p><h1 id="side-channels-and-constant-time-code">Side channels and constant-time code</h1>
+<p><strong>Why this chapter.</strong> A correct implementation of a secure algorithm can still leak the key through <em>how</em> it computes: how long it takes, which memory it touches, how much power it draws. These leaks are a main source of real-world breaks of cryptography, including post-quantum implementations.</p>
+<h2 id="intuition-the-safe-that-clicks">Intuition: the safe that clicks</h2>
+<p>A safecracker listens to the dial. A wrong digit clicks at a different moment than a right one, so she opens the safe one digit at a time. A naive byte comparison does the same: it stops at the first wrong byte, so its running time reveals how many leading bytes were right.</p>
+<h2 id="the-simplest-example">The simplest example</h2>
+<p><a href="/labs/lab24-timing-side-channel.html">Lab 24</a> simulates it with a counted step number (so the result is repeatable). With a 6-byte secret tag and an oracle that returns only "equal?" and the step count, the attacker:</p>
+<ol>
+<li>tries all 256 values for byte 1 and keeps the one that takes the most steps;</li>
+<li>repeats for byte 2, and so on.</li>
+</ol>
+<p>That recovers the tag in about 1,400 queries (at most 256 × 6), compared with about 1.4 × 10¹⁴ for blind guessing. A <strong>constant-step</strong> comparison ORs together all the byte differences and decides at the end; the step count is the same for every input and the attack returns garbage.</p>
+<h2 id="where-this-appears-in-post-quantum-code">Where this appears in post-quantum code</h2>
+<ul>
+<li><strong>The FO re-encryption check.</strong> ML-KEM decapsulation re-encrypts and compares with the received ciphertext (module 10). That comparison, and the choice between the real shared secret and the implicit-rejection key, must not branch on secret data.</li>
+<li><strong>Secret-dependent division.</strong> Compilers may turn division by the constant q into a division instruction whose time depends on its operands. Timing attacks of this kind were found in several Kyber implementations (Bernstein et al., KyberSlash). This is why module 4 introduced reduction without division.</li>
+<li><strong>Secret-dependent memory access and branches</strong> in sampling, NTT and compression code.</li>
+<li><strong>Power, electromagnetic and fault attacks</strong> on devices an attacker can touch. Countermeasures include masking and redundancy, which cost speed and code complexity.</li>
+</ul>
+<h2 id="what-constant-time-means-and-does-not">What constant time means, and does not</h2>
+<p>"Constant time" means the running time and memory-access pattern do not depend on secret values. It is a property of compiled code on specific hardware, so it is checked on the compiled binary, not by reading the source. A constant loop count in Python or C does not guarantee it: caches, branch prediction and compiler optimisations can reintroduce data dependence. Use maintained libraries that are written, reviewed and tested for this.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The lab counts steps; it does not measure time. <code>hmac.compare_digest</code> in Python's standard library is the right tool for comparing secret values in Python code.</p><div class="pnrow"><a class="pn" href="/modules/13-cryptographic-security-and-implementation/ch-01-lattice-reduction-and-attacks.html"><small>Previous</small>Lattice reduction and attacks on LWE</a><a class="pn r" href="/modules/13-cryptographic-security-and-implementation/ch-03-randomness-and-misuse.html"><small>Next</small>Randomness, reuse and misuse</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
