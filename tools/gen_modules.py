@@ -32,6 +32,7 @@ REF = {
     "f203": "NIST, FIPS 203, *Module-Lattice-Based Key-Encapsulation Mechanism Standard* (ML-KEM), 2024. https://csrc.nist.gov/pubs/fips/203/final",
     "f204": "NIST, FIPS 204, *Module-Lattice-Based Digital Signature Standard* (ML-DSA), 2024. https://csrc.nist.gov/pubs/fips/204/final",
     "f205": "NIST, FIPS 205, *Stateless Hash-Based Digital Signature Standard* (SLH-DSA), 2024. https://csrc.nist.gov/pubs/fips/205/final",
+    "kyberslash": "Daniel J. Bernstein et al., *KyberSlash: Exploiting secret-dependent division timings in Kyber implementations*, IACR TCHES 2025 (ePrint 2024/1049). https://eprint.iacr.org/2024/1049",
     "rfc7748": "RFC 7748, *Elliptic Curves for Security* (X25519, X448).",
     "rfc8017": "RFC 8017, *PKCS #1: RSA Cryptography Specifications Version 2.2*.",
 }
@@ -115,10 +116,12 @@ META = {
     done=["You can explain why hybrids concatenate shared secrets and feed them into one KDF.", "You can say what changes on the wire (message sizes) when a hybrid group is used.", "You can name the RFC or draft for each protocol integration and its status."],
     refs=["f203"]),
  "13-cryptographic-security-and-implementation": dict(
-    title="Module 13: Cryptographic Security and Implementation", status="Planned", hours="8 to 10 hours (planned)",
-    why="A correct algorithm can still be broken by its implementation. This module covers attacks on the lattice problem (lattice reduction), side channels, known-answer tests and validation.",
-    prereq=["Modules 5 and 10"], concepts=["Lattice reduction (LLL) and BKZ at a conceptual level", "Timing and other side channels", "Randomness failures", "Known-answer tests and NIST ACVP", "CAVP/CMVP validation"],
-    done=["Planned: to be written."], refs=["lll", "f203", "f204"]),
+    title="Module 13: Cryptographic Security and Implementation", status="Complete", hours="8 to 10 hours",
+    why="A correct algorithm can still be broken by its implementation. This module covers attacks on the lattice problem (lattice reduction), timing side channels, randomness failures, known-answer tests against NIST vectors, and what validation does and does not mean.",
+    prereq=["Module 5 (lattices)", "Module 10 (ML-KEM)"],
+    concepts=["Lattice reduction (LLL) and why noise defeats it", "Timing side channels and constant-time code", "Randomness: where it is consumed and what repeats break", "Known-answer tests and NIST ACVP vectors", "Key checks and implicit rejection as input validation", "CAVP, CMVP and what validation covers"],
+    done=["You can explain why LLL breaks the toy LWE instance and why enough noise defeats it.", "You can recover a secret from a naive comparison's step count and fix the leak.", "You can say which random inputs ML-KEM and ML-DSA consume and what a repeat does.", "You can run the NIST ML-KEM vectors against the lab 11 code and explain the modified-ciphertext cases.", "You can say what passing known-answer tests does not prove.", "Labs 23 to 25 run and their tests pass."],
+    refs=["lll", "kyberslash", "f203", "f204", "peikert"]),
 }
 
 

@@ -11,9 +11,9 @@ The course is thirteen modules under [`modules/`](modules/). Each has a README (
 | # | Module | Status |
 | --- | --- | --- |
 | 01 | [Mathematical Foundations](modules/01-mathematical-foundations/) | Complete (core); expansion planned |
-| 02 | [Classical Cryptography](modules/02-classical-cryptography/) | Planned |
+| 02 | [Classical Cryptography](modules/02-classical-cryptography/) | Complete |
 | 03 | [Learning With Errors](modules/03-learning-with-errors/) | Complete (core); expansion planned |
-| 04 | [Computer Representation and Arithmetic](modules/04-computer-representation-and-arithmetic/) | Planned |
+| 04 | [Computer Representation and Arithmetic](modules/04-computer-representation-and-arithmetic/) | Complete |
 | 05 | [Lattice Foundations](modules/05-lattice-foundations/) | Partial: introduction written; geometry labs planned |
 | 06 | [Polynomial Arithmetic](modules/06-polynomial-arithmetic/) | Complete |
 | 07 | [Ring-LWE](modules/07-ring-lwe/) | Partial: comparison chapter written; standalone scheme planned |
@@ -22,9 +22,9 @@ The course is thirteen modules under [`modules/`](modules/). Each has a README (
 | 10 | [ML-KEM](modules/10-ml-kem/) | Complete |
 | 11 | [Post-Quantum Digital Signatures](modules/11-post-quantum-digital-signatures/) | Complete |
 | 12 | [PQC Protocol Integration](modules/12-pqc-protocol-integration/) | Complete |
-| 13 | [Cryptographic Security and Implementation](modules/13-cryptographic-security-and-implementation/) | Planned |
+| 13 | [Cryptographic Security and Implementation](modules/13-cryptographic-security-and-implementation/) | Complete |
 
-Suggested order: 1 to 13 as numbered. Modules 2, 4 and 13 are planned; until they land, go 1, 3, 5, 6, 7, 8, 9, 10, 11, 12. Short routes for network architects and engineers are on the [learning paths](https://pqc.bartiklabs.com/paths/) page.
+Suggested order: 1 to 13 as numbered. Modules 5, 7 and 9 are partial, with their standalone labs still to come. Short routes for network architects and engineers are on the [learning paths](https://pqc.bartiklabs.com/paths/) page.
 
 Teaching rules used throughout: why before how; intuition before notation; small numbers you can check by hand, with intermediate steps shown; one set of variable names; educational code clearly marked as not standardized and not for production.
 

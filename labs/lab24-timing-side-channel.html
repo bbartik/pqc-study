@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 24: A timing side channel, simulated, and the constant-time fix | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li><li><a href="/labs/lab23-lll-and-lwe-attack.html"><span>23</span>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a></li><li><a href="/labs/lab24-timing-side-channel.html" aria-current=page><span>24</span>A timing side channel, simulated, and the constant-time fix</a></li><li><a href="/labs/lab25-acvp-known-answer-tests.html"><span>25</span>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></li></ol></aside><main class="prose"><p class="kicker">Lab 24 of 25</p><h1>A timing side channel, simulated, and the constant-time fix</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. The timing here is COUNTED (loop steps), not measured, so the lab is deterministic. Python cannot give constant-time guarantees; real code uses hmac.compare_digest or a vetted constant-time library. Not for production. Run: python3 lab24_timing_side_channel.py</div><h2>Learning objectives</h2><ul>
+<li>Explain a timing side channel: running time that depends on a secret leaks it.</li>
+<li>Recover a secret tag byte by byte using only a "how many steps did that take" oracle.</li>
+<li>Compare the work with brute force, and see why leaking one byte at a time is catastrophic.</li>
+<li>Fix it with a comparison whose step count does not depend on the data, and test that property.</li>
+</ul><h2>Mathematical background</h2><p>A naive comparison returns at the first differing byte, so a guess with a correct prefix of
+length j takes j + 1 steps. An attacker tries all 256 values for the next byte, keeps the one
+that takes longest, and moves on. For an L-byte secret this costs at most 256 * L guesses,
+instead of 256^L for blind guessing. The fix compares every byte and combines the differences
+with OR before deciding, so the step count is the same for every input.
+The same principle applies in ML-KEM: the Fujisaki-Okamoto check compares a re-encrypted
+ciphertext with the received one, and that comparison and the choice between the real key and
+the implicit-rejection key must not depend on secret data. Divisions by q have also leaked secrets
+through timing in real implementations (see the references).</p><h2>Run it</h2><p>Part of <a href="/modules/13-cryptographic-security-and-implementation/">13-cryptographic-security-and-implementation</a>.</p><pre><code>cd modules/13-cryptographic-security-and-implementation/labs
+python3 lab24_timing_side_channel.py</code></pre><h2>Expected output</h2><pre><code>secret tag      : c45d6f556356
+naive compare   : recovered c45d6f556356 in 1367 queries; correct: True
+blind guessing would need about 140,737,488,355,328 queries on average
+constant steps  : attack returned 000000000000 after 1536 queries; correct: False
+step counts seen for 1000 random guesses, constant version: [6]
+step counts seen for 1000 random guesses, naive version   : [1, 2]
+length mismatch is rejected up front: (False, 1) (False, 1)</code></pre><h2>Code</h2><pre><code>import random
+
+
+def naive_equal(a: bytes, b: bytes):
+    &quot;&quot;&quot;Return (equal, steps). Stops at the first mismatch, so steps leak the matching prefix length.&quot;&quot;&quot;
+    steps = 0
+    if len(a) != len(b):
+        return False, 1
+    for x, y in zip(a, b):
+        steps += 1
+        if x != y:
+            return False, steps
+    return True, steps
+
+
+def constant_steps_equal(a: bytes, b: bytes):
+    &quot;&quot;&quot;Return (equal, steps). Always examines every byte and ORs the differences.&quot;&quot;&quot;
+    if len(a) != len(b):
+        return False, 1
+    diff, steps = 0, 0
+    for x, y in zip(a, b):
+        steps += 1
+        diff |= x ^ y
+    return diff == 0, steps
+
+
+def recover_secret(oracle, length: int):
+    &quot;&quot;&quot;Recover the secret using only the step counts of the oracle. Return (guess, queries).&quot;&quot;&quot;
+    known = b&quot;&quot;
+    queries = 0
+    for pos in range(length):
+        best, best_steps = 0, -1
+        for cand in range(256):
+            guess = known + bytes([cand]) + bytes(length - pos - 1)
+            ok, steps = oracle(guess)
+            queries += 1
+            if ok:
+                return guess, queries
+            if steps &gt; best_steps:
+                best, best_steps = cand, steps
+        known += bytes([best])
+    return known, queries
+
+
+def main() -&gt; None:
+    rng = random.Random(24)
+    secret = bytes(rng.randrange(256) for _ in range(6))
+    print(&quot;secret tag      :&quot;, secret.hex())
+    guess, q = recover_secret(lambda g: naive_equal(secret, g), len(secret))
+    print(f&quot;naive compare   : recovered {guess.hex()} in {q} queries; correct: {guess == secret}&quot;)
+    print(f&quot;blind guessing would need about {256 ** len(secret) // 2:,} queries on average&quot;)
+    guess2, q2 = recover_secret(lambda g: constant_steps_equal(secret, g), len(secret))
+    print(f&quot;constant steps  : attack returned {guess2.hex()} after {q2} queries; correct: {guess2 == secret}&quot;)
+    counts = {constant_steps_equal(secret, bytes(rng.randrange(256) for _ in range(6)))[1] for _ in range(1000)}
+    print(f&quot;step counts seen for 1000 random guesses, constant version: {sorted(counts)}&quot;)
+    counts = {naive_equal(secret, bytes(rng.randrange(256) for _ in range(6)))[1] for _ in range(1000)}
+    print(f&quot;step counts seen for 1000 random guesses, naive version   : {sorted(counts)}&quot;)
+    print(&quot;length mismatch is rejected up front:&quot;, naive_equal(b&quot;ab&quot;, b&quot;abc&quot;), constant_steps_equal(b&quot;ab&quot;, b&quot;abc&quot;))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Make the secret 16 bytes long. How many oracle queries does the attack need, and how many would blind guessing need?</li>
+<li>recover_secret keeps the candidate with the most steps. If the oracle added random noise of plus or minus
+   one step, how would you adapt the attack? (Hint: repeat each query and average.)</li>
+<li>Why does a constant step count not by itself guarantee constant time on real hardware (think of caches and branch prediction)?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/13-cryptographic-security-and-implementation/labs/lab24_timing_side_channel.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab23-lll-and-lwe-attack.html"><small>Previous</small>Lattice reduction (LLL) from scratch, and an attack on toy LWE</a><a class="pn r" href="/labs/lab25-acvp-known-answer-tests.html"><small>Next</small>Known-answer tests against NIST ACVP vectors, and ML-KEM input validation</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
