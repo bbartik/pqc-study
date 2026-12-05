@@ -2,12 +2,13 @@
 """Build the static site.
 
 Sources
-  docs/pqc-study-guide.md        18-chapter guide, split on '## ' into /guide/
-  docs/<book>/NN-slug.md         numbered pages for /math/, /lwe/, /kem/, /protocols/
-  docs/paths.md                  learning paths, /paths/
-  docs/glossary.md               /glossary/
-  labs/labNN_*.py                one page per lab at /labs/labNN-slug.html
-  labs/solutions/*.py            /labs/solutions.html
+  reference/guide/pqc-study-guide.md                      18-chapter guide, split on '## ' into /guide/
+  modules/NN-name/chapters/NN-slug.md          chapter pages, grouped into the topic books /math/, /lwe/,
+                                               /kem/, /sigs/, /protocols/ by BOOK_FILES below (old URLs kept)
+  modules/NN-name/{README,theory,worked-examples,exercises,references}.md   /modules/NN-name/...
+  modules/NN-name/labs/labNN_*.py              one page per lab at /labs/labNN-slug.html
+  modules/NN-name/labs/solutions_mNN.py        /labs/solutions.html
+  docs/paths.md, docs/glossary.md              /paths/, /glossary/
 Markdown extension: a fenced block tagged `seq` becomes an inline-SVG sequence diagram
 (see seq_svg). Run: pip install markdown ; python3 build_site.py
 Outputs are committed because Pages serves the repo as-is."""
@@ -16,7 +17,7 @@ import html, pathlib, re, textwrap, markdown
 ROOT = pathlib.Path(__file__).parent
 SITE = "PQC Study"
 REPO = "https://github.com/bbartik/pqc-study"
-NAV = [("home", "/", "Home"), ("paths", "/paths/", "Paths"), ("math", "/math/", "Math"), ("lwe", "/lwe/", "LWE"),
+NAV = [("home", "/", "Home"), ("paths", "/paths/", "Paths"), ("modules", "/modules/", "Curriculum"), ("math", "/math/", "Math"), ("lwe", "/lwe/", "LWE"),
        ("kem", "/kem/", "ML-KEM"), ("sigs", "/sigs/", "Signatures"), ("protocols", "/protocols/", "Protocols"), ("guide", "/guide/", "Guide"),
        ("quiz", "/quiz/", "Quiz"), ("glossary", "/glossary/", "Glossary"), ("labs", "/labs/", "Labs")]
 BOOKS = [  # key, docs dir, title, lede
@@ -31,6 +32,24 @@ BOOKS = [  # key, docs dir, title, lede
     ("protocols", "protocols", "Protocol integration",
      "Where the KEM sits in TLS 1.3, hybrid X25519MLKEM768, IKEv2 and SSH, with sequence diagrams of what each side generates, sends and computes."),
 ]
+
+
+BOOK_FILES = {  # topic book -> chapter files (stems) living under modules/*/chapters/
+    "math": ["01-modular-arithmetic", "02-vectors-and-matrices", "03-transpose-and-orientation", "04-linear-systems",
+             "05-polynomial-arithmetic", "06-polynomial-rings", "07-lattices"],
+    "lwe": ["01-setup-and-notation", "02-key-generation", "03-encryption", "04-decryption", "05-noise-and-failure"],
+    "kem": ["01-standard-ring-module-lwe", "02-polynomial-multiplication", "03-ntt", "04-parameters-noise-compression",
+            "05-hashing-fo-implicit-rejection", "06-notation-map"],
+    "sigs": ["01-sis", "02-fiat-shamir-aborts", "03-ml-dsa", "04-slh-dsa", "05-fn-dsa", "06-hqc", "07-the-whole-map"],
+    "protocols": ["01-tls13-hybrid", "02-ikev2", "03-ssh", "04-keys-forward-secrecy-authentication", "05-rfc-map"],
+}
+MODULES = sorted(p for p in (ROOT / "modules").iterdir() if p.is_dir() and re.match(r"\d\d-", p.name))
+
+
+def find_chapter(stem):
+    hits = list((ROOT / "modules").glob(f"*/chapters/{stem}.md"))
+    assert len(hits) == 1, (stem, hits)
+    return hits[0]
 
 
 def page(title, body, nav_active="", desc=""):
@@ -165,7 +184,7 @@ def cards(items, prefix):
 
 
 # ---------- guide (single file split on '## ') ----------
-SRC = (ROOT / "docs/pqc-study-guide.md").read_text()
+SRC = (ROOT / "reference/guide/pqc-study-guide.md").read_text()
 parts = re.split(r"(?m)^## ", SRC)
 intro, chapters = parts[0], parts[1:]
 chs = []
@@ -188,9 +207,8 @@ body = (f'<div class="wrap"><main class="prose wide"><p class="kicker">Study gui
 # ---------- books ----------
 counts = {"guide": len(chs)}
 for key, d, title, lede in BOOKS:
-    src_dir = ROOT / "docs" / d
     items = []
-    for f in sorted(src_dir.glob("[0-9][0-9]-*.md")):
+    for f in [find_chapter(stem) for stem in BOOK_FILES[key]]:
         text = f.read_text()
         h1 = re.match(r"# (.*)\n", text)
         items.append(dict(n=int(f.name[:2]), title=h1.group(1).strip(), slug=f.stem, body=text))
@@ -225,6 +243,52 @@ body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Referenc
 </main></div>'''
 (ROOT / "glossary/index.html").write_text(page(f"Glossary | {SITE}", body, "glossary"))
 
+# ---------- modules ----------
+MODPAGES = [("README", "index", "Overview"), ("theory", "theory", "Theory"), ("worked-examples", "worked-examples", "Worked examples"),
+            ("exercises", "exercises", "Exercises"), ("references", "references", "References")]
+
+
+def meta(text, label):
+    m = re.search(rf"(?m)^\*\*{label}:\*\*\s*(.*)$", text)
+    return m.group(1).strip() if m else ""
+
+
+(ROOT / "modules").mkdir(exist_ok=True)
+mod_rows = []
+registered = {stem for stems in BOOK_FILES.values() for stem in stems}
+for mdir in MODULES:
+    readme = (mdir / "README.md").read_text()
+    mtitle = re.match(r"# (.*)\n", readme).group(1).strip()
+    short = mtitle.split(":", 1)[1].strip() if ":" in mtitle else mtitle
+    status, hours = meta(readme, "Status"), meta(readme, "Estimated study time")
+    mod_rows.append((mdir.name, mtitle, short, status, hours))
+    items = []
+    for src, slug, label in MODPAGES:
+        f = mdir / f"{src}.md"
+        if f.exists():
+            items.append(dict(n=len(items) + 1, slug=slug, title=label, body=f.read_text()))
+    extra = [c for c in sorted((mdir / "chapters").glob("*.md")) if c.stem not in registered] if (mdir / "chapters").exists() else []
+    for c in extra:
+        t = c.read_text()
+        items.append(dict(n=len(items) + 1, slug="ch-" + c.stem, title=re.match(r"# (.*)\n", t).group(1).strip(), body=t))
+    out = ROOT / "modules" / mdir.name
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.html"):
+        old.unlink()
+    prefix = f"/modules/{mdir.name}/"
+    for k, it in enumerate(items):
+        pn = prevnext(items, k, prefix, "/modules/", "All modules")
+        body = (f'<div class="wrap layout">{sidebar(items, it["slug"], prefix, "/modules/", short)}'
+                f'<main class="prose"><p class="kicker">{html.escape(mtitle.split(":")[0])} · {html.escape(status or "Planned")}</p>'
+                f'{render(it["body"])}{pn}</main></div>')
+        (out / f'{it["slug"]}.html').write_text(page(f'{it["title"]} ({short}) | {SITE}', body, "modules"))
+rows = "".join(f'<tr><td><a href="/modules/{d}/">{html.escape(t.split(":")[0])}</a></td><td>{html.escape(s)}</td><td>{html.escape(st)}</td><td>{html.escape(h)}</td></tr>'
+               for d, t, s, st, h in mod_rows)
+body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Curriculum</p><h1>Thirteen modules, from modular arithmetic to implementation security</h1>
+<p class="lede">Each module has a README with objectives, prerequisites, reading order, labs and completion criteria, plus theory, worked examples, exercises and references. Work through them in order, or use the <a href="/paths/">learning paths</a>. Status comes from each module's README; <a href="{REPO}/blob/main/PROGRESS.md">PROGRESS.md</a> tracks the details.</p>
+<div class="tablewrap"><table><thead><tr><th>Module</th><th>Topic</th><th>Status</th><th>Time</th></tr></thead><tbody>{rows}</tbody></table></div></main></div>'''
+(ROOT / "modules" / "index.html").write_text(page(f"Curriculum | {SITE}", body, "modules"))
+
 # ---------- labs ----------
 LABDIR = ROOT / "labs"
 SECTIONS = ["Learning objectives", "Mathematical background", "Expected output", "Exercises"]
@@ -243,9 +307,10 @@ def parse_lab(path):
 
 
 labs = []
-for f in sorted(LABDIR.glob("lab[0-9][0-9]_*.py")):
+for f in sorted((ROOT / "modules").glob("*/labs/lab[0-9][0-9]_*.py"), key=lambda p: p.name):
     slug = f.stem.replace("_", "-")
-    labs.append(dict(path=f, slug=slug, n=int(f.stem[3:5]), parsed=parse_lab(f), file=f.name))
+    labs.append(dict(path=f, slug=slug, n=int(f.stem[3:5]), parsed=parse_lab(f), file=f.name,
+                     mod=f.parents[1].name, rel=str(f.relative_to(ROOT))))
 for old in LABDIR.glob("lab*.html"):
     old.unlink()
 for k, lab in enumerate(labs):
@@ -257,27 +322,27 @@ for k, lab in enumerate(labs):
             f'<div class="warn">{html.escape(notice)}</div>'
             f'<h2>Learning objectives</h2>{render(sec.get("Learning objectives",""))}'
             f'<h2>Mathematical background</h2>{render(sec.get("Mathematical background",""))}'
-            f'<h2>Run it</h2><pre><code>cd labs\npython3 {lab["file"]}</code></pre>'
+            f'<h2>Run it</h2><p>Part of <a href="/modules/{lab["mod"]}/">{html.escape(lab["mod"])}</a>.</p><pre><code>cd {lab["rel"].rsplit("/", 1)[0]}\npython3 {lab["file"]}</code></pre>'
             f'<h2>Expected output</h2><pre><code>{expected}</code></pre>'
             f'<h2>Code</h2><pre><code>{html.escape(code)}</code></pre>'
             f'<h2>Exercises</h2>{render(sec.get("Exercises",""))}'
-            f'<p><a href="/labs/solutions.html">Solutions</a> · <a href="{REPO}/blob/main/labs/{lab["file"]}">Source on GitHub</a></p>'
+            f'<p><a href="/labs/solutions.html">Solutions</a> · <a href="{REPO}/blob/main/{lab["rel"]}">Source on GitHub</a></p>'
             f'{prevnext(items, k, "/labs/", "/labs/solutions.html", "Solutions")}</main></div>')
     (LABDIR / f'{lab["slug"]}.html').write_text(page(f'{title} | {SITE}', body, "labs"))
 
-sol = "".join(f'<h2>{p.name}</h2><pre><code>{html.escape(p.read_text())}</code></pre>' for p in sorted((LABDIR / "solutions").glob("solutions_*.py")))
+sol = "".join(f'<h2>{p.parents[1].name}: {p.name}</h2><pre><code>{html.escape(p.read_text())}</code></pre>' for p in sorted((ROOT / "modules").glob("*/labs/solutions_m*.py")))
 (LABDIR / "solutions.html").write_text(page(f"Lab solutions | {SITE}", f'<div class="wrap"><main class="prose wide"><p class="kicker">Labs</p><h1>Solutions</h1><p>Try each exercise first. Each function returns its answer and is covered by the test suite.</p>{sol}</main></div>', "labs"))
 
 older = ""
-for f, blurb in [("tls13_hybrid_demo.py", "Hybrid X25519MLKEM768 exchange with the correct share and secret order, validation checks and two negative tests."),
-                 ("mlkem_sizes.py", "Real ML-KEM-512/768/1024 key, ciphertext and secret sizes with rough timings.")]:
-    older += (f'<section class="lab"><h2>{f}</h2><p>{blurb} <a href="{REPO}/blob/main/labs/{f}">View on GitHub</a></p>'
-              f'<pre><code>{html.escape((LABDIR / f).read_text())}</code></pre></section>')
+for f, blurb in [("12-pqc-protocol-integration/labs/tls13_hybrid_demo.py", "Hybrid X25519MLKEM768 exchange with the correct share and secret order, validation checks and two negative tests."),
+                 ("10-ml-kem/labs/mlkem_sizes.py", "Real ML-KEM-512/768/1024 key, ciphertext and secret sizes with rough timings.")]:
+    older += (f'<section class="lab"><h2>{f.rsplit("/", 1)[1]}</h2><p>{blurb} <a href="{REPO}/blob/main/modules/{f}">View on GitHub</a></p>'
+              f'<pre><code>{html.escape((ROOT / "modules" / f).read_text())}</code></pre></section>')
 lab_cards = "".join(f'<li><a href="/labs/{l["slug"]}.html"><b>{l["n"]}</b><span>{html.escape(l["parsed"][0].split(":",1)[1].strip())}</span></a></li>' for l in labs)
 body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Hands-on</p><h1>Labs</h1>
 <p>{len(labs)} progressive labs. Labs 1 to 12 take you from modular arithmetic to an ML-KEM implementation checked against a standards-compliant one; labs 13 to 15 cover SIS, a toy lattice signature and hash-based signatures. Every lab uses only the Python standard library except lab 12, which needs <code>kyber-py</code>. All educational implementations are insecure and are never for production use.</p>
 <ol class="toc">{lab_cards}</ol>
-<p><a href="/labs/solutions.html">Solutions</a> · <a href="{REPO}/tree/main/labs">All lab files on GitHub</a></p>
+<p><a href="/labs/solutions.html">Solutions</a> · <a href="{REPO}/tree/main/modules">All modules on GitHub</a></p>
 <pre><code>pip install kyber-py cryptography pytest
 python3 -m pytest tests</code></pre>
 <h2>Protocol demos</h2>{older}</main></div>'''
@@ -293,6 +358,7 @@ body = f'''<div class="wrap"><section class="hero"><p class="kicker">For network
 <div class="cta"><a class="btn" href="/paths/">Choose a learning path</a><a class="btn alt" href="/lwe/playground/">Try the LWE playground</a></div></section>
 <section class="grid3">
 <a class="card" href="/paths/"><h2>Learning paths</h2><p>Network Architect: protocols, deployment and migration. Cryptographic Engineering: math, algorithms, implementation and cryptanalysis.</p></a>
+<a class="card" href="/modules/"><h2>Curriculum</h2><p>Thirteen modules from modular arithmetic through lattices, ML-KEM and signatures to implementation security, each with theory, exercises and labs.</p></a>
 <a class="card" href="/math/"><h2>Math foundations</h2><p>Modular arithmetic, matrices, Gaussian elimination, polynomial rings and lattices, for readers with limited formal math.</p></a>
 <a class="card" href="/lwe/"><h2>LWE, step by step</h2><p>A toy encryption with every number shown, plus an interactive playground with circle, matrix and noise visualizations.</p></a>
 <a class="card" href="/kem/"><h2>From LWE to ML-KEM</h2><p>Rings, modules, the NTT, compression, SHAKE, the Fujisaki-Okamoto transform and implicit rejection, mapped to FIPS 203.</p></a>
@@ -309,4 +375,4 @@ body = f'''<div class="wrap"><section class="hero"><p class="kicker">For network
 <div><dt>2030 / 2035</dt><dd>NIST deprecate / disallow classical public-key</dd></div></dl></section></div>'''
 (ROOT / "index.html").write_text(page(f"{SITE} | Post-quantum cryptography for network engineers", body, "home"))
 (ROOT / ".nojekyll").write_text("")
-print("built", counts, "labs", len(labs), "quiz", nq)
+print("built", counts, "labs", len(labs), "quiz", nq, "modules", len(MODULES))

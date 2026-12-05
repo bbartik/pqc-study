@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (Post-Quantum Digital Signatures) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Post-Quantum Digital Signatures</a><ol><li><a href="/modules/11-post-quantum-digital-signatures/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/11-post-quantum-digital-signatures/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/11-post-quantum-digital-signatures/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/11-post-quantum-digital-signatures/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/11-post-quantum-digital-signatures/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 11 · Complete</p><h1 id="module-11-post-quantum-digital-signatures">Module 11: Post-Quantum Digital Signatures</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 10 to 12 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>Signatures use different hard problems and a different design (Fiat-Shamir with aborts, hash trees, NTRU lattices). This module covers SIS, ML-DSA, SLH-DSA, FN-DSA and the code-based KEM HQC, then ties them into one map.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Modules 3, 6 and 10 (recommended)</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>SIS and Ajtai's hash</li>
+<li>Fiat-Shamir with aborts and rejection sampling</li>
+<li>ML-DSA (FIPS 204)</li>
+<li>SLH-DSA (FIPS 205)</li>
+<li>FN-DSA (draft FIPS 206)</li>
+<li>HQC (code-based KEM)</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/sigs/01-sis.html">SIS: finding short vectors</a></li>
+<li><a href="/sigs/02-fiat-shamir-aborts.html">Fiat-Shamir with aborts</a></li>
+<li><a href="/sigs/03-ml-dsa.html">ML-DSA (FIPS 204): the standardized algorithm</a></li>
+<li><a href="/sigs/04-slh-dsa.html">SLH-DSA (FIPS 205): signatures from hashes alone</a></li>
+<li><a href="/sigs/05-fn-dsa.html">FN-DSA (FIPS 206 draft): compact lattice signatures</a></li>
+<li><a href="/sigs/06-hqc.html">HQC: a code-based backup KEM</a></li>
+<li><a href="/sigs/07-the-whole-map.html">The whole map: from the hard problems to the five algorithms</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
+<h2 id="labs">Labs</h2>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/11-post-quantum-digital-signatures/labs
+python3 lab13_sis_toy.py
+python3 lab14_toy_lattice_signature.py
+python3 lab15_hash_based_signatures.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab13-sis-toy.html">Lab 13: The Short Integer Solution (SIS) problem on a toy matrix</a></li>
+<li><a href="/labs/lab14-toy-lattice-signature.html">Lab 14: A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li>
+<li><a href="/labs/lab15-hash-based-signatures.html">Lab 15: Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/11-post-quantum-digital-signatures/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can explain why rejection sampling makes a signature independent of the secret.</li>
+<li>[ ] You can derive an ML-DSA public key and signature size from its parameters.</li>
+<li>[ ] You can explain how WOTS+, Merkle trees and FORS combine in SLH-DSA.</li>
+<li>[ ] Labs 13 to 15 run.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: <a href="/modules/10-ml-kem/">Module 10: ML-KEM</a><br />
+Next: <a href="/modules/12-pqc-protocol-integration/">Module 12: PQC Protocol Integration</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/11-post-quantum-digital-signatures/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

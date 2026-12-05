@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (ML-KEM) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">ML-KEM</a><ol><li><a href="/modules/10-ml-kem/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/10-ml-kem/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/10-ml-kem/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/10-ml-kem/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/10-ml-kem/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 10 · Complete</p><h1 id="module-10-ml-kem">Module 10: ML-KEM</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 8 to 10 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>This module assembles everything into FIPS 203: parameters, compression, SHA-3, the Fujisaki-Okamoto transform and implicit rejection, with a from-scratch implementation checked against an independent one.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Modules 3, 6, 8 and 9</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>Parameter sets ML-KEM-512, 768, 1024</li>
+<li>Noise and ciphertext compression</li>
+<li>SHA-3 and SHAKE as building blocks</li>
+<li>The Fujisaki-Okamoto transform and implicit rejection</li>
+<li>Mapping tutorial notation to FIPS 203</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/kem/04-parameters-noise-compression.html">ML-KEM parameter sets, noise and ciphertext compression</a></li>
+<li><a href="/kem/05-hashing-fo-implicit-rejection.html">SHA-3, SHAKE, the Fujisaki-Okamoto transform and implicit rejection</a></li>
+<li><a href="/kem/06-notation-map.html">Notation map: tutorial to FIPS 203</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
+<h2 id="labs">Labs</h2>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/10-ml-kem/labs
+python3 lab11_mlkem_internals.py
+python3 lab12_compare_with_reference.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab11-mlkem-internals.html">Lab 11: ML-KEM internals, written from FIPS 203</a></li>
+<li><a href="/labs/lab12-compare-with-reference.html">Lab 12: Compare lab 11 with an independent ML-KEM implementation</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/10-ml-kem/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can state q = 3329, n = 256 and the three (k, eta1, eta2, du, dv) sets.</li>
+<li>[ ] You can explain why implicit rejection returns a pseudorandom key instead of an error.</li>
+<li>[ ] Lab 11 runs and Lab 12 agrees with an independent implementation.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: <a href="/modules/09-number-theoretic-transform/">Module 9: Number Theoretic Transform</a><br />
+Next: <a href="/modules/11-post-quantum-digital-signatures/">Module 11: Post-Quantum Digital Signatures</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/10-ml-kem/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

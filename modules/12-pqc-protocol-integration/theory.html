@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theory (PQC Protocol Integration) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">PQC Protocol Integration</a><ol><li><a href="/modules/12-pqc-protocol-integration/index.html"><span>1</span>Overview</a></li><li><a href="/modules/12-pqc-protocol-integration/theory.html" aria-current=page><span>2</span>Theory</a></li><li><a href="/modules/12-pqc-protocol-integration/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/12-pqc-protocol-integration/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/12-pqc-protocol-integration/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 12 · Complete</p><h1 id="theory-pqc-protocol-integration">Theory: PQC Protocol Integration</h1>
+<p>The chapters, in order, with their opening idea. Intuition comes first in each chapter, notation second.</p>
+<h2 id="tls-13-and-the-hybrid-x25519mlkem768-group"><a href="/protocols/01-tls13-hybrid.html">TLS 1.3 and the hybrid X25519MLKEM768 group</a></h2>
+<p>TLS 1.3 uses the key exchange in the key_share extension. A hybrid group is a new named group whose key share carries two public values. The handshake messages and the key schedule do not change; only the contents of the key shares do.</p>
+<h2 id="ikev2"><a href="/protocols/02-ikev2.html">IKEv2</a></h2>
+<p>IKEv2 (RFC 7296) negotiates the keys for IPsec tunnels. ML-KEM is added with <strong>RFC 9370, Multiple Key Exchanges</strong>, which lets the peers run several key exchanges and mix every result into the keys. The ML-KEM profile is the IETF draft draft-ietf-ipsecme-ikev2-mlkem. Its transform IDs are 35, 36 and 37 for ML-KEM-512, 7</p>
+<h2 id="ssh"><a href="/protocols/03-ssh.html">SSH</a></h2>
+<p>OpenSSH 10.0 (April 2025) made the hybrid <strong>mlkem768x25519-sha256</strong> its default key exchange. The method is specified in RFC 10042 (August 2026, Informational), the published form of draft-ietf-sshm-mlkem-hybrid-kex. The sizes and formulas on this page were taken from revision -10 of that draft (February 2026), and I d</p>
+<h2 id="key-derivation-forward-secrecy-and-authentication-versus-key-establishment"><a href="/protocols/04-keys-forward-secrecy-authentication.html">Key derivation, forward secrecy, and authentication versus key establishment</a></h2>
+<p>A KEM produces a shared secret. No protocol uses it directly as an encryption key. Each one runs it through a key derivation function together with other inputs, so keys are bound to the conversation and are different for each purpose.</p>
+<h2 id="rfc-and-standards-map"><a href="/protocols/05-rfc-map.html">RFC and standards map</a></h2>
+<p>Two different bodies write the rules, and they answer different questions.</p><div class="pnrow"><a class="pn" href="/modules/12-pqc-protocol-integration/index.html"><small>Previous</small>Overview</a><a class="pn r" href="/modules/12-pqc-protocol-integration/worked-examples.html"><small>Next</small>Worked examples</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

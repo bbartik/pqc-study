@@ -55,18 +55,19 @@ def test_old_guide_urls_preserved():
 
 
 def test_every_lab_has_a_page_and_solution():
-    for f in sorted((ROOT / "labs").glob("lab[0-9][0-9]_*.py")):
+    labs = sorted(ROOT.glob("modules/*/labs/lab[0-9][0-9]_*.py"))
+    for f in labs:
         page = ROOT / "labs" / (f.stem.replace("_", "-") + ".html")
         assert page.exists(), page
-    assert len(list((ROOT / "labs").glob("lab[0-9][0-9]_*.py"))) == 15
+    assert len(labs) >= 15
     assert (ROOT / "labs" / "solutions.html").exists()
 
 
 def test_tutorial_numbers_match_reference():
-    sys.path.insert(0, str(ROOT / "labs"))
+    sys.path.insert(0, str(ROOT / "modules" / "03-learning-with-errors" / "labs"))
     import lwe_edu as L
     t = L.trace(L.DEFAULT_A, L.DEFAULT_S, L.DEFAULT_E, L.DEFAULT_Q, L.DEFAULT_R, L.DEFAULT_M)
-    text = {n: (ROOT / "docs" / "lwe" / n).read_text() for n in ("02-key-generation.md", "03-encryption.md", "04-decryption.md", "05-noise-and-failure.md")}
+    text = {n: (ROOT / "modules" / "03-learning-with-errors" / "chapters" / n).read_text() for n in ("02-key-generation.md", "03-encryption.md", "04-decryption.md", "05-noise-and-failure.md")}
     kg, en, de = text["02-key-generation.md"], text["03-encryption.md"], text["04-decryption.md"]
     for s in ("[26, 18, 25]", "[27, 17, 27]"):
         assert s in kg

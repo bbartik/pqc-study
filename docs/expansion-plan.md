@@ -4,7 +4,7 @@ Status: working document for review. Nothing here has been pushed.
 
 ## What exists
 
-- `docs/pqc-study-guide.md`: 18-chapter guide, split on `## ` by `build_site.py` into `/guide/NN-slug.html`.
+- `reference/guide/pqc-study-guide.md`: 18-chapter guide, split on `## ` by `build_site.py` into `/guide/NN-slug.html`.
 - `docs/glossary.md`: 46 terms, rendered at `/glossary/`.
 - `quiz/index.html`: single file, `DOMAINS` (12 chapters) and `Q` (75 multiple-choice items), no dependencies.
 - `labs/`: two scripts, rendered at `/labs/`.

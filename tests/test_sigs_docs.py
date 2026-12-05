@@ -1,10 +1,10 @@
-"""Check the numbers quoted in docs/sigs/ against computation."""
+"""Check the numbers quoted in modules/11-.../chapters/ against computation."""
 import pathlib, re
 from itertools import product
 import lab14_toy_lattice_signature as l14
 import lab15_hash_based_signatures as l15
 
-DOCS = pathlib.Path(__file__).resolve().parent.parent / "docs" / "sigs"
+DOCS = pathlib.Path(__file__).resolve().parent.parent / "modules" / "11-post-quantum-digital-signatures" / "chapters"
 
 
 def text(name):
@@ -92,12 +92,16 @@ def test_size_map_table():
     assert "7,856 B" in doc and f"{l15.sizes('SLH-DSA-128f')[1]:,} B" in doc
 
 
+def _md(root):
+    return list((root / "docs").rglob("*.md")) + list((root / "modules").rglob("*.md"))
+
+
 def test_every_rfc_cited_in_docs_is_in_the_rfc_map():
     """Any RFC mentioned anywhere in the docs must appear in the RFC map, so none is cited without a status."""
-    root = DOCS.parent
-    mapped = set(re.findall(r"RFC (\d{4,5})", (root / "protocols" / "05-rfc-map.md").read_text()))
+    root = DOCS.parents[2]
+    mapped = set(re.findall(r"RFC (\d{4,5})", (root / "modules" / "12-pqc-protocol-integration" / "chapters" / "05-rfc-map.md").read_text()))
     cited = set()
-    for f in root.rglob("*.md"):
+    for f in _md(root):
         if f.name in ("expansion-plan.md",):
             continue
         cited |= set(re.findall(r"RFC (\d{4,5})", f.read_text()))
@@ -106,7 +110,7 @@ def test_every_rfc_cited_in_docs_is_in_the_rfc_map():
 
 def test_rfc_map_has_no_stale_draft_for_published_rfcs():
     stale = ("draft-ietf-tls-ecdhe-mlkem",)
-    for f in DOCS.parent.rglob("*.md"):
+    for f in _md(DOCS.parents[2]):
         if f.name in ("expansion-plan.md", "05-rfc-map.md", "pqc-study-guide.md"):
             continue
         text = f.read_text()

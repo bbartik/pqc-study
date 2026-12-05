@@ -4,19 +4,38 @@ A study guide, math course, quiz and labs for post-quantum cryptography (PQC), w
 
 Live site: **https://pqc.bartiklabs.com** (see `CNAME`).
 
+## Curriculum roadmap
+
+The course is thirteen modules under [`modules/`](modules/). Each has a README (objectives, prerequisites, estimated time, reading order, labs, completion criteria, previous and next links), plus `theory.md`, `worked-examples.md`, `exercises.md`, `references.md`, `labs/` and `tests/`. [`PROGRESS.md`](PROGRESS.md) tracks what is finished.
+
+| # | Module | Status |
+| --- | --- | --- |
+| 01 | [Mathematical Foundations](modules/01-mathematical-foundations/) | Complete (core); expansion planned |
+| 02 | [Classical Cryptography](modules/02-classical-cryptography/) | Planned |
+| 03 | [Learning With Errors](modules/03-learning-with-errors/) | Complete (core); expansion planned |
+| 04 | [Computer Representation and Arithmetic](modules/04-computer-representation-and-arithmetic/) | Planned |
+| 05 | [Lattice Foundations](modules/05-lattice-foundations/) | Partial: introduction written; geometry labs planned |
+| 06 | [Polynomial Arithmetic](modules/06-polynomial-arithmetic/) | Complete |
+| 07 | [Ring-LWE](modules/07-ring-lwe/) | Partial: comparison chapter written; standalone scheme planned |
+| 08 | [Module-LWE](modules/08-module-lwe/) | Complete (toy scheme); expansion planned |
+| 09 | [Number Theoretic Transform](modules/09-number-theoretic-transform/) | Partial: chapter written; standalone labs planned |
+| 10 | [ML-KEM](modules/10-ml-kem/) | Complete |
+| 11 | [Post-Quantum Digital Signatures](modules/11-post-quantum-digital-signatures/) | Complete |
+| 12 | [PQC Protocol Integration](modules/12-pqc-protocol-integration/) | Complete |
+| 13 | [Cryptographic Security and Implementation](modules/13-cryptographic-security-and-implementation/) | Planned |
+
+Suggested order: 1 to 13 as numbered. Modules 2, 4 and 13 are planned; until they land, go 1, 3, 5, 6, 7, 8, 9, 10, 11, 12. Short routes for network architects and engineers are on the [learning paths](https://pqc.bartiklabs.com/paths/) page.
+
+Teaching rules used throughout: why before how; intuition before notation; small numbers you can check by hand, with intermediate steps shown; one set of variable names; educational code clearly marked as not standardized and not for production.
+
 ## What is here
 
 | Path | What it is |
 | --- | --- |
-| [`docs/pqc-study-guide.md`](docs/pqc-study-guide.md) | The 18-chapter guide, from the quantum threat through ML-KEM, ML-DSA, hybrid TLS 1.3, IPsec, SSH, PKI, network impact, policy and migration. Served at `/guide/` |
-| [`docs/math/`](docs/math/) | Mathematical foundations: modular arithmetic, vectors and matrices, transposes, Gaussian elimination, polynomials, polynomial rings, lattices. `/math/` |
-| [`docs/lwe/`](docs/lwe/) | Learning With Errors, step by step, with one worked example. `/lwe/`, and the interactive playground at `/lwe/playground/` |
-| [`docs/kem/`](docs/kem/) | From LWE to ML-KEM: Ring and Module LWE, the ring x^256 + 1, the NTT, parameters, noise and compression, SHAKE, the FO transform, implicit rejection, and a notation map to FIPS 203. `/kem/` |
-| [`docs/sigs/`](docs/sigs/) | Signatures: SIS, Fiat-Shamir with aborts, ML-DSA (FIPS 204), SLH-DSA (FIPS 205), FN-DSA and HQC (conceptual, standards pending), and a map of the hard problem under each algorithm. `/sigs/` |
-| [`docs/protocols/`](docs/protocols/) | TLS 1.3 hybrid X25519MLKEM768, IKEv2, SSH, key derivation, forward secrecy and authentication, with sequence diagrams. `/protocols/` |
 | [`docs/paths.md`](docs/paths.md) | Two learning paths: Network Architect and Cryptographic Engineering. `/paths/` |
 | [`docs/glossary.md`](docs/glossary.md) | Glossary. `/glossary/` |
-| [`labs/`](labs/) | Fifteen progressive labs plus two protocol demos. Each has objectives, background, expected output, exercises. Solutions in [`labs/solutions/`](labs/solutions/) |
+| [`modules/`](modules/) | The curriculum: thirteen modules, chapters, labs and tests. The source of truth for the topic books at `/math/`, `/lwe/`, `/kem/`, `/sigs/`, `/protocols/` |
+| [`reference/guide/`](reference/guide/) | The 18-chapter guide, from the quantum threat through ML-KEM, ML-DSA, hybrid TLS 1.3, IPsec, SSH, PKI, network impact, policy and migration. Served at `/guide/` |
 | [`quiz/index.html`](quiz/index.html) | A single-file quiz with study and exam modes, explanations and a score by chapter |
 | [`assets/lwe-playground.js`](assets/lwe-playground.js) | The playground, vanilla JavaScript with no dependencies |
 | [`build_site.py`](build_site.py) | Generates the HTML pages from the Markdown and the lab sources |
@@ -29,10 +48,11 @@ Live site: **https://pqc.bartiklabs.com** (see `CNAME`).
 
 ```bash
 pip install kyber-py cryptography pytest
-cd labs
-python3 lab01_modular_arithmetic.py        # labs 1 to 11 and 13 to 15 need only the standard library
-python3 lab11_mlkem_internals.py
+cd modules/01-mathematical-foundations/labs
+python3 lab01_modular_arithmetic.py        # most labs need only the standard library
+cd ../../10-ml-kem/labs
 python3 lab12_compare_with_reference.py    # needs kyber-py
+cd ../../12-pqc-protocol-integration/labs
 python3 tls13_hybrid_demo.py               # needs kyber-py and cryptography
 ```
 
@@ -41,7 +61,7 @@ Each lab's docstring holds its objectives, background, expected output and exerc
 ## Test
 
 ```bash
-python3 -m pytest tests
+python3 -m pytest
 ```
 
 The suite checks the lab outputs and exercise solutions, the worked LWE numbers, ML-KEM (lab 11) against an independent implementation, the playground's JavaScript against the Python reference, the quiz data, a headless-browser run of the playground and quiz, link integrity, and that the committed HTML matches the sources. Browser and Node tests skip themselves if `playwright` or `node` is missing.
@@ -61,4 +81,4 @@ Pages is configured to serve `main` from the repository root.
 
 ## Keeping it current
 
-The guide's status table (chapter 1) and the policy chapter (14) age fastest. When a standard or draft changes, update `docs/pqc-study-guide.md` first, re-run `build_site.py`, then update the matching quiz questions in `quiz/index.html` (each question carries its explanation inline).
+The guide's status table (chapter 1) and the policy chapter (14) age fastest. When a standard or draft changes, update `reference/guide/pqc-study-guide.md` first, re-run `build_site.py`, then update the matching quiz questions in `quiz/index.html` (each question carries its explanation inline).
