@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (Module-LWE) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Module-LWE</a><ol><li><a href="/modules/08-module-lwe/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/08-module-lwe/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/08-module-lwe/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/08-module-lwe/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/08-module-lwe/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 8 · Complete (toy scheme); expansion planned</p><h1 id="module-8-module-lwe">Module 8: Module-LWE</h1>
+<p><strong>Status:</strong> Complete (toy scheme); expansion planned<br />
+<strong>Estimated study time:</strong> 3 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>Module-LWE is the exact structure of ML-KEM and ML-DSA. This module builds a small encryption scheme with it, using column vectors as FIPS 203 does.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Modules 3, 6 and 7</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>Vectors and matrices of polynomials</li>
+<li>Module rank k</li>
+<li>Two extra noise terms in the ciphertext</li>
+<li>Encoding a whole byte in one ciphertext</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<p>See the Theory page.</p>
+<h2 id="labs">Labs</h2>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/08-module-lwe/labs
+python3 lab10_module_lwe.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab10-module-lwe.html">Lab 10: A toy Module-LWE encryption</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/08-module-lwe/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can write the Module-LWE equations u = A^T r + e1 and v = b^T r + e2 + m'.</li>
+<li>[ ] You can explain the residual noise e^T r + e2 - s^T e1.</li>
+<li>[ ] Lab 10 runs and you can predict how sizes change with k.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: <a href="/modules/07-ring-lwe/">Module 7: Ring-LWE</a><br />
+Next: <a href="/modules/09-number-theoretic-transform/">Module 9: Number Theoretic Transform</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/08-module-lwe/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

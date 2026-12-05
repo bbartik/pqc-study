@@ -6,24 +6,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
-<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
-<div class="wrap"><main class="prose wide"><p class="kicker">Labs</p><h1>Solutions</h1><p>Try each exercise first. Each function returns its answer and is covered by the test suite.</p><h2>solutions_01_08.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in labs 1 to 8.
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap"><main class="prose wide"><p class="kicker">Labs</p><h1>Solutions</h1><p>Try each exercise first. Each function returns its answer and is covered by the test suite.</p><h2>01-mathematical-foundations: solutions_m01.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
 
-Each function returns the answer so the tests can check it. Read the lab, try the
-exercise yourself, then compare. Run: python3 solutions_01_08.py
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m01.py
 &quot;&quot;&quot;
-import pathlib, sys
-from itertools import product
 from math import gcd
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import pathlib, sys
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab01_modular_arithmetic as l1
 import lab02_matrix_vector as l2
 import lab03_gaussian_elimination as l3
-import lab07_noise_failures as l7
-import lab08_bruteforce_weak_lwe as l8
-from lwe_edu import (DEFAULT_A, DEFAULT_E, DEFAULT_Q, DEFAULT_S, centered, decrypt, dot, encrypt,
-                     keygen, max_safe_noise, residual_noise)
 
 
 def sol_1_1():
@@ -70,6 +65,24 @@ def sol_3_1():
 def sol_3_2():
     &quot;&quot;&quot;Columns 1 and 2 form [[2,1],[4,3]] with determinant 2. Even, so no inverse mod 32: elimination returns None.&quot;&quot;&quot;
     return l3.solve_mod([[2, 1], [4, 3]], [26, 18], 32)
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>03-learning-with-errors: solutions_m03.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m03.py
+&quot;&quot;&quot;
+from itertools import product
+import pathlib, sys
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab07_noise_failures as l7
+import lab08_bruteforce_weak_lwe as l8
+from lwe_edu import DEFAULT_A, DEFAULT_E, DEFAULT_Q, DEFAULT_S, decrypt, dot, encrypt, keygen, max_safe_noise
 
 
 def sol_5_3():
@@ -120,18 +133,15 @@ if __name__ == &quot;__main__&quot;:
     for name, fn in sorted(globals().items()):
         if name.startswith(&quot;sol_&quot;):
             print(name, &quot;-&gt;&quot;, fn())
-</code></pre><h2>solutions_09_12.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in labs 9 to 12. Run: python3 solutions_09_12.py&quot;&quot;&quot;
-import pathlib, random, sys
+</code></pre><h2>06-polynomial-arithmetic: solutions_m06.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m06.py
+&quot;&quot;&quot;
+import pathlib, sys
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab09_polynomial_arithmetic as l9
-import lab10_module_lwe as l10
-import lab11_mlkem_internals as l11
-
-try:
-    import lab12_compare_with_reference as l12
-except Exception:  # pragma: no cover
-    l12 = None
 
 
 def sol_9_1():
@@ -154,6 +164,22 @@ def sol_9_2():
 def sol_9_3():
     &quot;&quot;&quot;256 * 256 = 65,536 coefficient multiplications (the NTT needs about 256 * 8 / 2).&quot;&quot;&quot;
     return 256 * 256
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>08-module-lwe: solutions_m08.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m08.py
+&quot;&quot;&quot;
+import random
+import pathlib, sys
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab10_module_lwe as l10
 
 
 def sol_10_1(trials=30):
@@ -196,6 +222,25 @@ def sol_10_3():
     &quot;&quot;&quot;Small noise keeps the sum e^T r + e2 - s^T e1 below q/4, and a centered binomial is
     easy to sample from random bits and is what the standard specifies.&quot;&quot;&quot;
     return &quot;small, bounded noise&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
+</code></pre><h2>10-ml-kem: solutions_m10.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
+
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m10.py
+&quot;&quot;&quot;
+import pathlib, sys
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lab11_mlkem_internals as l11
+try:
+    import lab12_compare_with_reference as l12
+except Exception:  # pragma: no cover
+    l12 = None
 
 
 def sol_11_1():
@@ -249,17 +294,18 @@ if __name__ == &quot;__main__&quot;:
     for name, fn in sorted(globals().items()):
         if name.startswith(&quot;sol_&quot;):
             print(name, &quot;-&gt;&quot;, fn())
-</code></pre><h2>solutions_13_15.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in labs 13 to 15 (signatures).
+</code></pre><h2>11-post-quantum-digital-signatures: solutions_m11.py</h2><pre><code>&quot;&quot;&quot;Worked solutions for the exercises in this module&#x27;s labs.
 
-Each function returns the answer so the tests can check it. Read the lab, try the
-exercise yourself, then compare. Run: python3 solutions_13_15.py
+Each function returns the answer so the tests can check it. Read the lab, try the exercise
+yourself, then compare. Run: python3 solutions_m11.py
 &quot;&quot;&quot;
 import pathlib, sys
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+_MODULES = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lab13_sis_toy as l13
 import lab14_toy_lattice_signature as l14
 import lab15_hash_based_signatures as l15
+
 
 
 def sol_13_1():
@@ -350,8 +396,9 @@ def sol_15_3():
 
 
 if __name__ == &quot;__main__&quot;:
-    for name in sorted(n for n in dir() if n.startswith(&quot;sol_&quot;)):
-        print(name, &quot;-&gt;&quot;, globals()[name]())
+    for name, fn in sorted(globals().items()):
+        if name.startswith(&quot;sol_&quot;):
+            print(name, &quot;-&gt;&quot;, fn())
 </code></pre></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>

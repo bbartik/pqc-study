@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (Polynomial Arithmetic) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Polynomial Arithmetic</a><ol><li><a href="/modules/06-polynomial-arithmetic/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/06-polynomial-arithmetic/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/06-polynomial-arithmetic/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/06-polynomial-arithmetic/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/06-polynomial-arithmetic/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 6 · Complete</p><h1 id="module-6-polynomial-arithmetic">Module 6: Polynomial Arithmetic</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 5 to 6 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>ML-KEM and ML-DSA do not compute with integer vectors but with polynomials modulo x^256 + 1. This module builds that arithmetic from scratch.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Modules 1 and 3</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>Adding and multiplying polynomials</li>
+<li>Polynomial rings and reduction modulo x^n + 1</li>
+<li>Negacyclic wraparound: x^n = -1</li>
+<li>Schoolbook multiplication and its O(n^2) cost</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/kem/02-polynomial-multiplication.html">Polynomial multiplication and the ring x^256 + 1</a></li>
+<li><a href="/math/05-polynomial-arithmetic.html">Polynomial arithmetic</a></li>
+<li><a href="/math/06-polynomial-rings.html">Polynomial rings and modular polynomial reduction</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
+<h2 id="labs">Labs</h2>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/06-polynomial-arithmetic/labs
+python3 lab09_polynomial_arithmetic.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab09-polynomial-arithmetic.html">Lab 9: Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/06-polynomial-arithmetic/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can multiply two small polynomials and reduce modulo x^4 + 1 by hand.</li>
+<li>[ ] You can explain why x^n = -1 makes the reduction a sign flip.</li>
+<li>[ ] Lab 9 runs and you can count the multiplications it uses.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: <a href="/modules/05-lattice-foundations/">Module 5: Lattice Foundations</a><br />
+Next: <a href="/modules/07-ring-lwe/">Module 7: Ring-LWE</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/06-polynomial-arithmetic/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

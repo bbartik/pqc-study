@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (Mathematical Foundations) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Mathematical Foundations</a><ol><li><a href="/modules/01-mathematical-foundations/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/01-mathematical-foundations/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/01-mathematical-foundations/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/01-mathematical-foundations/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/01-mathematical-foundations/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 1 · Complete (core); expansion planned</p><h1 id="module-1-mathematical-foundations">Module 1: Mathematical Foundations</h1>
+<p><strong>Status:</strong> Complete (core); expansion planned<br />
+<strong>Estimated study time:</strong> 6 to 8 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>Every later module computes with integers modulo q, vectors and matrices. This module builds exactly those tools, with numbers small enough to check by hand.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Arithmetic and basic algebra</li>
+<li>Reading simple Python</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>Modular arithmetic and the clock picture</li>
+<li>Vectors, matrices, dot products</li>
+<li>Transpose and why orientation is a convention</li>
+<li>Linear systems and Gaussian elimination, with and without errors</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/math/01-modular-arithmetic.html">Modular arithmetic</a></li>
+<li><a href="/math/02-vectors-and-matrices.html">Vectors, matrices and dot products</a></li>
+<li><a href="/math/03-transpose-and-orientation.html">Matrix transpose and why orientation is only a convention</a></li>
+<li><a href="/math/04-linear-systems.html">Linear systems and Gaussian elimination</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
+<h2 id="labs">Labs</h2>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/01-mathematical-foundations/labs
+python3 lab01_modular_arithmetic.py
+python3 lab02_matrix_vector.py
+python3 lab03_gaussian_elimination.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab01-modular-arithmetic.html">Lab 1: Modular arithmetic</a></li>
+<li><a href="/labs/lab02-matrix-vector.html">Lab 2: Vectors, matrices, dot products and transposes</a></li>
+<li><a href="/labs/lab03-gaussian-elimination.html">Lab 3: Linear systems and Gaussian elimination, with and without errors</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/01-mathematical-foundations/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can reduce, add and multiply modulo a small q by hand and say what a residue class is.</li>
+<li>[ ] You can multiply a matrix by a vector and explain what each entry is.</li>
+<li>[ ] You can solve a small linear system mod p and explain why a few small errors break the method.</li>
+<li>[ ] Labs 1 to 3 run and you can change their parameters and predict the result.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: Start of the curriculum<br />
+Next: <a href="/modules/02-classical-cryptography/">Module 2: Classical Cryptography</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/01-mathematical-foundations/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

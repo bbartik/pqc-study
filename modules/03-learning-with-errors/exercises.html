@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercises (Learning With Errors) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Learning With Errors</a><ol><li><a href="/modules/03-learning-with-errors/index.html"><span>1</span>Overview</a></li><li><a href="/modules/03-learning-with-errors/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/03-learning-with-errors/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/03-learning-with-errors/exercises.html" aria-current=page><span>4</span>Exercises</a></li><li><a href="/modules/03-learning-with-errors/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 3 · Complete (core); expansion planned</p><h1 id="exercises-learning-with-errors">Exercises: Learning With Errors</h1>
+<p>Taken from the lab docstrings, so each exercise names the lab and code you change. Attempt each before reading the chapters' answers.</p>
+<h2 id="lab-4-lwe-key-generation">Lab 4: LWE key generation</h2>
+<ol>
+<li>Change e to [0, 0, 0]. Confirm b equals sA.</li>
+<li>Pick another s and recompute b by hand, then check.</li>
+<li>How many different s could produce a given b if the errors are allowed to be
+   any of -2..2 in each of 3 positions? (Hint: lab 8.)</li>
+</ol>
+<h2 id="lab-5-lwe-encryption">Lab 5: LWE encryption</h2>
+<ol>
+<li>Encrypt m = 0 with the same r. Which part of the output changes?</li>
+<li>Use r = [0, 1, 1]. Recompute u and v by hand.</li>
+<li>If Bob reuses r for two messages, what does an eavesdropper learn from v1 - v2?</li>
+</ol>
+<h2 id="lab-6-lwe-decryption-and-the-algebra-of-cancellation">Lab 6: LWE decryption and the algebra of cancellation</h2>
+<ol>
+<li>Change e to [3, 3, 3]. At what r does decryption first fail?</li>
+<li>Verify d - m*q/2 equals e.r (mod q) for five random r vectors.</li>
+<li>Why is a larger q not enough by itself to make LWE secure?</li>
+</ol>
+<h2 id="lab-7-noise-budget-and-decryption-failures">Lab 7: Noise budget and decryption failures</h2>
+<ol>
+<li>Choose e so that exactly half of the r vectors fail.</li>
+<li>For q = 64, what is the largest safe |e.r|?</li>
+<li>Real ML-KEM-768 fails with probability about 2^-164.8. Why is "never" a fair summary?</li>
+</ol>
+<h2 id="lab-8-brute-force-recovery-of-an-intentionally-weak-lwe-secret">Lab 8: Brute-force recovery of an intentionally weak LWE secret</h2>
+<ol>
+<li>Lower the bound to 1. What happens to the number of candidates?</li>
+<li>Add a fourth column to A. How does the number of survivors change?</li>
+<li>Estimate the work for n = 20 at q = 32. Is it feasible?</li>
+</ol><div class="pnrow"><a class="pn" href="/modules/03-learning-with-errors/worked-examples.html"><small>Previous</small>Worked examples</a><a class="pn r" href="/modules/03-learning-with-errors/references.html"><small>Next</small>References</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

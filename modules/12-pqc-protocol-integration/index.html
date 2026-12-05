@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview (PQC Protocol Integration) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">PQC Protocol Integration</a><ol><li><a href="/modules/12-pqc-protocol-integration/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/12-pqc-protocol-integration/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/12-pqc-protocol-integration/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/12-pqc-protocol-integration/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/12-pqc-protocol-integration/references.html"><span>5</span>References</a></li></ol></aside><main class="prose"><p class="kicker">Module 12 · Complete</p><h1 id="module-12-pqc-protocol-integration">Module 12: PQC Protocol Integration</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 6 to 8 hours</p>
+<h2 id="why-this-module">Why this module</h2>
+<p>Algorithms only matter inside protocols. This module shows how hybrid key exchange is wired into TLS 1.3, IKEv2 and SSH, and keeps a map of the relevant RFCs.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Module 10 (KEM interface)</li>
+</ul>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li>The hybrid X25519MLKEM768 group in TLS 1.3</li>
+<li>IKEv2 and SSH integration</li>
+<li>Key derivation, forward secrecy, authentication versus key establishment</li>
+<li>RFC and standards map</li>
+</ul>
+<h2 id="reading-order">Reading order</h2>
+<ol>
+<li><a href="/protocols/01-tls13-hybrid.html">TLS 1.3 and the hybrid X25519MLKEM768 group</a></li>
+<li><a href="/protocols/02-ikev2.html">IKEv2</a></li>
+<li><a href="/protocols/03-ssh.html">SSH</a></li>
+<li><a href="/protocols/04-keys-forward-secrecy-authentication.html">Key derivation, forward secrecy, and authentication versus key establishment</a></li>
+<li><a href="/protocols/05-rfc-map.html">RFC and standards map</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
+<h2 id="labs">Labs</h2>
+<p>No standalone labs in this module; see the labs in neighbouring modules and the exercises.</p>
+<h2 id="completion-criteria">Completion criteria</h2>
+<ul>
+<li>[ ] You can explain why hybrids concatenate shared secrets and feed them into one KDF.</li>
+<li>[ ] You can say what changes on the wire (message sizes) when a hybrid group is used.</li>
+<li>[ ] You can name the RFC or draft for each protocol integration and its status.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Previous: <a href="/modules/11-post-quantum-digital-signatures/">Module 11: Post-Quantum Digital Signatures</a><br />
+Next: <a href="/modules/13-cryptographic-security-and-implementation/">Module 13: Cryptographic Security and Implementation</a><br />
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/12-pqc-protocol-integration/theory.html"><small>Next</small>Theory</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

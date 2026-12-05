@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
-<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
 <div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html" aria-current=page><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li></ol></aside><main class="prose"><p class="kicker">Lab 10 of 15</p><h1>A toy Module-LWE encryption</h1><div class="warn">EDUCATIONAL AND INSECURE. Standard library only. Not ML-KEM: no NTT, no compression, no Fujisaki-Okamoto transform, tiny ring (n = 8), deterministic seed.</div><h2>Learning objectives</h2><ul>
 <li>See the LWE equations again with polynomials in place of integers.</li>
 <li>Use COLUMN vectors, as FIPS 203 does: b = As + e, u = A^T r + e1, v = b^T r + e2 + m'.</li>
@@ -18,7 +18,7 @@ small noise terms, e1 (a vector) and e2 (a polynomial). Decryption:
   d = v - s^T u = e^T r + e2 - s^T e1 + encode(m)
 The first three terms are the residual noise. Each message bit is stored at 0 or
 q/2 in one coefficient and recovered by rounding, exactly as in the integer
-example, but 8 times per ciphertext.</p><h2>Run it</h2><pre><code>cd labs
+example, but 8 times per ciphertext.</p><h2>Run it</h2><p>Part of <a href="/modules/08-module-lwe/">08-module-lwe</a>.</p><pre><code>cd modules/08-module-lwe/labs
 python3 lab10_module_lwe.py</code></pre><h2>Expected output</h2><pre><code>ring: n=8, q=3329, module rank k=2, noise eta=2
 message          : [1, 0, 1, 1, 0, 0, 1, 0]
 decrypted        : [1, 0, 1, 1, 0, 0, 1, 0] OK
@@ -27,6 +27,10 @@ max |noise|      : 15   threshold q/4 = 832
 public key size  : 48 coefficients (A and b)
 ciphertext size  : 24 coefficients (u and v)</code></pre><h2>Code</h2><pre><code>import random
 
+import pathlib, sys
+
+# Lab 9 lives in the Polynomial Arithmetic module; make it importable when this file is run directly.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / &quot;06-polynomial-arithmetic&quot; / &quot;labs&quot;))
 from lab09_polynomial_arithmetic import poly_add, poly_mul_ring
 
 Q, N, K, ETA = 3329, 8, 2, 2
@@ -116,6 +120,6 @@ if __name__ == &quot;__main__&quot;:
 <li>Increase eta (try 8, 16, 32, ... 256). Roughly when does decryption begin to fail?</li>
 <li>Change k to 3. What happens to the sizes of A and the ciphertext?</li>
 <li>Why does ML-KEM sample small polynomials from a centered binomial distribution?</li>
-</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/labs/lab10_module_lwe.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab09-polynomial-arithmetic.html"><small>Previous</small>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a><a class="pn r" href="/labs/lab11-mlkem-internals.html"><small>Next</small>ML-KEM internals, written from FIPS 203</a></div></main></div>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/08-module-lwe/labs/lab10_module_lwe.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab09-polynomial-arithmetic.html"><small>Previous</small>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a><a class="pn r" href="/labs/lab11-mlkem-internals.html"><small>Next</small>ML-KEM internals, written from FIPS 203</a></div></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>
