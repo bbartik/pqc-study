@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 16: Fixed-width integers and overflow, with the numbers ML-KEM uses | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html" aria-current=page><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li></ol></aside><main class="prose"><p class="kicker">Lab 16 of 18</p><h1>Fixed-width integers and overflow, with the numbers ML-KEM uses</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. Not constant-time, not for production. Run: python3 lab16_integer_overflow.py</div><h2>Learning objectives</h2><ul>
+<li>Simulate a w-bit signed or unsigned machine integer, with wraparound.</li>
+<li>See that wraparound is arithmetic modulo 2^w, a different modulus from q.</li>
+<li>Find the exact operations where ML-KEM coefficients (q = 3329) overflow 16 and 32 bits.</li>
+<li>Choose a safe accumulator width from a bound, instead of by trial and error.</li>
+</ul><h2>Mathematical background</h2><p>A w-bit unsigned integer holds 0 .. 2^w - 1 and every result is reduced mod 2^w.
+A w-bit signed integer (two's complement) holds -2^(w-1) .. 2^(w-1) - 1 and is the same
+bit pattern read differently: wrap(x) = ((x + 2^(w-1)) mod 2^w) - 2^(w-1).
+Python integers never overflow, so this lab wraps by hand to show what C, Rust or NumPy do.
+A coefficient of ML-KEM is below q = 3329 &lt; 2^12. One product is below 3329^2 = 11,082,241,
+which needs 24 bits. A dot product of 256 such terms is below 256 * 3328^2 (about 2.8 billion),
+which is more than 2^31 - 1, so a 32-bit signed accumulator can overflow.
+The safe width is the bit length of the largest possible value, plus one bit for the sign.</p><h2>Run it</h2><p>Part of <a href="/modules/04-computer-representation-and-arithmetic/">04-computer-representation-and-arithmetic</a>.</p><pre><code>cd modules/04-computer-representation-and-arithmetic/labs
+python3 lab16_integer_overflow.py</code></pre><h2>Expected output</h2><pre><code>q = 3329   coefficient bit length = 12
+wrap_signed(200, 8) = -56   wrap_unsigned(200, 8) = 200
+wrap_signed(32768, 16) = -32768   wrap_unsigned(32768, 16) = 32768
+wrap_signed(70000, 16) = 4464   wrap_unsigned(70000, 16) = 4464
+wrap_signed(-1, 16) = -1   wrap_unsigned(-1, 16) = 65535
+largest product of two coefficients = 11075584  fits int16: False  fits int32: True
+as int16 that product reads 0, which is wrong by a multiple of 2^16
+largest 256-term dot product = 2835349504  fits int32: False  safe width = 33 bits
+with centered coefficients the bound is 708837376  fits int32: True  safe width = 31 bits
+wrapping 3329 * 3329 mod 2^16 and then mod q gives 3328; the true answer is 0
+1700 * 1900 = 3230000; int16 sees 18736; correct mod q = 870, int16 then mod q = 2091</code></pre><h2>Code</h2><pre><code>Q = 3329
+N = 256
+
+
+def wrap_unsigned(x: int, w: int) -&gt; int:
+    return x % (1 &lt;&lt; w)
+
+
+def wrap_signed(x: int, w: int) -&gt; int:
+    half = 1 &lt;&lt; (w - 1)
+    return ((x + half) % (1 &lt;&lt; w)) - half
+
+
+def fits_signed(x: int, w: int) -&gt; bool:
+    return -(1 &lt;&lt; (w - 1)) &lt;= x &lt; (1 &lt;&lt; (w - 1))
+
+
+def safe_width(max_abs: int) -&gt; int:
+    &quot;&quot;&quot;Smallest signed width that holds every value in -max_abs .. max_abs.&quot;&quot;&quot;
+    if max_abs &lt; 0:
+        raise ValueError(&quot;max_abs must be non-negative&quot;)
+    w = 1
+    while not fits_signed(max_abs, w) or not fits_signed(-max_abs, w):
+        w += 1
+    return w
+
+
+def main() -&gt; None:
+    print(&quot;q =&quot;, Q, &quot;  coefficient bit length =&quot;, (Q - 1).bit_length())
+    for x, w in ((200, 8), (32768, 16), (70000, 16), (-1, 16)):
+        print(f&quot;wrap_signed({x}, {w}) = {wrap_signed(x, w)}   wrap_unsigned({x}, {w}) = {wrap_unsigned(x, w)}&quot;)
+    prod = (Q - 1) * (Q - 1)
+    print(f&quot;largest product of two coefficients = {prod}  fits int16: {fits_signed(prod, 16)}  fits int32: {fits_signed(prod, 32)}&quot;)
+    print(f&quot;as int16 that product reads {wrap_signed(prod, 16)}, which is wrong by a multiple of 2^16&quot;)
+    dot = N * prod
+    print(f&quot;largest 256-term dot product = {dot}  fits int32: {fits_signed(dot, 32)}  safe width = {safe_width(dot)} bits&quot;)
+    # centered coefficients are smaller, which is why reference code reduces to (-q/2, q/2]
+    cprod = N * (Q // 2) ** 2
+    print(f&quot;with centered coefficients the bound is {cprod}  fits int32: {fits_signed(cprod, 32)}  safe width = {safe_width(cprod)} bits&quot;)
+    print(f&quot;wrapping 3329 * 3329 mod 2^16 and then mod q gives {wrap_unsigned(3329 * 3329, 16) % Q}; the true answer is {3329 * 3329 % Q}&quot;)
+    a, b = 1700, 1900
+    print(f&quot;1700 * 1900 = {a * b}; int16 sees {wrap_signed(a * b, 16)}; correct mod q = {a * b % Q}, int16 then mod q = {wrap_signed(a * b, 16) % Q}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change W to 8. What is wrap_signed(200, 8)? Explain the sign change using the bit pattern.</li>
+<li>A sum of 256 coefficients, each at most 3328, needs how many bits? Check with safe_width.</li>
+<li>Find the smallest x &gt;= 0 where x * x overflows signed 16 bits. Confirm with the function.</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/04-computer-representation-and-arithmetic/labs/lab16_integer_overflow.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab15-hash-based-signatures.html"><small>Previous</small>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a><a class="pn r" href="/labs/lab17-numpy-polynomial-arithmetic.html"><small>Next</small>Polynomial arithmetic in NumPy, and the dtype trap</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

@@ -7,7 +7,7 @@ Curriculum restructure to thirteen modules. Status as of 4 December 2026.
 | 01 Mathematical Foundations | done | 4 | 1 to 3 | from labs | Planned additions: primes, modular inverses, modular exponentiation |
 | 02 Classical Cryptography | planned | none | none | none | RSA, DH, ECC, Shor |
 | 03 Learning With Errors | done | 5 | 4 to 8 | from labs | Planned additions: LPN, PAM4 and quantization analogies |
-| 04 Computer Representation and Arithmetic | planned | none | none | none | NumPy, overflow, limbs, packing |
+| 04 Computer Representation and Arithmetic | done | 4 | 16 to 18 | from labs | NumPy added; `requirements.txt` |
 | 05 Lattice Foundations | done | 1 | none | none | Planned: good and bad bases, SVP/CVP labs |
 | 06 Polynomial Arithmetic | done | 3 | 9 | from labs | |
 | 07 Ring-LWE | done | 1 | none | none | Planned: standalone Ring-LWE scheme and lab |
@@ -18,6 +18,6 @@ Curriculum restructure to thirteen modules. Status as of 4 December 2026.
 | 12 PQC Protocol Integration | done | 5 | demo script | none | |
 | 13 Cryptographic Security and Implementation | planned | none | none | none | LLL, side channels, known-answer tests, validation |
 
-Lab numbering: existing labs keep `lab01` to `lab15` so URLs stay stable. New labs will be module-prefixed.
+Lab numbering: existing labs keep `lab01` to `lab15` so URLs stay stable. New labs continue the global numbering (`lab16` onward) so URLs, tooling and the labs sidebar stay uniform; each lab's module is shown on its page.
 
 Not yet done: the learning paths, quiz and glossary are not yet remapped to modules; references are limited to sources that were checked.

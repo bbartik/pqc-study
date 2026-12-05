@@ -1,0 +1,6 @@
+# Core labs need only the standard library. These add the optional pieces.
+numpy>=1.26      # module 04 labs
+markdown>=3.5    # build_site.py
+pytest>=8        # tests
+kyber-py>=1.0    # lab 12 reference check
+cryptography>=42 # lab: hybrid TLS demo

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NumPy, dtypes and the silent overflow (Computer Representation and Arithmetic) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Computer Representation and Arithmetic</a><ol><li><a href="/modules/04-computer-representation-and-arithmetic/index.html"><span>1</span>Overview</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/references.html"><span>5</span>References</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-01-integers-in-hardware.html"><span>6</span>Integers in hardware: words, overflow and two moduli</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-02-numpy-and-dtypes.html" aria-current=page><span>7</span>NumPy, dtypes and the silent overflow</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-03-big-integers-and-limbs.html"><span>8</span>Big integers and limbs: RSA versus lattices</a></li><li><a href="/modules/04-computer-representation-and-arithmetic/ch-04-reduction-and-packing.html"><span>9</span>Modular reduction without division, and packing coefficients into bytes</a></li></ol></aside><main class="prose"><p class="kicker">Module 4 · Complete</p><h1 id="numpy-dtypes-and-the-silent-overflow">NumPy, dtypes and the silent overflow</h1>
+<p><strong>Why this chapter.</strong> NumPy lets you write polynomial arithmetic in one line and run it fast. It also hides the width rules from the previous chapter. This chapter is about using it without being fooled.</p>
+<h2 id="a-polynomial-is-an-array">A polynomial is an array</h2>
+<p>The polynomial 1 + 2x + 3x³ over n = 4 coefficients is the array <code>[1, 2, 0, 3]</code>. Adding two polynomials is adding two arrays, then reducing mod q:</p>
+<pre><code class="language-python">import numpy as np
+a = np.array([1480, 1921, 1968], dtype=np.int64)
+b = np.array([1677, 2693, 2912], dtype=np.int64)
+np.mod(a + b, 3329)       # [3157, 1285, 1551]
+</code></pre>
+<p>No loop, and the result matches the pure-Python version.</p>
+<h2 id="multiplication-is-a-convolution-then-a-fold">Multiplication is a convolution, then a fold</h2>
+<p>Multiplying two degree-(n−1) polynomials gives 2n − 1 coefficients; that is <code>np.convolve</code>. To reduce modulo x^n + 1 use x^n = −1 (module 6): coefficient number k ≥ n moves to k − n <strong>with its sign flipped</strong>.</p>
+<pre><code class="language-python">full = np.convolve(a, b)          # 2n - 1 terms
+out = full[:n].copy()
+out[:n-1] -= full[n:]             # the sign flip
+out %= q
+</code></pre>
+<p><a href="/labs/lab17-numpy-polynomial-arithmetic.html">Lab 17</a> builds this and checks it against the schoolbook loop from <a href="/labs/lab09-polynomial-arithmetic.html">lab 9</a>, term for term.</p>
+<h2 id="the-dtype-trap">The dtype trap</h2>
+<p>NumPy integer arrays have a fixed dtype (<code>int16</code>, <code>int32</code>, <code>int64</code>). Operations on integer arrays do <strong>not</strong> raise on overflow; they wrap, as in chapter 1. The same code that is right with <code>int64</code> is silently wrong with <code>int16</code>:</p>
+<table>
+<thead>
+<tr>
+<th>dtype</th>
+<th>Holds</th>
+<th>n = 8 product</th>
+<th>n = 256 worst case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>int16</td>
+<td>±32,767</td>
+<td>wrong</td>
+<td>wrong</td>
+</tr>
+<tr>
+<td>int32</td>
+<td>±2.1 × 10⁹</td>
+<td>usually fine</td>
+<td>wrong (2.84 × 10⁹ needed)</td>
+</tr>
+<tr>
+<td>int64</td>
+<td>±9.2 × 10¹⁸</td>
+<td>fine</td>
+<td>fine</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>int32</code> row is the dangerous one: it passes random tests. Choose the dtype from the bound, and add a test with the all-(q−1) input.</p>
+<h2 id="why-numpy-for-learning-and-not-for-shipping">Why NumPy for learning, and not for shipping</h2>
+<p>NumPy is a convenient and quick way to see the arithmetic. It is not constant-time: its running time and memory access can depend on values. Production code uses libraries designed and reviewed for that (module 13, planned).</p>
+<p>NumPy is added only for modules that need it. Install with <code>pip install -r requirements.txt</code> (NumPy plus the test and reference libraries).</p><div class="pnrow"><a class="pn" href="/modules/04-computer-representation-and-arithmetic/ch-01-integers-in-hardware.html"><small>Previous</small>Integers in hardware: words, overflow and two moduli</a><a class="pn r" href="/modules/04-computer-representation-and-arithmetic/ch-03-big-integers-and-limbs.html"><small>Next</small>Big integers and limbs: RSA versus lattices</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

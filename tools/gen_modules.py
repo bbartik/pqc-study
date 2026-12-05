@@ -57,10 +57,12 @@ META = {
     done=["You can write down b = As + e and say which parts are public and which secret.", "You can derive the decryption residual and state the condition for correct decryption.", "You can explain why too little noise is insecure and too much noise breaks decryption.", "Labs 4 to 8 run, and you can force and explain a decryption failure."],
     refs=["regev", "peikert", "bkw", "kl"]),
  "04-computer-representation-and-arithmetic": dict(
-    title="Module 4: Computer Representation and Arithmetic", status="Planned", hours="6 to 8 hours (planned)",
-    why="Cryptographic code is arithmetic on fixed-width machine integers. Overflow, signed versus unsigned, and packing decide whether an implementation is correct and constant-time.",
-    prereq=["Modules 1 and 3"], concepts=["Fixed-width integers and overflow", "NumPy dtypes", "RSA big-integer limbs versus LWE small coefficients", "Bit packing and serialization", "Barrett and Montgomery reduction"],
-    done=["Planned: to be written."], refs=["kl"]),
+    title="Module 4: Computer Representation and Arithmetic", status="Complete", hours="5 to 6 hours",
+    why="Cryptographic code is arithmetic on fixed-width machine integers. Overflow, signed versus unsigned, and packing decide whether an implementation is correct and constant-time. Mathematically correct code can still be wrong on a computer.",
+    prereq=["Modules 1, 3 and 6", "NumPy (pip install -r requirements.txt)"],
+    concepts=["Fixed-width integers, two's complement and overflow", "Choosing a width from a bound", "NumPy dtypes and silent overflow", "RSA big-integer limbs versus LWE small coefficients", "Barrett and Montgomery reduction", "Bit packing (ByteEncode12) and rejecting malformed input"],
+    done=["You can say what wrap_signed(200, 8) is and why.", "You can compute the bit width needed for a 256-term sum of coefficients below q = 3329.", "You can show an int16 or int32 polynomial product going wrong and fix it by choosing the dtype from a bound.", "You can explain why 256 coefficients pack into 384 bytes and where 1184 bytes for an ML-KEM-768 public key comes from.", "Labs 16 to 18 run and their tests pass."],
+    refs=["kl", "f203"]),
  "05-lattice-foundations": dict(
     title="Module 5: Lattice Foundations", status="Partial: introduction written; geometry labs planned", hours="3 hours now, about 6 when complete",
     why="Lattices are the geometry behind LWE and SIS. Seeing a lattice, and why a good basis makes problems easy while a bad basis hides them, explains what the security assumption really says.",
@@ -148,6 +150,8 @@ def main():
     spec = re.search(r"BOOK_FILES = (\{.*?\n\})", (ROOT / "build_site.py").read_text(), re.S)
     books = eval(spec.group(1))
     url = {stem: f"/{b}/{stem}.html" for b, stems in books.items() for stem in stems}
+    def link(d, stem):
+        return url.get(stem, f"/modules/{d}/ch-{stem}.html")
     names = sorted(META)
     for i, d in enumerate(names):
         m, out = META[d], MODS / d
@@ -164,7 +168,7 @@ def main():
         if chs:
             for k, c in enumerate(chs, 1):
                 t, _ = chapter_summary(c)
-                L.append(f"{k}. [{t}]({url[c.stem]})")
+                L.append(f"{k}. [{t}]({link(d, c.stem)})")
             L.append("")
             L.append("Then read [Theory](theory.html) for the summary, work through [Worked examples](worked-examples.html), do the [Exercises](exercises.html), and check [References](references.html).")
         else:
@@ -195,7 +199,7 @@ def main():
              "The chapters, in order, with their opening idea. Intuition comes first in each chapter, notation second.", ""]
         for c in chs:
             t, s = chapter_summary(c)
-            T += [f"## [{t}]({url[c.stem]})", "", s, ""]
+            T += [f"## [{t}]({link(d, c.stem)})", "", s, ""]
         if not chs:
             T += ["This module's theory is covered in the neighbouring modules' chapters and in the labs' docstrings.", ""]
         (out / "theory.md").write_text("\n".join(T))
@@ -204,7 +208,7 @@ def main():
              "Small numbers, every intermediate step shown. The worked examples live in the chapters and in the labs, whose output you can reproduce.", ""]
         for c in chs:
             t, _ = chapter_summary(c)
-            W.append(f"- Chapter: [{t}]({url[c.stem]})")
+            W.append(f"- Chapter: [{t}]({link(d, c.stem)})")
         for lb in labs:
             W.append(f"- Lab: [{lab_info(lb)[0].rstrip('.')}](/labs/{lb.stem.replace('_', '-')}.html), with its expected output")
         W.append("")

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 18: Big-integer limbs, Barrett and Montgomery reduction, and bit packing | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html" aria-current=page><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li></ol></aside><main class="prose"><p class="kicker">Lab 18 of 18</p><h1>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. Not constant-time, not for production. Run: python3 lab18_limbs_reduction_packing.py</div><h2>Learning objectives</h2><ul>
+<li>Multiply two large integers limb by limb with carries, as RSA code must, and verify against Python.</li>
+<li>Contrast that with LWE, where every coefficient is one small word and no carries cross words.</li>
+<li>Implement Barrett and Montgomery reduction for q = 3329 and check them over a whole input range.</li>
+<li>Pack 12-bit coefficients into bytes (ML-KEM ByteEncode12) and unpack them, rejecting bad input.</li>
+</ul><h2>Mathematical background</h2><p>A 2048-bit RSA modulus does not fit a machine word, so it is stored as limbs: base-2^32 digits.
+Multiplying two k-limb numbers takes k^2 word products plus carry propagation.
+An ML-KEM coefficient is below q = 3329 &lt; 2^12, so it fits a 16-bit word and operations
+never carry across words; the cost moves to reducing mod q after each multiplication.
+Division is slow and its time can depend on the data, so implementations avoid it.
+Barrett: with v = round(2^26 / q) = 20159, t = a - ((v * a + 2^25) &gt;&gt; 26) * q is congruent to a mod q
+and lies in a small centered range, found by the lab, with no division by q.
+Montgomery: with R = 2^16 and q' = -q^(-1) mod R, REDC(T) = (T + ((T * q') mod R) * q) / R equals T * R^(-1) mod q.
+ByteEncode12 writes each coefficient in 12 bits, little-endian, so 256 coefficients take 256 * 12 / 8 = 384 bytes.</p><h2>Run it</h2><p>Part of <a href="/modules/04-computer-representation-and-arithmetic/">04-computer-representation-and-arithmetic</a>.</p><pre><code>cd modules/04-computer-representation-and-arithmetic/labs
+python3 lab18_limbs_reduction_packing.py</code></pre><h2>Expected output</h2><pre><code>2048-bit multiply: 64 limbs each, 4096 word products, matches Python: True
+256 coefficient products (one per pair in a schoolbook row): 1 word each, no carries across words
+Barrett constant v = 20159;  Montgomery R = 2^16, q&#x27; = 3327
+Barrett over every int16 input: result range -1664..1664, wrong residues: 0
+Montgomery REDC: result * R == T (mod q) for every T tested, failures: 0
+REDC(5 * R mod q * 7 * R mod q) = 79; 35 * R mod q = 79
+packed 256 coefficients into 384 bytes; round trip ok: True
+ML-KEM-768 public key = 3 * 384 + 32 = 1184 bytes
+rejected: [4096, 0] -&gt; coefficient does not fit in 12 bits
+rejected: [1, 2, 3] -&gt; need an even number of coefficients</code></pre><h2>Code</h2><pre><code>import random
+
+Q = 3329
+LIMB_BITS = 32
+BASE = 1 &lt;&lt; LIMB_BITS
+
+
+def to_limbs(x: int, k: int):
+    return [(x &gt;&gt; (LIMB_BITS * i)) &amp; (BASE - 1) for i in range(k)]
+
+
+def from_limbs(limbs):
+    return sum(l &lt;&lt; (LIMB_BITS * i) for i, l in enumerate(limbs))
+
+
+def limb_mul(a, b):
+    &quot;&quot;&quot;Schoolbook multiply of two limb lists. Returns (limbs, word_products).&quot;&quot;&quot;
+    out = [0] * (len(a) + len(b))
+    products = 0
+    for i, ai in enumerate(a):
+        carry = 0
+        for j, bj in enumerate(b):
+            t = out[i + j] + ai * bj + carry
+            products += 1
+            out[i + j] = t &amp; (BASE - 1)
+            carry = t &gt;&gt; LIMB_BITS
+        out[i + len(b)] += carry
+    return out, products
+
+
+V = round((1 &lt;&lt; 26) / Q)  # 20159
+
+
+def barrett(a: int) -&gt; int:
+    t = a - ((V * a + (1 &lt;&lt; 25)) &gt;&gt; 26) * Q
+    return t
+
+
+def _egcd_inv(a: int, m: int) -&gt; int:
+    return pow(a, -1, m)
+
+
+R_BITS = 16
+R = 1 &lt;&lt; R_BITS
+QPRIME = (-_egcd_inv(Q, R)) % R  # -q^(-1) mod R
+
+
+def montgomery_reduce(T: int) -&gt; int:
+    m = ((T % R) * QPRIME) % R
+    t = (T + m * Q) // R
+    return t
+
+
+def pack12(coeffs):
+    if any(not 0 &lt;= c &lt; 4096 for c in coeffs):
+        raise ValueError(&quot;coefficient does not fit in 12 bits&quot;)
+    if len(coeffs) % 2:
+        raise ValueError(&quot;need an even number of coefficients&quot;)
+    out = bytearray()
+    for i in range(0, len(coeffs), 2):
+        x = coeffs[i] | (coeffs[i + 1] &lt;&lt; 12)
+        out += x.to_bytes(3, &quot;little&quot;)
+    return bytes(out)
+
+
+def unpack12(data: bytes):
+    if len(data) % 3:
+        raise ValueError(&quot;length must be a multiple of 3 bytes&quot;)
+    out = []
+    for i in range(0, len(data), 3):
+        x = int.from_bytes(data[i:i + 3], &quot;little&quot;)
+        out += [x &amp; 0xFFF, x &gt;&gt; 12]
+    return out
+
+
+def main() -&gt; None:
+    rng = random.Random(18)
+    k = 2048 // LIMB_BITS
+    a, b = rng.getrandbits(2048), rng.getrandbits(2048)
+    limbs, prods = limb_mul(to_limbs(a, k), to_limbs(b, k))
+    print(f&quot;2048-bit multiply: {k} limbs each, {prods} word products, matches Python: {from_limbs(limbs) == a * b}&quot;)
+    print(f&quot;256 coefficient products (one per pair in a schoolbook row): 1 word each, no carries across words&quot;)
+    print(f&quot;Barrett constant v = {V};  Montgomery R = 2^{R_BITS}, q&#x27; = {QPRIME}&quot;)
+    lo, hi, bad = 10**9, -10**9, 0
+    for a_ in range(-32768, 32768):
+        t = barrett(a_)
+        lo, hi = min(lo, t), max(hi, t)
+        bad += (t - a_) % Q != 0
+    print(f&quot;Barrett over every int16 input: result range {lo}..{hi}, wrong residues: {bad}&quot;)
+    wrong = 0
+    for T in range(0, Q * R, 997):
+        wrong += (montgomery_reduce(T) * R - T) % Q != 0
+    print(f&quot;Montgomery REDC: result * R == T (mod q) for every T tested, failures: {wrong}&quot;)
+    print(f&quot;REDC(5 * R mod q * 7 * R mod q) = {montgomery_reduce((5 * R % Q) * (7 * R % Q)) % Q}; 35 * R mod q = {35 * R % Q}&quot;)
+    coeffs = [rng.randrange(Q) for _ in range(256)]
+    blob = pack12(coeffs)
+    print(f&quot;packed 256 coefficients into {len(blob)} bytes; round trip ok: {unpack12(blob) == coeffs}&quot;)
+    print(f&quot;ML-KEM-768 public key = 3 * 384 + 32 = {3 * 384 + 32} bytes&quot;)
+    for bad_in in ([4096, 0], [1, 2, 3]):
+        try:
+            pack12(bad_in)
+        except ValueError as e:
+            print(&quot;rejected:&quot;, bad_in, &quot;-&gt;&quot;, e)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Change the limb size to 8 bits. How many limbs does a 2048-bit number need, and how many word products?</li>
+<li>The lab prints the range Barrett returns for int16 input. Add one conditional addition of q so the
+   result is always in 0..q-1. Why must that step avoid a data-dependent branch in real code?</li>
+<li>Pack coefficients with a value of 4096 or more. What does pack12 do, and what should a decoder do?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/04-computer-representation-and-arithmetic/labs/lab18_limbs_reduction_packing.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab17-numpy-polynomial-arithmetic.html"><small>Previous</small>Polynomial arithmetic in NumPy, and the dtype trap</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
