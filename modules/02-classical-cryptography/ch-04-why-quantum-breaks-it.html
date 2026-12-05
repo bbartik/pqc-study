@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks (Classical Cryptography) | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html"><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html"><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html" aria-current=page><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="forward-secrecy-hardness-assumptions-and-what-shors-algorithm-breaks">Forward secrecy, hardness assumptions, and what Shor's algorithm breaks</h1>
+<p><strong>Why this chapter.</strong> This is the hinge of the whole course. It states what classical public-key cryptography assumed, which assumption quantum computers remove, and what survives. Everything after this module is a replacement for the broken part.</p>
+<h2 id="hardness-assumptions">Hardness assumptions</h2>
+<p>Security of RSA, Diffie-Hellman and elliptic curves rests on a belief, not a proof:</p>
+<table>
+<thead>
+<tr>
+<th>Scheme</th>
+<th>Assumed hard problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA</td>
+<td>Factoring n = pq</td>
+</tr>
+<tr>
+<td>Diffie-Hellman</td>
+<td>Discrete logarithm modulo a prime</td>
+</tr>
+<tr>
+<td>Elliptic-curve DH and signatures</td>
+<td>Discrete logarithm on a curve</td>
+</tr>
+</tbody>
+</table>
+<p>"Believed hard" means decades of effort have found no polynomial-time classical algorithm. Lattice-based cryptography (module 3 onward) rests on a different belief of the same kind.</p>
+<h2 id="period-finding">Period finding</h2>
+<p>All three problems hide a <strong>period</strong>. For factoring, the sequence a, a², a³, … mod N repeats with period r (the order of a). Knowing r gives factors: if r is even, gcd(a^(r/2) ± 1, N) are usually nontrivial. Example: N = 15, a = 7 has powers 7, 4, 13, 1, so r = 4, a² = 4, and gcd(3, 15) = 3, gcd(5, 15) = 5. <a href="/labs/lab22-order-finding-and-shor.html">Lab 22</a> does this arithmetic and shows it fail for some a, such as a = 14 = −1 mod 15, where it has to try another a.</p>
+<p>Finding r is the hard step on a classical computer. <strong>Shor's algorithm</strong> (Shor 1997) finds the period on a quantum computer using the quantum Fourier transform, in time polynomial in the number of bits of N. The same idea finds discrete logarithms, in finite fields and on elliptic curves. This is not a faster brute force; it changes the complexity class of the problem.</p>
+<h2 id="what-breaks-and-what-does-not">What breaks, and what does not</h2>
+<table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Effect of a large quantum computer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA, finite-field DH, elliptic curves</td>
+<td>Broken in polynomial time (Shor). Must be replaced</td>
+</tr>
+<tr>
+<td>Symmetric ciphers (AES) and hashes (SHA-2, SHA-3)</td>
+<td>Grover's algorithm gives a quadratic speedup at most, so larger key and output sizes restore the margin. Not broken</td>
+</tr>
+</tbody>
+</table>
+<p>So post-quantum cryptography is mainly about replacing public-key key exchange and signatures. ML-KEM replaces the key exchange; ML-DSA, SLH-DSA and FN-DSA replace the signatures.</p>
+<h2 id="forward-secrecy">Forward secrecy</h2>
+<p>A key exchange has <strong>forward secrecy</strong> if stealing a long-term key later does not reveal past sessions. Ephemeral Diffie-Hellman gives it: each session uses fresh secrets that are deleted after the handshake. If a recording of the traffic is kept, there is no long-term key whose theft would unlock it.</p>
+<h2 id="harvest-now-decrypt-later">Harvest now, decrypt later</h2>
+<p>An attacker can record encrypted traffic today and decrypt it when a large quantum computer exists. Forward secrecy does not help against this: the recorded ephemeral exchange itself is breakable by Shor. That is why key exchange is migrated first, before any such machine is known to exist, whenever the data must stay secret for years. The guide (chapter 2, <a href="/guide/02-the-quantum-threat.html">the quantum threat</a>) covers timelines and status.</p>
+<h2 id="what-the-next-modules-supply">What the next modules supply</h2>
+<p>A replacement must offer the same interface, "agree on a secret over a public channel", from a problem with no known quantum shortcut. The next modules build it from lattices: module 3 introduces learning with errors, and module 10 assembles ML-KEM.</p>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The lab simulates only the classical number theory around Shor's algorithm. It contains no quantum computation and does not factor anything a classical computer could not already factor.</p><div class="pnrow"><a class="pn" href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><small>Previous</small>Elliptic curves, at a conceptual level</a><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

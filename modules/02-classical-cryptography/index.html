@@ -7,35 +7,59 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/" aria-current=page>Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
-<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html" aria-current=page><span>1</span>Overview</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Planned</p><h1 id="module-2-classical-cryptography">Module 2: Classical Cryptography</h1>
-<p><strong>Status:</strong> Planned<br />
-<strong>Estimated study time:</strong> 6 to 8 hours (planned)</p>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/modules/">Classical Cryptography</a><ol><li><a href="/modules/02-classical-cryptography/index.html" aria-current=page><span>1</span>Overview</a></li><li><a href="/modules/02-classical-cryptography/theory.html"><span>2</span>Theory</a></li><li><a href="/modules/02-classical-cryptography/worked-examples.html"><span>3</span>Worked examples</a></li><li><a href="/modules/02-classical-cryptography/exercises.html"><span>4</span>Exercises</a></li><li><a href="/modules/02-classical-cryptography/references.html"><span>5</span>References</a></li><li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html"><span>6</span>The key-exchange problem and Diffie-Hellman</a></li><li><a href="/modules/02-classical-cryptography/ch-02-rsa.html"><span>7</span>RSA</a></li><li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html"><span>8</span>Elliptic curves, at a conceptual level</a></li><li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html"><span>9</span>Forward secrecy, hardness assumptions, and what Shor&#x27;s algorithm breaks</a></li></ol></aside><main class="prose"><p class="kicker">Module 2 · Complete</p><h1 id="module-2-classical-cryptography">Module 2: Classical Cryptography</h1>
+<p><strong>Status:</strong> Complete<br />
+<strong>Estimated study time:</strong> 6 to 8 hours</p>
 <h2 id="why-this-module">Why this module</h2>
-<p>Post-quantum cryptography replaces specific classical mechanisms. You need to know what RSA, Diffie-Hellman and elliptic curves do, and why Shor's algorithm breaks them, to see what must be replaced and what need not be.</p>
+<p>Post-quantum cryptography replaces specific classical mechanisms. You need to know what Diffie-Hellman, RSA and elliptic curves do, what they assume, and why Shor's algorithm breaks them, to see what must be replaced and what need not be.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>Module 1</li>
+<li>Module 1 (modular arithmetic, modular inverses)</li>
 </ul>
 <h2 id="concepts">Concepts</h2>
 <ul>
-<li>RSA</li>
-<li>Diffie-Hellman and the discrete logarithm problem</li>
-<li>Elliptic curves at a conceptual level</li>
-<li>Perfect forward secrecy</li>
-<li>Hardness assumptions</li>
-<li>What Shor's algorithm does and does not break</li>
+<li>The key-exchange problem and Diffie-Hellman</li>
+<li>The discrete logarithm problem</li>
+<li>RSA and factoring</li>
+<li>Elliptic curves as another group with the same shape</li>
+<li>Forward secrecy and harvest now, decrypt later</li>
+<li>Period finding: what Shor's algorithm does and does not break</li>
 </ul>
 <h2 id="reading-order">Reading order</h2>
-<p>Not yet written. See <a href="https://github.com/bbartik/pqc-study/blob/main/PROGRESS.md">PROGRESS.md</a> for the plan.</p>
+<ol>
+<li><a href="/modules/02-classical-cryptography/ch-01-key-exchange-and-diffie-hellman.html">The key-exchange problem and Diffie-Hellman</a></li>
+<li><a href="/modules/02-classical-cryptography/ch-02-rsa.html">RSA</a></li>
+<li><a href="/modules/02-classical-cryptography/ch-03-elliptic-curves.html">Elliptic curves, at a conceptual level</a></li>
+<li><a href="/modules/02-classical-cryptography/ch-04-why-quantum-breaks-it.html">Forward secrecy, hardness assumptions, and what Shor's algorithm breaks</a></li>
+</ol>
+<p>Then read <a href="theory.html">Theory</a> for the summary, work through <a href="worked-examples.html">Worked examples</a>, do the <a href="exercises.html">Exercises</a>, and check <a href="references.html">References</a>.</p>
 <h2 id="labs">Labs</h2>
-<p>No labs yet.</p>
+<p>Each lab is educational and <strong>not for production</strong>. Run from the repository root:</p>
+<pre><code>cd modules/02-classical-cryptography/labs
+python3 lab19_diffie_hellman.py
+python3 lab20_textbook_rsa.py
+python3 lab21_elliptic_curve_toy.py
+python3 lab22_order_finding_and_shor.py
+</code></pre>
+<ul>
+<li><a href="/labs/lab19-diffie-hellman.html">Lab 19: Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li>
+<li><a href="/labs/lab20-textbook-rsa.html">Lab 20: Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li>
+<li><a href="/labs/lab21-elliptic-curve-toy.html">Lab 21: A toy elliptic curve group, ECDH and its discrete logarithm</a></li>
+<li><a href="/labs/lab22-order-finding-and-shor.html">Lab 22: Order finding, the part of Shor's algorithm a quantum computer speeds up</a></li>
+</ul>
+<p>Tests: <code>python3 -m pytest modules/02-classical-cryptography/tests</code>. Every lab prints fixed output (fixed seeds) that the tests compare against its docstring.</p>
 <h2 id="completion-criteria">Completion criteria</h2>
 <ul>
-<li>[ ] Planned: to be written.</li>
+<li>[ ] You can run a Diffie-Hellman exchange with p = 23 by hand and say what the eavesdropper must compute.</li>
+<li>[ ] You can generate a toy RSA key, encrypt and decrypt, and say why factoring n breaks it.</li>
+<li>[ ] You can add two points on a small elliptic curve and say how ECDH mirrors DH.</li>
+<li>[ ] You can turn a known order into a factor of N and say which step Shor's algorithm speeds up.</li>
+<li>[ ] You can say which primitives a quantum computer breaks and which it only weakens.</li>
+<li>[ ] Labs 19 to 22 run and their tests pass.</li>
 </ul>
 <h2 id="navigation">Navigation</h2>
 <p>Previous: <a href="/modules/01-mathematical-foundations/">Module 1: Mathematical Foundations</a><br />
 Next: <a href="/modules/03-learning-with-errors/">Module 3: Learning With Errors</a><br />
-<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/"><small>Next</small>All modules</a></div></main></div>
+<a href="/modules/">All modules</a></p><div class="pnrow"><span></span><a class="pn r" href="/modules/02-classical-cryptography/theory.html"><small>Next</small>Theory</a></div></main></div>
 <footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
 </body></html>

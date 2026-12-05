@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 21: A toy elliptic curve group, ECDH and its discrete logarithm | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html" aria-current=page><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html"><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li></ol></aside><main class="prose"><p class="kicker">Lab 21 of 22</p><h1>A toy elliptic curve group, ECDH and its discrete logarithm</h1><div class="warn">EDUCATIONAL AND INSECURE. Standard library only. Tiny curve, not constant-time. Not for production. Run: python3 lab21_elliptic_curve_toy.py</div><h2>Learning objectives</h2><ul>
+<li>Add points on a small curve y^2 = x^3 + a*x + b over a prime field, including doubling.</li>
+<li>Compute scalar multiples k*P and find the order of a point.</li>
+<li>Run elliptic-curve Diffie-Hellman and see it has the same shape as lab 19.</li>
+<li>Solve the elliptic-curve discrete log by brute force on a tiny curve.</li>
+</ul><h2>Mathematical background</h2><p>Points (x, y) satisfying y^2 = x^3 + a<em>x + b mod p, plus a point at infinity O, form a group.
+To add P and Q draw the line through them, take the third intersection, reflect it in the x axis.
+Doubling uses the tangent. Over a prime field the slope is a ratio, computed with a modular inverse.
+k</em>P means P added to itself k times; it is computed fast by double-and-add.
+Given P and k*P, finding k is the elliptic-curve discrete logarithm problem (ECDLP).
+The textbook curve y^2 = x^3 + 2x + 2 over F_17 has the point G = (5, 1) of order 19.
+Real curves (P-256, X25519) have about 2^256 points. Shor's algorithm also solves the ECDLP
+in polynomial time on a large quantum computer.</p><h2>Run it</h2><p>Part of <a href="/modules/02-classical-cryptography/">02-classical-cryptography</a>.</p><pre><code>cd modules/02-classical-cryptography/labs
+python3 lab21_elliptic_curve_toy.py</code></pre><h2>Expected output</h2><pre><code>curve y^2 = x^3 + 2x + 2 over F_17; G = (5, 1) on curve: True
+discriminant check 4a^3 + 27b^2 mod p = 4 (non-zero means non-singular)
+k*G for k = 1..7: [(5, 1), (6, 3), (10, 6), (3, 1), (9, 16), (16, 13), (0, 6)]
+order of G: 19
+19*G is the point at infinity: True
+Alice a = 3, A = a*G = (10, 6);  Bob b = 11, B = b*G = (13, 10)
+shared secret: a*B = (9, 1), b*A = (9, 1)
+eavesdropper brute-forces ECDLP on A: 3
+all points on curve: True
+point plus its negative is the point at infinity (None): True</code></pre><h2>Code</h2><pre><code>P, A, B = 17, 2, 2
+G = (5, 1)
+INF = None
+
+
+def is_on_curve(pt, p=P, a=A, b=B) -&gt; bool:
+    if pt is INF:
+        return True
+    x, y = pt
+    return (y * y - (x ** 3 + a * x + b)) % p == 0
+
+
+def add(p1, p2, p=P, a=A):
+    if p1 is INF:
+        return p2
+    if p2 is INF:
+        return p1
+    x1, y1 = p1
+    x2, y2 = p2
+    if x1 == x2 and (y1 + y2) % p == 0:
+        return INF
+    if p1 == p2:
+        s = (3 * x1 * x1 + a) * pow(2 * y1, -1, p) % p
+    else:
+        s = (y2 - y1) * pow(x2 - x1, -1, p) % p
+    x3 = (s * s - x1 - x2) % p
+    return (x3, (s * (x1 - x3) - y1) % p)
+
+
+def scalar_mult(k: int, pt, p=P, a=A):
+    if k &lt; 0:
+        raise ValueError(&quot;k must be non-negative&quot;)
+    result = INF
+    while k:
+        if k &amp; 1:
+            result = add(result, pt, p, a)
+        pt = add(pt, pt, p, a)
+        k &gt;&gt;= 1
+    return result
+
+
+def order(pt, p=P, a=A) -&gt; int:
+    k, cur = 1, pt
+    while cur is not INF:
+        cur = add(cur, pt, p, a)
+        k += 1
+    return k
+
+
+def brute_force_ecdlp(pt, target, p=P, a=A):
+    cur = INF
+    for k in range(order(pt, p, a) + 1):
+        if cur == target:
+            return k
+        cur = add(cur, pt, p, a)
+    raise ValueError(&quot;target not in the subgroup&quot;)
+
+
+def main() -&gt; None:
+    print(f&quot;curve y^2 = x^3 + {A}x + {B} over F_{P}; G = {G} on curve: {is_on_curve(G)}&quot;)
+    print(f&quot;discriminant check 4a^3 + 27b^2 mod p = {(4 * A ** 3 + 27 * B ** 2) % P} (non-zero means non-singular)&quot;)
+    pts = [G]
+    for k in range(2, 8):
+        pts.append(scalar_mult(k, G))
+    print(&quot;k*G for k = 1..7:&quot;, pts)
+    print(&quot;order of G:&quot;, order(G))
+    print(&quot;19*G is the point at infinity:&quot;, scalar_mult(19, G) is INF)
+    a, b = 3, 11
+    Apub, Bpub = scalar_mult(a, G), scalar_mult(b, G)
+    print(f&quot;Alice a = {a}, A = a*G = {Apub};  Bob b = {b}, B = b*G = {Bpub}&quot;)
+    print(f&quot;shared secret: a*B = {scalar_mult(a, Bpub)}, b*A = {scalar_mult(b, Apub)}&quot;)
+    print(&quot;eavesdropper brute-forces ECDLP on A:&quot;, brute_force_ecdlp(G, Apub))
+    print(&quot;all points on curve:&quot;, all(is_on_curve(p) for p in pts))
+    print(&quot;point plus its negative is the point at infinity (None):&quot;, add((5, 1), (5, P - 1)) is INF)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Compute 7*G by hand with the chord and tangent rules and check it against scalar_mult.</li>
+<li>Change a to 3. Is the curve still non-singular? (Check 4a^3 + 27b^2 != 0 mod p.)</li>
+<li>What goes wrong if you add a point to its own negative, and how does the code handle it?</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/02-classical-cryptography/labs/lab21_elliptic_curve_toy.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab20-textbook-rsa.html"><small>Previous</small>Textbook RSA on toy numbers, and why it is not RSA as deployed</a><a class="pn r" href="/labs/lab22-order-finding-and-shor.html"><small>Next</small>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

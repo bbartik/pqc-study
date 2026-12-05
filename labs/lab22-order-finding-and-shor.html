@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 22: Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/" aria-current=page>Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/labs/">All labs</a><ol><li><a href="/labs/lab01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/labs/lab02-matrix-vector.html"><span>2</span>Vectors, matrices, dot products and transposes</a></li><li><a href="/labs/lab03-gaussian-elimination.html"><span>3</span>Linear systems and Gaussian elimination, with and without errors</a></li><li><a href="/labs/lab04-lwe-keygen.html"><span>4</span>LWE key generation</a></li><li><a href="/labs/lab05-lwe-encrypt.html"><span>5</span>LWE encryption</a></li><li><a href="/labs/lab06-lwe-decrypt.html"><span>6</span>LWE decryption and the algebra of cancellation</a></li><li><a href="/labs/lab07-noise-failures.html"><span>7</span>Noise budget and decryption failures</a></li><li><a href="/labs/lab08-bruteforce-weak-lwe.html"><span>8</span>Brute-force recovery of an intentionally weak LWE secret</a></li><li><a href="/labs/lab09-polynomial-arithmetic.html"><span>9</span>Polynomial arithmetic in Z_q[x]/(x^n + 1)</a></li><li><a href="/labs/lab10-module-lwe.html"><span>10</span>A toy Module-LWE encryption</a></li><li><a href="/labs/lab11-mlkem-internals.html"><span>11</span>ML-KEM internals, written from FIPS 203</a></li><li><a href="/labs/lab12-compare-with-reference.html"><span>12</span>Compare lab 11 with an independent ML-KEM implementation</a></li><li><a href="/labs/lab13-sis-toy.html"><span>13</span>The Short Integer Solution (SIS) problem on a toy matrix</a></li><li><a href="/labs/lab14-toy-lattice-signature.html"><span>14</span>A toy lattice signature with rejection sampling (ML-DSA mechanics, simplified)</a></li><li><a href="/labs/lab15-hash-based-signatures.html"><span>15</span>Hash-based signatures from scratch: WOTS+ style chains and a Merkle tree</a></li><li><a href="/labs/lab16-integer-overflow.html"><span>16</span>Fixed-width integers and overflow, with the numbers ML-KEM uses</a></li><li><a href="/labs/lab17-numpy-polynomial-arithmetic.html"><span>17</span>Polynomial arithmetic in NumPy, and the dtype trap</a></li><li><a href="/labs/lab18-limbs-reduction-packing.html"><span>18</span>Big-integer limbs, Barrett and Montgomery reduction, and bit packing</a></li><li><a href="/labs/lab19-diffie-hellman.html"><span>19</span>Diffie-Hellman key exchange and the discrete logarithm, on toy numbers</a></li><li><a href="/labs/lab20-textbook-rsa.html"><span>20</span>Textbook RSA on toy numbers, and why it is not RSA as deployed</a></li><li><a href="/labs/lab21-elliptic-curve-toy.html"><span>21</span>A toy elliptic curve group, ECDH and its discrete logarithm</a></li><li><a href="/labs/lab22-order-finding-and-shor.html" aria-current=page><span>22</span>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</a></li></ol></aside><main class="prose"><p class="kicker">Lab 22 of 22</p><h1>Order finding, the part of Shor&#x27;s algorithm a quantum computer speeds up</h1><div class="warn">EDUCATIONAL ONLY. Standard library only. This is a CLASSICAL simulation of the number theory; it contains no quantum computation. Not for production. Run: python3 lab22_order_finding_and_shor.py</div><h2>Learning objectives</h2><ul>
+<li>Define the order r of a modulo N, the smallest r &gt; 0 with a^r = 1 (mod N).</li>
+<li>Turn a known order into a factor of N with two gcd computations.</li>
+<li>See that finding r is the hard step classically, and the step Shor's quantum routine solves.</li>
+<li>Connect factoring and the discrete logarithm to the same period-finding idea.</li>
+</ul><h2>Mathematical background</h2><p>Pick a coprime to N. The sequence a^1, a^2, ... mod N repeats with period r, the order.
+If r is even and a^(r/2) is not -1 mod N, then (a^(r/2) - 1)(a^(r/2) + 1) = 0 mod N while
+neither factor is 0, so gcd(a^(r/2) - 1, N) and gcd(a^(r/2) + 1, N) are nontrivial factors.
+Example: N = 15, a = 7: powers 7, 4, 13, 1 give r = 4, a^2 = 4, gcd(3, 15) = 3, gcd(5, 15) = 5.
+Classically, finding r needs about N steps by listing powers. A quantum computer running
+Shor's algorithm finds r in time polynomial in the number of bits of N, using the quantum
+Fourier transform to read off the period of a superposition. Everything else here is
+ordinary classical arithmetic. The same period-finding idea solves the discrete logarithm.</p><h2>Run it</h2><p>Part of <a href="/modules/02-classical-cryptography/">02-classical-cryptography</a>.</p><pre><code>cd modules/02-classical-cryptography/labs
+python3 lab22_order_finding_and_shor.py</code></pre><h2>Expected output</h2><pre><code>powers of 7 mod 15: [7, 4, 13, 1, 7, 4, 13, 1]
+order of 7 mod 15 = 4
+factor_from_order(7, 15) = (3, 5)
+a =  2: order 4, factors (3, 5)
+a =  4: order 2, factors (3, 5)
+a =  7: order 4, factors (3, 5)
+a =  8: order 4, factors (3, 5)
+a = 11: order 2, factors (5, 3)
+a = 13: order 4, factors (3, 5)
+a = 14: order 2, factors None
+N = 3233: a = 2, order 780, factors None
+N = 3233: a = 3, order 260, factors (61, 53)
+N = 3233: a = 5, order 780, factors (61, 53)
+rejected: a must be coprime to n
+N = 100160063: order found by listing powers = 25035012 (25035012 multiplications); a 2048-bit N would need about 2^2048</code></pre><h2>Code</h2><pre><code>import math
+
+
+def order(a: int, n: int) -&gt; int:
+    if math.gcd(a, n) != 1:
+        raise ValueError(&quot;a must be coprime to n&quot;)
+    x, r = a % n, 1
+    while x != 1:
+        x = x * a % n
+        r += 1
+    return r
+
+
+def factor_from_order(a: int, n: int):
+    &quot;&quot;&quot;Return (p, q) or None when this a does not work.&quot;&quot;&quot;
+    r = order(a, n)
+    if r % 2:
+        return None
+    h = pow(a, r // 2, n)
+    if h == n - 1:
+        return None
+    p = math.gcd(h - 1, n)
+    q = math.gcd(h + 1, n)
+    if p in (1, n) or q in (1, n):
+        return None
+    return p, q
+
+
+def main() -&gt; None:
+    n, a = 15, 7
+    print(f&quot;powers of {a} mod {n}:&quot;, [pow(a, k, n) for k in range(1, 9)])
+    print(f&quot;order of {a} mod {n} =&quot;, order(a, n))
+    print(f&quot;factor_from_order({a}, {n}) =&quot;, factor_from_order(a, n))
+    for a in (2, 4, 7, 8, 11, 13, 14):
+        print(f&quot;a = {a:&gt;2}: order {order(a, 15)}, factors {factor_from_order(a, 15)}&quot;)
+    n = 3233
+    for a in (2, 3, 5):
+        print(f&quot;N = {n}: a = {a}, order {order(a, n)}, factors {factor_from_order(a, n)}&quot;)
+    try:
+        order(5, 15)
+    except ValueError as e:
+        print(&quot;rejected:&quot;, e)
+    big = 10007 * 10009
+    a = 3
+    print(f&quot;N = {big}: order found by listing powers = {order(a, big)} ({order(a, big)} multiplications); a 2048-bit N would need about 2^2048&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><h2>Exercises</h2><ol>
+<li>Factor N = 21 with a = 2. What is the order? Does the method work for every a?</li>
+<li>For N = 21 find an a whose order is odd, and say why the method fails there.</li>
+<li>How many steps does order() take as N grows? Time N = 10007 * 10009.</li>
+</ol><p><a href="/labs/solutions.html">Solutions</a> · <a href="https://github.com/bbartik/pqc-study/blob/main/modules/02-classical-cryptography/labs/lab22_order_finding_and_shor.py">Source on GitHub</a></p><div class="pnrow"><a class="pn" href="/labs/lab21-elliptic-curve-toy.html"><small>Previous</small>A toy elliptic curve group, ECDH and its discrete logarithm</a><a class="pn r" href="/labs/solutions.html"><small>Next</small>Solutions</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>
