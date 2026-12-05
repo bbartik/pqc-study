@@ -37,7 +37,9 @@
 - **HQC**: Hamming Quasi-Cyclic, a code-based KEM chosen by NIST as a backup to ML-KEM.
 - **Hybrid (PQ/T)**: A post-quantum and a traditional algorithm used together. An attacker must break both. Example: X25519MLKEM768.
 - **Hypertree**: The stack of Merkle trees in SLH-DSA. Each tree's root is signed by a one-time key in the tree above, and the top root is the public key.
+- **IANA registry**: The authoritative list of protocol code points, such as TLS Supported Groups or IKEv2 transform IDs. Its Recommended column uses Y or N, where N means the IETF has made no statement, not that the value is discouraged.
 - **Implicit rejection**: When Decaps gets a bad ciphertext it returns a pseudorandom secret instead of an error. The handshake then fails later, which denies an attacker an oracle.
+- **Internet-Draft**: A working document in the IETF process. It expires after about six months unless renewed, and its details, including code points, can change. Not a standard.
 - **K-PKE**: The public-key encryption scheme inside ML-KEM (FIPS 203 Algorithms 13 to 15). It is secure only against passive attackers until the FO transform wraps it.
 - **KEM (key encapsulation mechanism)**: A way for two parties to agree on a shared secret using public key cryptography, with unequal roles. The receiver publishes a public key. The sender uses it to create a random secret plus a ciphertext. The receiver uses the private key to recover the same secret from the ciphertext. Three functions: KeyGen, Encaps, Decaps. Replaces Diffie-Hellman for key establishment.
 - **Lattice**: A grid of points in many dimensions. Finding the closest lattice point to a given point is believed hard even for quantum computers. The basis of ML-KEM and ML-DSA.
@@ -69,6 +71,7 @@
 - **Regev encryption**: The original LWE-based public-key encryption scheme (Regev, 2005). The tutorial's toy is Regev-style and insecure.
 - **Rejection sampling**: Discarding candidate values until one lies in a safe range. In ML-DSA it makes the accepted response independent of the secret key, at the cost of about 4 to 5 attempts on average.
 - **Residual error**: What is left after the secret terms cancel in decryption: e.r in the toy scheme. It must stay below q/4.
+- **RFC**: Request for Comments. The numbered documents the IETF and RFC Editor publish. Some are Standards Track (Proposed Standard, Internet Standard); others are Informational, which is guidance rather than a standard.
 - **Ring-LWE**: LWE where each entry is a single polynomial, so a ring element stands in for a whole matrix block. Smaller keys, more structure.
 - **RSA**: Public key system based on factoring. Broken by Shor.
 - **SamplePolyCBD**: FIPS 203's centered binomial sampler: add eta random bits, subtract eta more, giving a small integer between -eta and eta.
@@ -77,6 +80,7 @@
 - **Shor's algorithm**: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.
 - **SIS (Short Integer Solution)**: Given a matrix A, find a short nonzero vector z with A z = 0 mod q. No secret and no noise. A collision in the hash x -> A x mod q is such a vector.
 - **SLH-DSA**: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.
+- **Standards Track / Informational**: Two kinds of RFC. Standards Track documents (Proposed Standard, Internet Standard) specify protocols for interoperability. Informational RFCs, such as RFC 9954 and RFC 10042, are published for information and are not standards.
 - **Symmetric cryptography**: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.
 - **TLS 1.3**: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.
 - **WOTS+**: Winternitz one-time signature. Signs by revealing positions along hash chains, with a checksum so that digits cannot be raised. Each key signs one message only. It is the building block of SLH-DSA.

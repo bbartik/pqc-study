@@ -4,7 +4,7 @@ TLS 1.3 uses the key exchange in the key_share extension. A hybrid group is a ne
 
 ## What the group is
 
-**X25519MLKEM768**, TLS NamedGroup code point **0x11EC** (draft-ietf-tls-ecdhe-mlkem). It combines X25519 with ML-KEM-768.
+**X25519MLKEM768**, TLS NamedGroup code point **0x11EC**, specified in RFC 10024 (August 2026, Standards Track). It combines X25519 with ML-KEM-768.
 
 | Item | Contents | Size |
 | --- | --- | --- |
@@ -56,4 +56,4 @@ Nothing in the key exchange proves who the server is. The server proves identity
 
 A client that lists X25519MLKEM768 but sends only a hybrid share forces a server that does not support it to answer with a HelloRetryRequest, costing a round trip. Chrome and OpenSSL 3.5 send a second share (X25519) so a server without the hybrid group can still answer in one round trip. The cost is a longer ClientHello.
 
-Sources: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [draft-ietf-tls-ecdhe-mlkem](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/), [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf).
+Sources: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html), [RFC 9954](https://www.rfc-editor.org/rfc/rfc9954.html), [FIPS 203](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf).

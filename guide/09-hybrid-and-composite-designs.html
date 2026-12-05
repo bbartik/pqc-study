@@ -79,10 +79,10 @@
 </tr>
 </tbody>
 </table>
-<p>The X25519MLKEM768 name lists X25519 first but puts the ML-KEM part first on the wire and in the secret. The draft says this reversal is for historical reasons. The NIST-curve groups use the ECDHE share first so that the FIPS-approved ECDH component comes first, which matters for key derivation guidance in SP 800-56C. Do not rely on a name to tell you the order, and test against a reference implementation.</p>
+<p>The X25519MLKEM768 name lists X25519 first but puts the ML-KEM part first on the wire and in the secret. The specification says this reversal is for historical reasons. The NIST-curve groups use the ECDHE share first so that the FIPS-approved ECDH component comes first, which matters for key derivation guidance in SP 800-56C. Do not rely on a name to tell you the order, and test against a reference implementation.</p>
 <p><strong>FIPS considerations</strong></p>
 <ul>
-<li>For the NIST-curve hybrids, the ECDH implementation must be validated, while the ML-KEM implementation need not be, per the draft's regulatory notes.</li>
+<li>For the NIST-curve hybrids, the ECDH implementation must be validated, while the ML-KEM implementation need not be, per the specification's regulatory notes.</li>
 <li>For X25519MLKEM768, the ML-KEM implementation must be validated, because X25519 is not an approved algorithm. OpenSSL's documentation says this combination is still allowed under FIPS 140-3 because ML-KEM is approved.</li>
 <li>OpenSSL 3.5 offers X25519MLKEM768, X448MLKEM1024, SecP256r1MLKEM768 and SecP384r1MLKEM1024 in the default provider. X448MLKEM1024 is flagged as not FIPS-approved.</li>
 </ul>

@@ -90,3 +90,25 @@ def test_rejection_numbers_quoted_in_chapter():
 def test_size_map_table():
     doc = text("07-the-whole-map.md")
     assert "7,856 B" in doc and f"{l15.sizes('SLH-DSA-128f')[1]:,} B" in doc
+
+
+def test_every_rfc_cited_in_docs_is_in_the_rfc_map():
+    """Any RFC mentioned anywhere in the docs must appear in the RFC map, so none is cited without a status."""
+    root = DOCS.parent
+    mapped = set(re.findall(r"RFC (\d{4,5})", (root / "protocols" / "05-rfc-map.md").read_text()))
+    cited = set()
+    for f in root.rglob("*.md"):
+        if f.name in ("expansion-plan.md",):
+            continue
+        cited |= set(re.findall(r"RFC (\d{4,5})", f.read_text()))
+    assert cited <= mapped, sorted(cited - mapped)
+
+
+def test_rfc_map_has_no_stale_draft_for_published_rfcs():
+    stale = ("draft-ietf-tls-ecdhe-mlkem",)
+    for f in DOCS.parent.rglob("*.md"):
+        if f.name in ("expansion-plan.md", "05-rfc-map.md", "pqc-study-guide.md"):
+            continue
+        text = f.read_text()
+        for s in stale:
+            assert s not in text, (f.name, s)

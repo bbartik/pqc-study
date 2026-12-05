@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RFC and standards map | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/math/">Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/" aria-current=page>Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/protocols/">Protocol integration</a><ol><li><a href="/protocols/01-tls13-hybrid.html"><span>1</span>TLS 1.3 and the hybrid X25519MLKEM768 group</a></li><li><a href="/protocols/02-ikev2.html"><span>2</span>IKEv2</a></li><li><a href="/protocols/03-ssh.html"><span>3</span>SSH</a></li><li><a href="/protocols/04-keys-forward-secrecy-authentication.html"><span>4</span>Key derivation, forward secrecy, and authentication versus key establishment</a></li><li><a href="/protocols/05-rfc-map.html" aria-current=page><span>5</span>RFC and standards map</a></li></ol></aside><main class="prose"><p class="kicker">Protocol integration · 5 of 5</p><h1 id="rfc-and-standards-map">RFC and standards map</h1>
+<blockquote>
+<p><strong>Status as of 4 December 2026.</strong> Statuses below were read from the RFC Editor and IETF datatracker pages on this date. Drafts change without notice. Before you cite anything in a requirement, open the link and confirm.</p>
+</blockquote>
+<p>Two different bodies write the rules, and they answer different questions.</p>
+<ul>
+<li><strong>NIST</strong> publishes the algorithms (FIPS 203, 204, 205, and the pending 206 and 207). A FIPS tells you what ML-KEM <em>is</em>.</li>
+<li><strong>The IETF</strong> publishes how protocols and certificates <em>use</em> them, as RFCs. An RFC tells you which TLS group number carries ML-KEM and how the secrets are combined.</li>
+</ul>
+<p>You need both. A TLS deployment cites FIPS 203 for the algorithm and an RFC for the wire format.</p>
+<h2 id="reading-the-status-words">Reading the status words</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Can you rely on it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Internet-Draft</strong></td>
+<td>A working document. It expires after about six months unless renewed and may change code points.</td>
+<td>Not as a standard</td>
+</tr>
+<tr>
+<td><strong>RFC Editor queue</strong></td>
+<td>Approved, waiting for final editing and numbering.</td>
+<td>Almost final, but it has no RFC number yet</td>
+</tr>
+<tr>
+<td><strong>Proposed Standard</strong> (Standards Track)</td>
+<td>The usual first step for a protocol specification. It has been reviewed and approved by the IESG.</td>
+<td>Yes, for interoperability</td>
+</tr>
+<tr>
+<td><strong>Informational</strong></td>
+<td>Published for information. It is <strong>not</strong> a standard, even though it is an RFC.</td>
+<td>Useful guidance, not a binding specification</td>
+</tr>
+<tr>
+<td><strong>IANA "Recommended: Y/N"</strong></td>
+<td>A flag in a registry such as TLS Supported Groups. <strong>N</strong> means the IETF has made no statement either way, not that it is discouraged.</td>
+<td>Y is a positive signal; N is silence</td>
+</tr>
+</tbody>
+</table>
+<p>An RFC number does not mean "standard". RFC 9954 and RFC 10042 below are both Informational.</p>
+<h2 id="guidance-and-vocabulary">Guidance and vocabulary</h2>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Date</th>
+<th>Status</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc9794">RFC 9794</a></td>
+<td>June 2025</td>
+<td>Informational</td>
+<td>Terminology for post-quantum/traditional (PQ/T) hybrid schemes, so teams use the same words</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc9958.html">RFC 9958</a></td>
+<td>June 2026</td>
+<td>Informational</td>
+<td>Post-quantum cryptography for engineers: the threat, the algorithm families, KEMs and signatures, hybrids, and impact on constrained devices and networks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-establishment-in-protocols">Key establishment in protocols</h2>
+<h3 id="tls-13">TLS 1.3</h3>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Date</th>
+<th>Status</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a></td>
+<td>August 2018</td>
+<td>Proposed Standard</td>
+<td>TLS 1.3 itself</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc9954.html">RFC 9954</a></td>
+<td>July 2026</td>
+<td>Informational</td>
+<td>Framework for hybrid key exchange in TLS 1.3. Component shares and secrets are concatenated in the order the group definition gives, with no length fields, and the result replaces the (EC)DHE input to the key schedule. Component lengths must be fixed</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a></td>
+<td>August 2026</td>
+<td>Standards Track</td>
+<td>The three ML-KEM hybrid groups: <strong>X25519MLKEM768 (0x11EC, IANA Recommended Y)</strong>, SecP256r1MLKEM768 (0x11EB, N) and SecP384r1MLKEM1024 (0x11ED, N). It also obsoletes the pre-standard registry entries X25519Kyber768Draft00 (25497) and SecP256r1Kyber768Draft00 (25498)</td>
+</tr>
+<tr>
+<td><a href="https://www.ietf.org/archive/id/draft-ietf-tls-mlkem-11.html">draft-ietf-tls-mlkem-11</a></td>
+<td>September 2026</td>
+<td>Draft, intended Informational</td>
+<td>Pure ML-KEM groups MLKEM512, MLKEM768, MLKEM1024 (0x0200, 0x0201, 0x0202), all marked not Recommended. The IANA note says no consensus exists on their suitability, and its security text points implementers to the hybrids</td>
+</tr>
+</tbody>
+</table>
+<p>Practical effect: <strong>X25519MLKEM768 is now backed by a Standards Track RFC</strong>. Pure ML-KEM in TLS is not yet a published RFC, and the working group has deliberately not endorsed it.</p>
+<h3 id="ipsec-and-ikev2">IPsec and IKEv2</h3>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Date</th>
+<th>Status</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc7296">RFC 7296</a></td>
+<td>2014</td>
+<td>Internet Standard</td>
+<td>IKEv2</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc7383">RFC 7383</a></td>
+<td>November 2014</td>
+<td>Proposed Standard</td>
+<td>IKEv2 message fragmentation. It does not cover IKE_SA_INIT, which is why ML-KEM key shares there can run into MTU limits</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc8784">RFC 8784</a></td>
+<td>June 2020</td>
+<td>Proposed Standard</td>
+<td>Post-quantum preshared keys (PPK) mixed into IKEv2 keys. Deployable today, with no new algorithm</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc9242">RFC 9242</a></td>
+<td>May 2022</td>
+<td>Proposed Standard</td>
+<td>The IKE_INTERMEDIATE exchange, which carries large payloads after IKE_SA_INIT</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc9370">RFC 9370</a></td>
+<td>May 2023</td>
+<td>Proposed Standard</td>
+<td>Multiple key exchanges in IKEv2: run extra key exchanges and mix all results</td>
+</tr>
+<tr>
+<td><a href="https://datatracker.ietf.org/doc/html/draft-ietf-ipsecme-ikev2-mlkem-09">draft-ietf-ipsecme-ikev2-mlkem-09</a></td>
+<td>July 2026</td>
+<td>Draft, intended Proposed Standard</td>
+<td>ML-KEM-512, 768, 1024 as IKEv2 key exchange methods with transform IDs 35, 36 and 37</td>
+</tr>
+</tbody>
+</table>
+<p>Practical effect: IKEv2 is the one protocol here whose ML-KEM profile is still a draft. Until it is an RFC, rely on RFC 8784 PPKs for a standards-based quantum-resistant option and check what your vendor implements.</p>
+<h3 id="ssh">SSH</h3>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Date</th>
+<th>Status</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc4253">RFC 4253</a></td>
+<td>2006</td>
+<td>Proposed Standard</td>
+<td>SSH transport layer</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc8731">RFC 8731</a></td>
+<td>February 2020</td>
+<td>Proposed Standard</td>
+<td>Curve25519 key exchange for SSH, the classical half of the hybrid</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc10042">RFC 10042</a></td>
+<td>August 2026</td>
+<td>Informational</td>
+<td>The published form of draft-ietf-sshm-mlkem-hybrid-kex: hybrid ML-KEM key exchange for SSH, including mlkem768x25519-sha256</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="/protocols/03-ssh.html">SSH chapter</a> was written from draft revision -10, the last draft before publication. I did not compare the RFC text line by line with that draft. Use the RFC for any field-level detail.</p>
+<h2 id="certificates-signatures-and-message-formats">Certificates, signatures and message formats</h2>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Date</th>
+<th>Status</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc9881">RFC 9881</a></td>
+<td>October 2025</td>
+<td>Proposed Standard</td>
+<td>ML-DSA algorithm identifiers for X.509 certificates and CRLs, with the signature, public key and private key formats</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc9882/">RFC 9882</a></td>
+<td>October 2025</td>
+<td>Proposed Standard</td>
+<td>ML-DSA in the Cryptographic Message Syntax (CMS)</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc9909">RFC 9909</a></td>
+<td>December 2025</td>
+<td>Proposed Standard</td>
+<td>SLH-DSA algorithm identifiers for X.509</td>
+</tr>
+<tr>
+<td><a href="https://datatracker.ietf.org/doc/rfc9935/">RFC 9935</a></td>
+<td>March 2026</td>
+<td>Proposed Standard</td>
+<td>ML-KEM algorithm identifiers for X.509: ML-KEM-512, 768 and 1024, key usage and private key formats</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc9936.html">RFC 9936</a></td>
+<td>March 2026</td>
+<td>Standards Track</td>
+<td>ML-KEM in CMS, using KEMRecipientInfo</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/subjects/ml-dsa/">RFC 9964</a></td>
+<td>May 2026</td>
+<td>Status not checked</td>
+<td>ML-DSA for JOSE and COSE (JSON and CBOR signing)</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/info/rfc10082/">RFC 10082</a></td>
+<td>November 2026</td>
+<td>Proposed Standard</td>
+<td>Composite ML-DSA (ML-DSA combined with RSA, ECDSA or EdDSA) in CMS</td>
+</tr>
+<tr>
+<td><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/">draft-ietf-tls-mldsa-06</a></td>
+<td>September 2026</td>
+<td>Draft in the RFC Editor queue, intended Informational</td>
+<td>ML-DSA authentication in TLS 1.3: mldsa44 (0x0904), mldsa65 (0x0905), mldsa87 (0x0906) in CertificateVerify, with an empty context string. The datatracker showed it held in the queue when I checked</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc8554">RFC 8554</a></td>
+<td>April 2019</td>
+<td>Informational</td>
+<td>LMS, a stateful hash-based signature</td>
+</tr>
+<tr>
+<td><a href="https://www.rfc-editor.org/rfc/rfc8391">RFC 8391</a></td>
+<td>May 2018</td>
+<td>Informational</td>
+<td>XMSS, a stateful hash-based signature</td>
+</tr>
+</tbody>
+</table>
+<p>There is also a composite ML-DSA document for X.509 in the same IETF working group (LAMPS). I could not confirm its RFC number from a primary source, so confirm it on the datatracker before citing it.</p>
+<p>Not yet covered here because their status was not confirmed: HQC key exchange in TLS (an individual draft, <a href="https://datatracker.ietf.org/doc/draft-preussmattsson-tls-hqckem/">draft-preussmattsson-tls-hqckem</a>), post-quantum HPKE, and FN-DSA documents, which wait on FIPS 206.</p>
+<h2 id="how-the-picture-changed-in-2026">How the picture changed in 2026</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What the earlier study material said</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X25519MLKEM768 in TLS</td>
+<td>IETF draft (draft-ietf-tls-ecdhe-mlkem, revision -05, May 2026)</td>
+<td><strong>RFC 10024</strong>, August 2026, Standards Track</td>
+</tr>
+<tr>
+<td>ML-KEM hybrid in SSH</td>
+<td>IETF draft -10</td>
+<td><strong>RFC 10042</strong>, August 2026, Informational</td>
+</tr>
+<tr>
+<td>ML-DSA in TLS</td>
+<td>Draft -05, July 2026</td>
+<td>Draft -06, September 2026, in the RFC Editor queue</td>
+</tr>
+</tbody>
+</table>
+<p>If a status you remember is more than a few months old, look it up again.</p>
+<h2 id="what-to-cite-in-a-requirement">What to cite in a requirement</h2>
+<table>
+<thead>
+<tr>
+<th>You are specifying</th>
+<th>Cite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The algorithm</td>
+<td>The FIPS: 203 for ML-KEM, 204 for ML-DSA, 205 for SLH-DSA</td>
+</tr>
+<tr>
+<td>TLS key exchange</td>
+<td>RFC 10024 for the group, RFC 9954 for the hybrid framework</td>
+</tr>
+<tr>
+<td>Certificates</td>
+<td>RFC 9881 (ML-DSA), RFC 9909 (SLH-DSA), RFC 9935 (ML-KEM)</td>
+</tr>
+<tr>
+<td>IPsec</td>
+<td>RFC 9370 plus RFC 8784 now; the ML-KEM draft only once it is an RFC</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>RFC 10042</td>
+</tr>
+<tr>
+<td>Vocabulary and migration reading</td>
+<td>RFC 9794 and RFC 9958 (informational)</td>
+</tr>
+</tbody>
+</table>
+<p>Do not cite a draft as if it were a standard. If you must depend on one, name the exact revision and note that it may change.</p>
+<h2 id="where-to-check-status-yourself">Where to check status yourself</h2>
+<ul>
+<li><strong>RFC Editor:</strong> <code>rfc-editor.org/info/rfcNNNN</code> shows the date, status and whether a newer RFC updates or obsoletes it.</li>
+<li><strong>IETF datatracker:</strong> <code>datatracker.ietf.org/doc/&lt;draft-name&gt;/</code> shows a draft's latest revision and whether it has become an RFC.</li>
+<li><strong>IANA registries:</strong> TLS Supported Groups and the IKEv2 Transform Type 4 registry hold the authoritative code points and the Recommended flag.</li>
+</ul>
+<h2 id="check-yourself">Check yourself</h2>
+<ol>
+<li>Which RFC defines the X25519MLKEM768 TLS group, and is it a standard?</li>
+<li>Is RFC 9954 a Standards Track document?</li>
+<li>What does "Recommended: N" in the IANA TLS groups registry mean?</li>
+<li>Which protocol here still has its ML-KEM profile only as a draft?</li>
+</ol>
+<p>Answers: (1) RFC 10024; yes, Standards Track. (2) No, it is Informational. (3) The IETF has made no statement either way; it is not a warning. (4) IKEv2.</p><div class="pnrow"><a class="pn" href="/protocols/04-keys-forward-secrecy-authentication.html"><small>Previous</small>Key derivation, forward secrecy, and authentication versus key establishment</a><a class="pn r" href="/protocols/"><small>Next</small>Back to the section index</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

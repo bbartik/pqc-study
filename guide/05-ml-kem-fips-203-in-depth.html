@@ -134,7 +134,7 @@
 </tr>
 </tbody>
 </table>
-<p>The TLS hybrid draft requires the server to run the encapsulation key check on the client's key share and abort with an illegal_parameter alert on failure. IKEv2 requires responders to do the same.</p>
+<p>RFC 10024 requires the server to run the encapsulation key check on the client's key share and abort with an illegal_parameter alert on failure. IKEv2 requires responders to do the same.</p>
 <p><strong>Where the 32-byte secret goes</strong></p>
 <p>Protocols do not use ss directly as an encryption key. TLS 1.3 feeds it into HKDF as the (EC)DHE input to the handshake secret. IKEv2 mixes it into SK_d, SK_a and SK_e. Use the KDF your protocol specifies and never truncate or reuse ss across contexts.</p>
 <p><strong>Which parameter set should you choose?</strong></p>
