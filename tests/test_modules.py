@@ -36,3 +36,15 @@ def test_module_pages_built():
     for m in MODS:
         assert (ROOT / "modules" / m.name / "index.html").exists(), m.name
     assert (ROOT / "modules" / "index.html").exists()
+
+
+def test_standards_page():
+    import re, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    md = (root / "docs/standards.md").read_text()
+    for name in ["FIPS 203", "FIPS 204", "FIPS 205", "FIPS 206", "FIPS 207",
+                 "SP 800-208", "SP 800-227", "IR 8547", "CNSA 2.0", "TS 103 744"]:
+        assert name in md, name
+    for url in re.findall(r"\]\((https?://[^)\s]+)\)", md):
+        assert url.startswith("https://"), url
+    assert (root / "standards/index.html").exists()
