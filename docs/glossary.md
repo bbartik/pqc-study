@@ -8,7 +8,7 @@
 - **Centered representative**: The version of a number mod q that lies in -q/2 < x <= q/2. It shows how big a value really is: 29 mod 32 is -3 in centered form.
 - **Certificate**: A signed statement binding a public key to an identity (X.509). The signature is what PQC signature algorithms replace.
 - **Closest vector problem (CVP)**: Given a point near a lattice, find the lattice point nearest to it. LWE with small error is a bounded-distance version of it.
-- **CNSA 2.0**: The NSA's suite for national security systems. It requires ML-KEM-1024 and ML-DSA-87. Hybrids are not required.
+- **CNSA 2.0**: The NSA's suite for national security systems. It requires ML-KEM-1024 and ML-DSA-87. Hybrids are not required. See [Standards](/standards/).
 - **Column vector / row vector**: A list of numbers written vertically or horizontally. The LWE tutorial uses rows (b = sA + e). FIPS 203 uses columns (t = As + e). The choice is a convention and does not affect security.
 - **Composite**: A hybrid packaged as one algorithm with one key and one signature, rather than two separate ones side by side.
 - **Compress / Decompress**: ML-KEM drops low-order bits of ciphertext coefficients: Compress_d(x) = round(2^d x / q) mod 2^d and Decompress_d(y) = round(q y / 2^d). It shortens the ciphertext at the cost of a small rounding error.
@@ -27,7 +27,7 @@
 - **Encapsulation (Encaps)**: The KEM step run by the sender. It takes the receiver's public key ek and produces a shared secret plus a ciphertext to send back.
 - **Extended Euclidean algorithm**: Computes gcd(a, b) together with x and y such that ax + by = gcd. It gives modular inverses.
 - **Fiat-Shamir with aborts**: The ML-DSA signing pattern: commit to a random mask, hash the commitment and message into a challenge, answer with mask plus challenge times secret, and retry whenever the answer would leak the secret.
-- **FIPS 203 / 204 / 205**: The final NIST standards for ML-KEM, ML-DSA and SLH-DSA. FN-DSA (FIPS 206) and HQC (FIPS 207) are still pending.
+- **FIPS 203 / 204 / 205**: The final NIST standards for ML-KEM, ML-DSA and SLH-DSA. FN-DSA (FIPS 206) and HQC (FIPS 207) are still pending. See [Standards](/standards/).
 - **FN-DSA**: The standardized form of Falcon, a compact lattice signature. Draft status as of this guide's date.
 - **FO transform**: Fujisaki-Okamoto transform. Turns a KEM that is only safe against passive attackers into one safe against chosen-ciphertext attackers.
 - **FORS**: Forest of Random Subsets. The few-time signature at the bottom of SLH-DSA: k small Merkle trees, with the message hash choosing one leaf in each. Reusing a key degrades security gradually instead of breaking it at once.
@@ -59,8 +59,8 @@
 - **LWE, MLWE**: Learning With Errors and Module-LWE. The hard problems behind ML-KEM and ML-DSA.
 - **Matrix transpose**: Flip a matrix across its diagonal so rows become columns. (sA)^T = A^T s^T.
 - **Merkle tree**: A binary tree of hashes. Many one-time public keys sit at the leaves and the root acts as one public key. A signature carries the sibling hashes on the path from its leaf to the root.
-- **ML-DSA**: Module-Lattice Digital Signature Algorithm (FIPS 204, formerly Dilithium). The general-purpose PQ signature.
-- **ML-KEM**: Module-Lattice Key Encapsulation Mechanism (FIPS 203, formerly Kyber). The primary PQ key establishment algorithm. Sizes: ML-KEM-512, 768 and 1024.
+- **ML-DSA**: Module-Lattice Digital Signature Algorithm (FIPS 204, formerly Dilithium). The general-purpose PQ signature. Listed on the [Standards](/standards/) page.
+- **ML-KEM**: Module-Lattice Key Encapsulation Mechanism (FIPS 203, formerly Kyber). The primary PQ key establishment algorithm. Sizes: ML-KEM-512, 768 and 1024. Listed on the [Standards](/standards/) page.
 - **Modular arithmetic / modulus**: Arithmetic where numbers wrap around at q, like a clock. Every result is reduced to 0 through q - 1.
 - **Module-LWE**: LWE where entries are polynomials arranged in a k x k matrix. ML-KEM and ML-DSA use it. The module rank k sets the security level while the ring stays the same.
 - **Module-SIS**: The Short Integer Solution problem over a matrix of polynomials in R_q. ML-DSA relies on it to stop forged signatures.
@@ -92,7 +92,7 @@
 - **Shor's algorithm**: A quantum algorithm that factors integers and solves discrete logarithms efficiently. It recovers private keys from public keys and breaks RSA, DH and elliptic curves.
 - **Side channel**: Information leaked by how a computation runs (time, memory access, power, electromagnetic emission) rather than by its output.
 - **SIS (Short Integer Solution)**: Given a matrix A, find a short nonzero vector z with A z = 0 mod q. No secret and no noise. A collision in the hash x -> A x mod q is such a vector.
-- **SLH-DSA**: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security.
+- **SLH-DSA**: Stateless Hash-Based Digital Signature Algorithm (FIPS 205, formerly SPHINCS+). Large signatures but very conservative security. Listed on the [Standards](/standards/) page.
 - **Standards Track / Informational**: Two kinds of RFC. Standards Track documents (Proposed Standard, Internet Standard) specify protocols for interoperability. Informational RFCs, such as RFC 9954 and RFC 10042, are published for information and are not standards.
 - **Symmetric cryptography**: One shared key encrypts and decrypts. Fast and quantum-resistant at 256 bits. The challenge is getting the key to both sides.
 - **TLS 1.3**: The current TLS version. Hybrid PQ key exchange is a new named group inside it. It removed CBC, RSA key exchange and static DH.
