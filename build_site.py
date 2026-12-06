@@ -243,7 +243,7 @@ body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Referenc
 (ROOT / "glossary").mkdir(exist_ok=True)
 gl = render((ROOT / "docs/glossary.md").read_text())
 body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Reference</p><h1>Glossary</h1>
-<p>Plain-language definitions for the terms used across the guide and quiz. Start with <b>KEM</b>, <b>Shor</b> and <b>hybrid</b>.</p>
+<p>Plain-language definitions for the terms used across the guide and quiz. Start with <b>KEM</b>, <b>Shor</b> and <b>hybrid</b>. For documents such as FIPS 203 or NIST IR 8547, see <a href="/standards/">Standards</a>.</p>
 <input id="gq" type="search" placeholder="Filter terms" aria-label="Filter glossary terms" class="gq"><div id="gl">{gl}</div>
 <script>var q=document.getElementById("gq");q.addEventListener("input",function(){{var v=q.value.toLowerCase();document.querySelectorAll("#gl li").forEach(function(li){{li.hidden=v&&li.textContent.toLowerCase().indexOf(v)<0}})}});</script>
 </main></div>'''
