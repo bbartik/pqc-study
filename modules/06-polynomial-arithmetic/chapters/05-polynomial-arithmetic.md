@@ -2,6 +2,8 @@
 
 *Related lab: [Lab 9, polynomial arithmetic](/labs/lab09-polynomial-arithmetic.html).*
 
+*Wondering why we are using polynomials at all? [Why rings?](/math/01-why-rings-from-a-matrix-to-a-polynomial.html) explains the motivation.*
+
 ## Polynomials as lists of coefficients
 
 A polynomial is a sum of powers of x with coefficients. For example

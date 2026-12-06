@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why rings? From a big matrix to one polynomial | PQC Study</title>
+<meta name="description" content="Post-quantum cryptography study guide, quiz and labs for network engineers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="top"><div class="wrap bar"><a class="brand" href="/">PQC Study</a><nav><a href="/">Home</a><a href="/paths/">Paths</a><a href="/modules/">Curriculum</a><a href="/math/" aria-current=page>Math</a><a href="/lwe/">LWE</a><a href="/kem/">ML-KEM</a><a href="/sigs/">Signatures</a><a href="/protocols/">Protocols</a><a href="/guide/">Guide</a><a href="/quiz/">Quiz</a><a href="/glossary/">Glossary</a><a href="/labs/">Labs</a></nav></div></header>
+<div class="wrap layout"><aside class="side"><a class="side-h" href="/math/">Mathematical foundations</a><ol><li><a href="/math/01-modular-arithmetic.html"><span>1</span>Modular arithmetic</a></li><li><a href="/math/02-vectors-and-matrices.html"><span>2</span>Vectors, matrices and dot products</a></li><li><a href="/math/03-transpose-and-orientation.html"><span>3</span>Matrix transpose and why orientation is only a convention</a></li><li><a href="/math/04-linear-systems.html"><span>4</span>Linear systems and Gaussian elimination</a></li><li><a href="/math/01-why-rings-from-a-matrix-to-a-polynomial.html" aria-current=page><span>1</span>Why rings? From a big matrix to one polynomial</a></li><li><a href="/math/05-polynomial-arithmetic.html"><span>5</span>Polynomial arithmetic</a></li><li><a href="/math/06-polynomial-rings.html"><span>6</span>Polynomial rings and modular polynomial reduction</a></li><li><a href="/math/07-lattices.html"><span>7</span>Introduction to lattices</a></li></ol></aside><main class="prose"><p class="kicker">Mathematical foundations · 1 of 8</p><h1 id="why-rings-from-a-big-matrix-to-one-polynomial">Why rings? From a big matrix to one polynomial</h1>
+<p><strong>Why this chapter.</strong> The next chapters talk about polynomials, a "ring" and the strange rule x^n = −1 as if they were obviously needed. They are not obvious. This chapter explains the problem they solve, using only what Learning With Errors (LWE) already gave you. Read it before the polynomial chapters.</p>
+<h2 id="quick-recap-of-what-lwe-needs">Quick recap of what LWE needs</h2>
+<p>Plain LWE hides a secret vector s behind a public matrix A:</p>
+<p>b = A·s + e (all arithmetic mod q, e is a small error)</p>
+<p>A is a grid of random numbers. Each row of A, together with the matching entry of b, is one noisy equation about s. To make the problem hard you need many equations and a long secret. Both A and every multiplication A·s grow with the square of that length.</p>
+<h2 id="the-problem-the-matrix-is-huge-and-slow">The problem: the matrix is huge and slow</h2>
+<p>Count the numbers. If the secret has n entries and you publish n equations, A has n × n entries, and computing A·s takes n × n multiplications.</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>Numbers in A</th>
+<th>Multiplications for A·s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 (tutorial size)</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td>256</td>
+<td>65,536</td>
+<td>65,536</td>
+</tr>
+<tr>
+<td>768</td>
+<td>589,824</td>
+<td>589,824</td>
+</tr>
+</tbody>
+</table>
+<p>At tutorial size this is nothing. At sizes where the problem is actually hard, you are storing or regenerating hundreds of thousands of random numbers and doing that many multiplications, many times per handshake. (Real plain-LWE designs reduce the storage by expanding A from a short seed, but the multiplication cost remains, and the other parts of the key stay large. FrodoKEM, a plain-LWE KEM, has public keys of about 9.6 KB against 800 bytes for the smallest ML-KEM.)</p>
+<p>So the question is: <strong>can we get many equations out of far fewer random numbers, and multiply faster?</strong></p>
+<h2 id="the-idea-rows-that-are-not-independent">The idea: rows that are not independent</h2>
+<p>In a random A, every row is new. Suppose instead each row is the previous row shifted one place to the right, with the last entry wrapping around to the front. Then you only need to store the first row. With n = 4 and first row [1, 2, 0, 3]:</p>
+<pre><code>| 1  2  0  3 |
+| 3  1  2  0 |
+| 0  3  1  2 |
+| 2  0  3  1 |
+</code></pre>
+<p>Four numbers describe the whole 4 × 4 matrix. For n = 256, 256 numbers describe 65,536 entries. That is the entire saving, and it is the central trade of this course: <strong>we give the matrix a pattern</strong>. The price is that the equations are no longer fully independent, which is a stronger assumption about hardness (Module 7 discusses it).</p>
+<h2 id="where-does-a-shifting-pattern-come-from">Where does a shifting pattern come from?</h2>
+<p>Is there a familiar operation whose matrix has this shifting shape? Yes: <strong>multiplying two polynomials</strong>.</p>
+<p>Store a polynomial as its list of coefficients, lowest power first: 1 + 2x + 3x³ is [1, 2, 0, 3]. Multiply it by x and every term moves up one power: x·(1 + 2x + 3x³) = x + 2x² + 3x⁴, which is [0, 1, 2, 0, 3]. The list shifted right by one place. Multiplying by x² shifts by two, and so on. Multiplying by a general polynomial b is a sum of such shifted copies, so <strong>polynomial multiplication is a matrix whose columns are shifted copies of one list.</strong> That is the pattern above, which is why polynomials are the natural thing to use.</p>
+<p>There is one loose end: the shift makes the list one longer each time (the 3x⁴ above has nowhere to go in a list of four). We need a rule that wraps the extra term back into the first n places. That rule is what the word <strong>ring</strong> adds.</p>
+<h2 id="what-is-a-ring">What is a ring?</h2>
+<p>A <strong>ring</strong> is a set of things where you can add, subtract and multiply, and the answer is always back in the set. The integers mod 12 are one (the clock: 9 + 5 is 2). Whole numbers mod q, which you have used all along, are another. Now we want a ring of polynomials: polynomials with n coefficients, where multiplying two of them always gives another with n coefficients.</p>
+<p>To achieve that we pick a rule for what to do with x^n. If we declare x^n = 1, the extra term wraps back with the same sign, and the matrix above (called <em>circulant</em>) appears. If we declare x^n = −1, the extra term wraps back with the opposite sign, and we get the <em>negacyclic</em> matrix that ML-KEM uses. The next chapters explain the choice (short version: x^n + 1 behaves better algebraically and allows a fast algorithm, the NTT). Everything is still mod q.</p>
+<h2 id="the-second-payoff-speed">The second payoff: speed</h2>
+<p>A ring element multiplication is a polynomial multiplication, and polynomials can be multiplied much faster than a general matrix times a vector. The schoolbook method costs n² multiplications, same as the matrix. A technique called the Number Theoretic Transform (Module 9) brings it down to about (n/2)·log₂ n per transform; for n = 256, <a href="/labs/lab30-ntt-from-scratch.html">lab 30</a> counts 4,352 multiplications for a whole product against 65,536 for schoolbook, about 15 times fewer.</p>
+<h2 id="the-middle-ground-modules">The middle ground: modules</h2>
+<p>Ring-LWE puts all the structure in one polynomial. ML-KEM takes a compromise called <strong>Module-LWE</strong>: a small k × k matrix whose entries are polynomials. For ML-KEM-768, k = 3, so the matrix has 3 × 3 = 9 polynomials of 256 numbers each, 2,304 numbers, compared with 589,824 for an unstructured matrix of the same overall size (768 × 768). You keep much of the saving and spread the structure across several independent polynomials instead of one.</p>
+<h2 id="summary">Summary</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Plain LWE</th>
+<th>Ring-LWE</th>
+<th>Module-LWE (ML-KEM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entries of A</td>
+<td>independent integers</td>
+<td>one polynomial</td>
+<td>k × k polynomials</td>
+</tr>
+<tr>
+<td>Numbers to describe A (overall size about 768)</td>
+<td>589,824</td>
+<td>about 768 (one polynomial)</td>
+<td>2,304 for k = 3</td>
+</tr>
+<tr>
+<td>Multiplication</td>
+<td>n²</td>
+<td>n log n with the NTT</td>
+<td>n log n per entry</td>
+</tr>
+<tr>
+<td>Assumption</td>
+<td>weakest</td>
+<td>strongest (ideal lattices)</td>
+<td>in between</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ol>
+<li><a href="/math/05-polynomial-arithmetic.html">Polynomial arithmetic</a>: polynomials as lists, adding and multiplying.</li>
+<li><a href="/math/06-polynomial-rings.html">Polynomial rings</a>: the wrap rule x^n = −1 and a worked example.</li>
+<li><a href="/kem/01-standard-ring-module-lwe.html">Standard LWE, Ring-LWE and Module-LWE</a>: how the matrix is built from a polynomial, step by step.</li>
+<li><a href="/modules/07-ring-lwe/ch-02-a-ring-lwe-scheme.html">Ring-LWE scheme</a> and <a href="/labs/lab29-ring-lwe-toy.html">lab 29</a>: a working toy.</li>
+</ol>
+<h2 id="educational-not-standardized">Educational, not standardized</h2>
+<p>The tables are for scale and intuition; actual key sizes and costs depend on the exact parameters and implementation.</p><div class="pnrow"><a class="pn" href="/math/04-linear-systems.html"><small>Previous</small>Linear systems and Gaussian elimination</a><a class="pn r" href="/math/05-polynomial-arithmetic.html"><small>Next</small>Polynomial arithmetic</a></div></main></div>
+<footer><div class="wrap">Facts current to 4 December 2026. Confirm standards status against primary sources. <a href="https://github.com/bbartik/pqc-study">Source on GitHub</a></div></footer>
+</body></html>

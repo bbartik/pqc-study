@@ -36,7 +36,7 @@ BOOKS = [  # key, docs dir, title, lede
 
 BOOK_FILES = {  # topic book -> chapter files (stems) living under modules/*/chapters/
     "math": ["01-modular-arithmetic", "02-vectors-and-matrices", "03-transpose-and-orientation", "04-linear-systems",
-             "05-polynomial-arithmetic", "06-polynomial-rings", "07-lattices"],
+             "01-why-rings-from-a-matrix-to-a-polynomial", "05-polynomial-arithmetic", "06-polynomial-rings", "07-lattices"],
     "lwe": ["01-setup-and-notation", "02-key-generation", "03-encryption", "04-decryption", "05-noise-and-failure"],
     "kem": ["01-standard-ring-module-lwe", "02-polynomial-multiplication", "03-ntt", "04-parameters-noise-compression",
             "05-hashing-fo-implicit-rejection", "06-notation-map"],

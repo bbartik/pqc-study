@@ -20,9 +20,10 @@ ML-KEM and ML-DSA do not compute with integer vectors but with polynomials modul
 
 ## Reading order
 
-1. [Polynomial multiplication and the ring x^256 + 1](/kem/02-polynomial-multiplication.html)
-2. [Polynomial arithmetic](/math/05-polynomial-arithmetic.html)
-3. [Polynomial rings and modular polynomial reduction](/math/06-polynomial-rings.html)
+1. [Why rings? From a big matrix to one polynomial](/math/01-why-rings-from-a-matrix-to-a-polynomial.html)
+2. [Polynomial multiplication and the ring x^256 + 1](/kem/02-polynomial-multiplication.html)
+3. [Polynomial arithmetic](/math/05-polynomial-arithmetic.html)
+4. [Polynomial rings and modular polynomial reduction](/math/06-polynomial-rings.html)
 
 Then read [Theory](theory.html) for the summary, work through [Worked examples](worked-examples.html), do the [Exercises](exercises.html), and check [References](references.html).
 
