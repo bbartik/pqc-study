@@ -107,6 +107,29 @@ In Diffie-Hellman both sides generate a keypair and each combines its private ke
 | Server derives secret | ECDH(server private, client public) | Output of Encaps(ek) |
 | Shared secret size | 32 bytes | 32 bytes |
 
+The same two exchanges as message flows. Both end with the same 32-byte secret on each side, but the KEM roles are not symmetric: the server never has a key pair of its own.
+
+**ECDH (X25519)**
+
+```seq
+participants: Client | Server
+Client, Server: Both sides generate a key pair
+Client -> Server: Client public key (32 B)
+Server -> Client: Server public key (32 B)
+Client, Server: Each side runs the ECDH calculation and gets the same 32-byte secret
+```
+
+**ML-KEM-768**
+
+```seq
+participants: Client | Server
+Client: KeyGen gives ek and dk. Keep dk secret.
+Client -> Server: Encapsulation key ek (1,184 B)
+Server: Encaps(ek) produces the 32-byte secret K and the ciphertext ct
+Server -> Client: Ciphertext ct (1,088 B)
+Client: Decaps(dk, ct) recovers the same 32-byte secret K
+```
+
 Three consequences follow from the KEM shape:
 
 - **Forward secrecy still needs ephemeral keys.** The client must generate a fresh ek per handshake. Reusing an ek reintroduces the static-key problem you already know from static RSA and static DH.
