@@ -18,6 +18,7 @@
 <h2 id="standard-lwe-entries-are-integers">Standard LWE: entries are integers</h2>
 <p>In the tutorial, A was a 2 × 3 grid of integers. A real plain-LWE scheme needs hundreds of rows and columns to be hard, so A has tens of thousands of integers. Public keys are large. FrodoKEM, a plain-LWE KEM that is not a NIST standard, has public keys of about 9.6 KB for its smallest parameter set, compared with 800 bytes for the smallest ML-KEM.</p>
 <h2 id="ring-lwe-entries-are-polynomials">Ring-LWE: entries are polynomials</h2>
+<p><em>New to rings? Read <a href="/math/01-why-rings-from-a-matrix-to-a-polynomial.html">Why rings? From a big matrix to one polynomial</a> first; it explains the problem this section solves.</em></p>
 <p>Replace each integer by a polynomial in the ring R_q = Z_q[x]/(x^n + 1) (<a href="/math/06-polynomial-rings.html">polynomial rings</a>). One polynomial of n coefficients now describes a whole n × n block, because multiplying by a polynomial is multiplying by a structured matrix.</p>
 <h3 id="worked-example-a-polynomial-is-a-matrix">Worked example: a polynomial is a matrix</h3>
 <p>The claim is that multiplying by a fixed polynomial a is the same as multiplying a vector by some matrix. Here is how to build that matrix from nothing, with n = 4 and q = 17.</p>

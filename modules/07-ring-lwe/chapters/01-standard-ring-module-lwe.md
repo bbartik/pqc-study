@@ -16,6 +16,8 @@ In the tutorial, A was a 2 × 3 grid of integers. A real plain-LWE scheme needs 
 
 ## Ring-LWE: entries are polynomials
 
+*New to rings? Read [Why rings? From a big matrix to one polynomial](/math/01-why-rings-from-a-matrix-to-a-polynomial.html) first; it explains the problem this section solves.*
+
 Replace each integer by a polynomial in the ring R_q = Z_q[x]/(x^n + 1) ([polynomial rings](/math/06-polynomial-rings.html)). One polynomial of n coefficients now describes a whole n × n block, because multiplying by a polynomial is multiplying by a structured matrix.
 
 ### Worked example: a polynomial is a matrix
