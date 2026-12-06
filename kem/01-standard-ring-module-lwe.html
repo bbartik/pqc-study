@@ -20,21 +20,66 @@
 <h2 id="ring-lwe-entries-are-polynomials">Ring-LWE: entries are polynomials</h2>
 <p>Replace each integer by a polynomial in the ring R_q = Z_q[x]/(x^n + 1) (<a href="/math/06-polynomial-rings.html">polynomial rings</a>). One polynomial of n coefficients now describes a whole n × n block, because multiplying by a polynomial is multiplying by a structured matrix.</p>
 <h3 id="worked-example-a-polynomial-is-a-matrix">Worked example: a polynomial is a matrix</h3>
-<p>Take n = 4, q = 17 and a = 1 + 2x + 3x³, stored as [1, 2, 0, 3]. Multiplying a by b = [b0, b1, b2, b3] in the ring is the matrix–vector product</p>
-<pre><code>| a0 -a3 -a2 -a1 |   | b0 |        |  1 -3  0 -2 |
-| a1  a0 -a3 -a2 | · | b1 |   =    |  2  1 -3  0 |  · b
-| a2  a1  a0 -a3 |   | b2 |        |  0  2  1 -3 |
-| a3  a2  a1  a0 |   | b3 |        |  3  0  2  1 |
+<p>The claim is that multiplying by a fixed polynomial a is the same as multiplying a vector by some matrix. Here is how to build that matrix from nothing, with n = 4 and q = 17.</p>
+<p><strong>Step 0: write polynomials as lists.</strong> A polynomial is stored as its coefficients, lowest power first. Take a = 1 + 2x + 3x³. It has no x² term, so a = [1, 2, 0, 3]. Another polynomial b = b0 + b1·x + b2·x² + b3·x³ is stored as [b0, b1, b2, b3]. We want a·b, computed in the ring, where x⁴ = −1.</p>
+<p><strong>Step 1: split b into its pieces.</strong> Multiplication distributes over addition, so</p>
+<p>a·b = b0·(a) + b1·(x·a) + b2·(x²·a) + b3·(x³·a).</p>
+<p>The unknowns b0 to b3 are just numbers multiplying four fixed polynomials: a, x·a, x²·a and x³·a. That is exactly what a matrix–vector product is: b0 times the first column, plus b1 times the second column, and so on. So <strong>column j of the matrix is the coefficient list of xʲ·a</strong>. We only need to compute those four lists.</p>
+<p><strong>Step 2: compute x·a.</strong> Multiplying by x moves every term up one power:</p>
+<p>x·a = x + 2x² + 0·x³ + 3x⁴.</p>
+<p>The last term has x⁴, which the ring replaces with −1, so 3x⁴ = −3. That term lands back at the front, with its sign flipped:</p>
+<p>x·a = −3 + x + 2x² + 0·x³ → [−3, 1, 2, 0].</p>
+<p>Rule for one multiplication by x: shift every coefficient one place to the right, and the coefficient that falls off the end comes back at the front <strong>negated</strong>.</p>
+<p><strong>Step 3: repeat.</strong> Apply the same rule to the previous result each time.</p>
+<table>
+<thead>
+<tr>
+<th>Polynomial</th>
+<th>Coefficients</th>
+<th>How it was obtained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>[ 1, 2, 0, 3]</td>
+<td>given</td>
+</tr>
+<tr>
+<td>x·a</td>
+<td>[−3, 1, 2, 0]</td>
+<td>shift a; the 3 falls off and returns as −3</td>
+</tr>
+<tr>
+<td>x²·a</td>
+<td>[ 0, −3, 1, 2]</td>
+<td>shift x·a; the 0 falls off and returns as −0 = 0</td>
+</tr>
+<tr>
+<td>x³·a</td>
+<td>[−2, 0, −3, 1]</td>
+<td>shift x²·a; the 2 falls off and returns as −2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 4: use them as columns.</strong> Putting the four lists side by side as columns gives the matrix:</p>
+<pre><code>        a   x·a  x²·a  x³·a
+     |  1   -3    0    -2  |   | b0 |
+M =  |  2    1   -3     0  | · | b1 |
+     |  0    2    1    -3  |   | b2 |
+     |  3    0    2     1  |   | b3 |
 </code></pre>
-<p>Every row is the row above, shifted right, with the entry that wraps around negated. That sign flip is the rule x⁴ = −1.</p>
-<p>Try b = [4, 0, 1, 0] (that is 4 + x²):</p>
-<ul>
-<li>row 1: 1·4 + (−3)·0 + 0·1 + (−2)·0 = <strong>4</strong></li>
-<li>row 2: 2·4 + 1·0 + (−3)·1 + 0·0 = 8 − 3 = <strong>5</strong></li>
-<li>row 3: 0·4 + 2·0 + 1·1 + (−3)·0 = <strong>1</strong></li>
-<li>row 4: 3·4 + 0·0 + 2·1 + 1·0 = <strong>14</strong></li>
-</ul>
-<p>The result [4, 5, 1, 14] is the same product computed in the <a href="/math/06-polynomial-rings.html">polynomial rings chapter</a> and in <a href="/labs/lab09-polynomial-arithmetic.html">lab 9</a>.</p>
+<p>In general, with a = [a0, a1, a2, a3], the same procedure gives</p>
+<pre><code>| a0  -a3  -a2  -a1 |
+| a1   a0  -a3  -a2 |
+| a2   a1   a0  -a3 |
+| a3   a2   a1   a0 |
+</code></pre>
+<p>Each column is the previous column moved down one place, with the entry that falls off the bottom returning at the top with a minus sign. Because of that, the whole matrix is determined by the first column, which is a itself: n numbers describe n × n entries.</p>
+<p><strong>Step 5: check it.</strong> Take b = 4 + x², that is [4, 0, 1, 0]. Using the matrix, the result is 4 times column 0 plus 1 times column 2:</p>
+<p>4·[1, 2, 0, 3] + 1·[0, −3, 1, 2] = [4, 8 − 3, 1, 12 + 2] = <strong>[4, 5, 1, 14]</strong>.</p>
+<p>Now multiply the polynomials directly: (1 + 2x + 3x³)(4 + x²) = 4 + 8x + x² + 14x³ + 3x⁵. Since x⁵ = x·x⁴ = −x, the last term is −3x, giving 4 + 5x + x² + 14x³ = [4, 5, 1, 14]. The two methods agree.</p>
+<p>All arithmetic here is mod 17. A negative entry such as −3 is stored as 17 − 3 = 14, and results are reduced into 0 to 16; these small numbers happen not to need reducing. The same product is computed by direct polynomial multiplication in the <a href="/math/06-polynomial-rings.html">polynomial rings chapter</a> and in <a href="/labs/lab09-polynomial-arithmetic.html">lab 9</a>, and <a href="/labs/lab29-ring-lwe-toy.html">lab 29</a> builds this matrix in code.</p>
 <p>So a ring element stores n numbers but acts like an n × n matrix. A public key shrinks by roughly a factor of n.</p>
 <p>The trade-off is structure. The matrix is no longer arbitrary, so the problem is a different assumption from plain LWE. Today no attack is known that exploits the structure for the parameters used in ML-KEM, but the structure is the reason cryptographers prefer to keep the amount of it small.</p>
 <h2 id="module-lwe-a-matrix-of-polynomials">Module-LWE: a matrix of polynomials</h2>
