@@ -64,6 +64,19 @@ NIST considers approved symmetric algorithms significantly less vulnerable and d
 
 An adversary can record encrypted traffic today and decrypt it once a CRQC exists. This makes key exchange urgent today, because the recorded session keys are protected only by the key exchange. Authentication is different: forging a live handshake needs a CRQC at the moment of the attack. The exceptions are long-lived signatures, such as firmware roots of trust, code signing and archived documents, where a forged signature could be accepted years later.
 
+The timeline below shows why the key exchange is the urgent part.
+
+```seq
+participants: Sender | Attacker | Receiver
+---- Today: classical key exchange (ECDH, RSA)
+Sender -> Receiver: Handshake and encrypted data
+Attacker: Records everything on the wire, including the key exchange. Cannot read it yet.
+---- Years later: a CRQC exists
+Attacker: Runs Shor's algorithm on the recorded key exchange, recovers the session key, decrypts the old traffic
+---- With a KEM key exchange (ML-KEM, hybrid)
+Attacker: The recording is the same, but there is no discrete-log or factoring problem for Shor to solve. The old traffic stays unreadable.
+```
+
 **Mosca's inequality**
 
 Let X be how long the data must stay confidential, Y the time your migration will take, and Z the time until a CRQC exists. You have a problem whenever:
@@ -212,6 +225,22 @@ ML-KEM is the standardized form of CRYSTALS-Kyber and the only post-quantum key 
 2. **Encaps(ek)** returns a 32-byte shared secret ss and a ciphertext ct.
 3. **Decaps(dk, ct)** returns the same 32-byte ss.
 
+**What happens inside Encaps and Decaps**
+
+ML-KEM wraps a simple public-key encryption scheme (K-PKE) in the Fujisaki-Okamoto transform. The wrapping is what makes tampering detectable.
+
+```seq
+participants: Sender | Receiver
+Receiver: KeyGen: draw d and z. ek = public key of the inner scheme, dk holds the inner private key, ek, a hash of ek, and z.
+Receiver -> Sender: ek
+Sender: Draw random m. Hash m with the hash of ek to get the shared secret K and the coins r.
+Sender: Encrypt m under ek using coins r. This is the ciphertext ct.
+Sender -> Receiver: ct
+Receiver: Decrypt ct with the inner private key to get m'. Recompute K' and r' from m'.
+Receiver: Re-encrypt m' under ek with r' to get ct'. Compare ct' with ct.
+---- ct' equals ct: output K'.  ct' differs: output a pseudorandom value from z and ct (implicit rejection)
+```
+
 **Algorithm parameters**
 
 All three sets use n = 256 and q = 3,329. The ring is R_q = Z_q[x]/(x^256 + 1), so every polynomial has degree at most 255. The sets differ in more than the module rank k.
@@ -268,6 +297,18 @@ Protocols do not use ss directly as an encryption key. TLS 1.3 feeds it into HKD
 
 ML-DSA, formerly CRYSTALS-Dilithium, is NIST's primary general-purpose signature. It is fast and has no state to manage, and its cost is size: signatures and public keys are 40 to 70 times larger than ECDSA P-256.
 
+**How signing and verifying fit together**
+
+```seq
+participants: Signer | Verifier
+Signer: Hold the secret key. Hash the message with the public key into mu.
+Signer: Loop: draw a random masking vector y, compute w = Ay, derive a challenge c from mu and the high bits of w, compute z = y + c times the secret.
+Signer: Rejection check: if z or the low bits could leak the secret, throw this attempt away and draw a new y.
+Signer -> Verifier: Message and signature (c-tilde, z, hint h)
+Verifier: Check that z is small enough. Recompute w from A, z, c and the public key, use the hint h to fix the rounding.
+Verifier: Re-derive the challenge from mu and the recomputed w. Accept only if it equals c-tilde.
+```
+
 **Parameter sets and sizes (bytes)**
 
 | Set | NIST category | Public key | Private key | Signature |
@@ -307,6 +348,17 @@ An OpenSSL list post in March 2026 reported that engineers at large web operator
 ## 7. Hash-based signatures: SLH-DSA, LMS and XMSS
 
 Hash-based signatures rest only on the security of a hash function, which makes them the most conservative option available. They pay for it in signature size, signing speed or state management, so they fit niches: root keys, firmware and code signing, and as a hedge against a lattice break.
+
+**How an SLH-DSA signature is checked**
+
+```seq
+participants: Signer | Verifier
+Signer: Public key is the root of a tree of trees. Pick a leaf from the message hash, sign the message digest with a one-time hash-chain key (WOTS+) at that leaf.
+Signer -> Verifier: Message, the leaf choice, the one-time signature, and the sibling hashes up each tree (the authentication path)
+Verifier: Rebuild the one-time public key from the signature by finishing each hash chain.
+Verifier: Hash upward with the sibling hashes, layer by layer, to a candidate root.
+Verifier: Accept if the candidate root equals the public key.
+```
 
 **Two families**
 

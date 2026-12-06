@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 .seqwrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px}
 svg.seq{min-width:640px;width:100%;height:auto;color:var(--ink)}
 .s-box{fill:var(--soft);stroke:var(--accent)}.s-life{stroke:var(--line);stroke-dasharray:4 4}
-.s-note{fill:var(--code);stroke:var(--line)}.s-div{stroke:var(--accent);stroke-dasharray:2 4}.s-lab{fill:var(--accent);font-size:12px}
+.s-note{fill:var(--code);stroke:var(--line)}.s-div{stroke:var(--accent);stroke-dasharray:2 4}.s-lab{fill:var(--accent);font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:8px;stroke-linejoin:round}
 svg.seq text{fill:var(--ink)}
 .pg{padding-bottom:48px}.pg h1{margin:.2em 0 .5em}.pg .card{display:block;margin:14px 0;cursor:auto}.pg .card:hover{border-color:var(--line)}.pg .card h2{font-size:18px}
 .ingrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.ingrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
