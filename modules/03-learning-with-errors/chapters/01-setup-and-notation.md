@@ -27,6 +27,18 @@ A public-key encryption scheme for one bit. Alice makes a key pair. Bob encrypts
 | Encryption | Bob | u = Ar mod q;  v = (b·r + m·q/2) mod q |
 | Decryption | Alice | d = (v − s·u) mod q, then round d to the nearer of 0 and q/2 |
 
+The same scheme as messages between the two parties:
+
+```seq
+participants: Alice | Bob
+Alice: Pick secret s and small error e. Compute b = sA + e mod q.
+Alice -> Bob: A and b (public key)
+Bob: Pick a random r. Compute u = Ar mod q and v = b·r + m·q/2 mod q, where m is the bit.
+Bob -> Alice: u and v (ciphertext)
+Alice: Compute d = v - s·u mod q. This is m·q/2 plus a small leftover error.
+Alice: Round d to the nearer of 0 and q/2 to read m.
+```
+
 ## Who generates, knows, sends and keeps what
 
 | | Alice | Bob | Eavesdropper |
