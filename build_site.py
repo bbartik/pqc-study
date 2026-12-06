@@ -8,7 +8,7 @@ Sources
   modules/NN-name/{README,theory,worked-examples,exercises,references}.md   /modules/NN-name/...
   modules/NN-name/labs/labNN_*.py              one page per lab at /labs/labNN-slug.html
   modules/NN-name/labs/solutions_mNN.py        /labs/solutions.html
-  docs/paths.md, docs/glossary.md              /paths/, /glossary/
+  docs/paths.md, docs/glossary.md, docs/standards.md   /paths/, /glossary/, /standards/
 Markdown extension: a fenced block tagged `seq` becomes an inline-SVG sequence diagram
 (see seq_svg). Run: pip install markdown ; python3 build_site.py
 Outputs are committed because Pages serves the repo as-is."""
@@ -19,7 +19,7 @@ SITE = "PQC Study"
 REPO = "https://github.com/bbartik/pqc-study"
 NAV = [("home", "/", "Home"), ("paths", "/paths/", "Paths"), ("modules", "/modules/", "Curriculum"), ("math", "/math/", "Math"), ("lwe", "/lwe/", "LWE"),
        ("kem", "/kem/", "ML-KEM"), ("sigs", "/sigs/", "Signatures"), ("protocols", "/protocols/", "Protocols"), ("guide", "/guide/", "Guide"),
-       ("quiz", "/quiz/", "Quiz"), ("glossary", "/glossary/", "Glossary"), ("labs", "/labs/", "Labs")]
+       ("quiz", "/quiz/", "Quiz"), ("standards", "/standards/", "Standards"), ("glossary", "/glossary/", "Glossary"), ("labs", "/labs/", "Labs")]
 BOOKS = [  # key, docs dir, title, lede
     ("math", "math", "Mathematical foundations",
      "The arithmetic behind lattice cryptography, for an experienced network engineer with limited formal math: modular arithmetic, vectors and matrices, linear systems, polynomials, rings and lattices."),
@@ -233,6 +233,12 @@ if pp.exists():
     body = f'<div class="wrap"><main class="prose wide">{render(pp.read_text())}</main></div>'
     (ROOT / "paths/index.html").write_text(page(f"Learning paths | {SITE}", body, "paths"))
 
+# ---------- standards ----------
+(ROOT / "standards").mkdir(exist_ok=True)
+std = render((ROOT / "docs/standards.md").read_text())
+body = f'''<div class="wrap"><main class="prose wide"><p class="kicker">Reference</p>{std}</main></div>'''
+(ROOT / "standards/index.html").write_text(page(f"Standards | {SITE}", body, "standards"))
+
 # ---------- glossary ----------
 (ROOT / "glossary").mkdir(exist_ok=True)
 gl = render((ROOT / "docs/glossary.md").read_text())
@@ -366,6 +372,7 @@ body = f'''<div class="wrap"><section class="hero"><p class="kicker">For network
 <a class="card" href="/guide/"><h2>Guide</h2><p>Quantum threat, KEMs vs signatures, ML-KEM, ML-DSA, hash-based signatures, hybrids, PKI, policy deadlines and a migration playbook.</p></a>
 <a class="card" href="/quiz/"><h2>Quiz</h2><p>{nq} questions across {nd} domains, with study and exam modes, explanations and a score by chapter.</p></a>
 <a class="card" href="/labs/"><h2>Labs</h2><p>{len(labs)} progressive labs plus the hybrid TLS demo. Each has objectives, expected output, exercises, solutions and tests.</p></a>
+<a class="card" href="/standards/"><h2>Standards</h2><p>The FIPS, NIST guidance, government timelines, ETSI and IETF documents around the algorithms, with links, status and what each is for.</p></a>
 <a class="card" href="/glossary/"><h2>Glossary</h2><p>Plain-language definitions of KEM, Shor, hybrid, ML-KEM and the rest of the vocabulary.</p></a>
 </section>
 <section class="facts"><h2>Numbers worth remembering</h2><dl>
